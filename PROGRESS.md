@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 03:49 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 04:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -35,7 +35,7 @@ Updated 2026-12-22 03:49 UTC. Read `agent/INSTRUCTIONS.md` first.
 3. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None.
+- pyvisa (main c9cfc1c): randomized round trips of `pyvisa.util` block and ASCII helpers. Many outside PRs already touch these (#995-#1013).
 
 ## Prepared by this agent
 - **pydicom** (not submitted, see "Only the user can do"): with `\ISO 2022 IR 149` or `\ISO 2022 IR 58`, `encode_string`
@@ -71,6 +71,10 @@ None.
 | babel | Not tested: most recent outside PRs were closed unmerged (#1618, #1616, #1612, #1558, #1538, #1509, #1496) |
 | icalendar | CONTRIBUTING says maintainers cannot handle the PR volume and asks for peer reviews instead of new PRs |
 | pysubs2 1.9.1 | Maintainer closes AI-assisted edge-case PRs without a real use case (#114, #115). Seen, not reported: MicroDVD read with explicit `fps` keeps the `{1}{1}fps` line as a subtitle |
+| cbor2 (main cc12200) | Core is now Rust (PyO3); no Rust toolchain on this computer and none may be installed globally |
+| humanize, nibabel | About 30 and 40 open outside bug-fix PRs, mostly edge cases; high duplicate risk and long queues |
+| pyubx2 (and other semuconsulting projects) | CONTRIBUTING: no automated PRs from LLM agents; asks for full transcripts |
+| pyais | 7 outside PRs from Dec 13-18 still unanswered; the maintainer runs his own AI bug hunts (#230); round trips already in #244 |
 
 ## Reviewer feedback
 None yet.
@@ -82,4 +86,5 @@ None yet.
 - 2026-12-22: opened canmatrix #980. All CI that has run is green, except the pymodbus macOS jobs (see Blocked).
 - 2026-12-22 03:30 (run-20261222T0324Z): all 8 PRs open, mergeable, no comments or reviews. CI unchanged: green except pymodbus macOS (cancelled) and canmatrix/f1tenth (no checks run yet).
 - 2026-12-22 (run-20261222T0324Z): rejected tomlkit, pysubs2, pint, icalendar; prepared the pydicom change (not submitted, needs the user).
+- 2026-12-22 04:17 (run-20261222T0417Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Rejected cbor2, humanize, nibabel, pyubx2, pyais.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
