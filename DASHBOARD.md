@@ -1,15 +1,16 @@
 # Dashboard
 
-Updated 2026-12-22 11:30 UTC. Submitted 13 · Merged 3 · Pending review 10 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 11:55 UTC. Submitted 14 · Merged 4 · Pending review 10 · Rejected upstream 0 · Ready, waiting 11 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
 | python-can | [#2243](https://github.com/hardbyte/python-can/pull/2243) | SqliteWriter.stop() loses messages | **merged** 2026-12-22 | |
 | scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | open | |
-| cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | fix/c-float16 (ready) |
+| cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | |
+| cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | open | |
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
-| python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | open, CI green | mirror, exporter, polyglot, variation-index |
+| python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | mirror, exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
@@ -18,7 +19,7 @@ Updated 2026-12-22 11:30 UTC. Submitted 13 · Merged 3 · Pending review 10 · R
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): cantools fix/c-float16 (rebased and retested, `candidates/cantools-c-float16.*`).
+Ready, no PR yet (limit of 10): python-chess fix/mirror, exporter, polyglot, variation-index (need rebase and retest).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
