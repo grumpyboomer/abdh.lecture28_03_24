@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 03:30 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 04:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -52,6 +52,8 @@ None.
 | GitHub searches for "help wanted" and "good first issue" | Mostly tiny or new repositories. Testing established libraries directly works better |
 | mido, canopen, bincopy, intelhex | Few or no merges since September, or a large PR backlog |
 | pyshp, tinytag | Do not accept AI-assisted work |
+| tomlkit 0.15.3 | 3000 random round trips and 4000 random edit sequences (set, delete, append, insert, pop) found no bug |
+| pysubs2 1.9.1 | Maintainer closes AI-assisted edge-case PRs without a real use case (#114, #115). Seen, not reported: MicroDVD read with explicit `fps` keeps the `{1}{1}fps` line as a subtitle |
 
 ## Reviewer feedback
 None yet.
