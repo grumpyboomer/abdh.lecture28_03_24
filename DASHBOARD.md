@@ -11,7 +11,7 @@ Updated 2026-12-22 07:15 UTC. Submitted 9 · Merged 0 · Pending review 9 · Rej
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | open | fix/xboard, mirror, exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
-| pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open | |
+| pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).

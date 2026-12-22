@@ -28,14 +28,17 @@ Updated 2026-12-22 07:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 - f1tenth #177: its checks wait for a maintainer's approval.
 
 ## Next actions
-1. Check the 8 PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
-2. pyulog #138 is new: check that its CI ran (it may wait for approval as a first contribution).
+1. Check the 9 PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
+2. pyulog #138: CI green at 07:25 UTC (full suite and pylint, Python 3.10-3.15 on Linux). Wait for review.
 3. Ask nothing more of pydicom until the user decides on the prepared change. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. At most 1 more PR (limit: 10 open; 9 are open).
    Lesson from run-20261222T0417Z: popular pure-Python libraries (humanize, nibabel, pyvisa, pyais) now have dozens of
    open edge-case PRs from others. Check the open-PR list **before** cloning, and prefer projects with fewer than ~8 open
    outside PRs that still merged outside work in the last two months. Before any clone, run the AI-policy check.
+   Lesson from run-20261222T054424Z: libraries with their own hypothesis property tests (webvtt-py, python-json-patch) gave
+   nothing in 35000+ random cases; the bug in pyulog was in a less-used path (the writer) checked with hand-built inputs.
+   Look first at writers/exporters and rarely used types of domain-format libraries.
 4. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
@@ -99,6 +102,6 @@ None yet.
 - 2026-12-22 04:17 (run-20261222T0417Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Rejected cbor2, humanize, nibabel, pyubx2, pyais, pyvisa, pymap3d. No new PR.
 - 2026-12-22 04:50 (run-20261222T044423Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Looking at webvtt-py (0 open PRs, AI-assisted work credited in its changelog).
 - 2026-12-22 05:50 (run-20261222T054424Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; python-can/scikit-rf show only the docs check). Clone needs `-c core.longpaths=true` here too (hub clone failed without it).
-- 2026-12-22 07:15 (run-20261222T054424Z): rejected webvtt-py and python-json-patch after fuzzing; opened pyulog #138.
+- 2026-12-22 07:15 (run-20261222T054424Z): rejected webvtt-py and python-json-patch after fuzzing; opened pyulog #138 (CI green).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
