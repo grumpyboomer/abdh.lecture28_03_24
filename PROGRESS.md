@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 12:15 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 12:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -23,6 +23,7 @@ Updated 2026-12-22 12:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 ## Blocked
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
+- cantools #950: 3 macOS jobs (codegen 3.15, test 3.11, test 3.15) cancelled after 15 minutes, same runner shortage as pymodbus; all Linux/Windows jobs pass. Only a maintainer can rerun them. Do not comment just for this.
 - pymodbus #3203: 4 macOS jobs were cancelled after 15 minutes with no step run (no runner available). Not caused by the
   change; Linux and Windows pass. Only a maintainer can rerun them. Do not comment just for this.
 - f1tenth #177: its checks wait for a maintainer's approval.
@@ -135,5 +136,6 @@ None.
 - 2026-12-22 11:55 (run-20261222T114430Z): python-chess #1251 merged. Other 9 open, mergeable, no comments or reviews (pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Opened cantools #950 (float16). 10 open again.
 - 2026-12-22 12:15 (run-20261222T114430Z): rebased and retested python-chess fix/mirror; pushed to fork. No new candidate searched.
 - 2026-12-22 12:36 UTC (desktop-20261222c, user's session): rebased and retested three python-chess branches; prepared pynrrd. An independent review of the 10 open PRs is running in that session; it reports to the user.
+- 2026-12-22 12:55 (run-20261222T124430Z): 10 PRs open, mergeable, no comments or reviews. cantools #950 macOS jobs cancelled (see Blocked), rest green. Looking at fastavro for a new candidate.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.

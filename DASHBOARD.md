@@ -1,13 +1,13 @@
 # Dashboard
 
-Updated 2026-12-22 12:36 UTC. Submitted 14 · Merged 4 · Pending review 10 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 12:55 UTC. Submitted 14 · Merged 4 · Pending review 10 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
 | python-can | [#2243](https://github.com/hardbyte/python-can/pull/2243) | SqliteWriter.stop() loses messages | **merged** 2026-12-22 | |
 | scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | open | |
 | cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | |
-| cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | open | |
+| cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | open, Linux/Windows green, macOS cancelled (no runner) | |
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | mirror, exporter, polyglot, variation-index |
