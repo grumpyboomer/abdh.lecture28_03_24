@@ -1,0 +1,119 @@
+From acbb635c328d6081afac7a454575096c60174c97 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 10:52:16 +0300
+Subject: [PATCH] Parse the char and symbol argument types
+
+OscMessage skipped the 'c' (char) and 'S' (symbol) type tags with a
+warning but did not move past their data, so every argument after them
+was read from the wrong offset. Both are listed in the OSC 1.0
+specification and are sent by liblo and other implementations.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CHANGELOG.md                       |  1 +
+ pythonosc/osc_message.py           |  4 +++-
+ pythonosc/parsing/osc_types.py     | 20 ++++++++++++++++++++
+ pythonosc/test/test_osc_message.py | 21 +++++++++++++++++++++
+ 4 files changed, 45 insertions(+), 1 deletion(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 9e20805..e09b051 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
+ 
+ ## Unreleased
+ 
++- Parse the char (`c`) and symbol (`S`) argument types instead of skipping them, which misread every argument after them
+ 
+ 
+ ## [1.10.3]
+diff --git a/pythonosc/osc_message.py b/pythonosc/osc_message.py
+index 3898add..4ff8e7d 100644
+--- a/pythonosc/osc_message.py
++++ b/pythonosc/osc_message.py
+@@ -54,8 +54,10 @@ class OscMessage(object):
+                     val, index = osc_types.get_float(self._dgram, index)
+                 elif param == "d":  # Double.
+                     val, index = osc_types.get_double(self._dgram, index)
+-                elif param == "s":  # String.
++                elif param in "sS":  # String, or symbol (alternate string).
+                     val, index = osc_types.get_string(self._dgram, index)
++                elif param == "c":  # ASCII character, sent as 32 bits.
++                    val, index = osc_types.get_char(self._dgram, index)
+                 elif param == "b":  # Blob.
+                     val, index = osc_types.get_blob(self._dgram, index)
+                 elif param == "r":  # RGBA.
+diff --git a/pythonosc/parsing/osc_types.py b/pythonosc/parsing/osc_types.py
+index 4924196..614084c 100644
+--- a/pythonosc/parsing/osc_types.py
++++ b/pythonosc/parsing/osc_types.py
+@@ -130,6 +130,26 @@ def get_int(dgram: bytes, start_index: int) -> Tuple[int, int]:
+         raise ParseError(f"Could not parse datagram {e}")
+ 
+ 
++def get_char(dgram: bytes, start_index: int) -> Tuple[str, int]:
++    """Get an ASCII character, sent as 32 bits, from the datagram.
++
++    The character is in the lowest byte of a 32-bit big-endian integer.
++
++    Args:
++      dgram: A datagram packet.
++      start_index: An index where the character starts in the datagram.
++
++    Returns:
++      A tuple containing the character as a one-character string and the new
++      end index.
++
++    Raises:
++      ParseError if the datagram could not be parsed.
++    """
++    val, index = get_int(dgram, start_index)
++    return chr(val & 0xFF), index
++
++
+ def write_int64(val: int) -> bytes:
+     """Returns the datagram for the given 64-bit big-endian signed parameter value
+ 
+diff --git a/pythonosc/test/test_osc_message.py b/pythonosc/test/test_osc_message.py
+index 6e7d599..e6e167e 100644
+--- a/pythonosc/test/test_osc_message.py
++++ b/pythonosc/test/test_osc_message.py
+@@ -35,6 +35,15 @@ _DGRAM_COMPLEX_ARRAY_PARAMS = (
+     b"GHI\x00"
+ )  # "GHI"
+ 
++_DGRAM_CHAR_AND_SYMBOL_PARAMS = (
++    b"/SYNC\x00\x00\x00"
++    b",cSic\x00\x00\x00"
++    b"\x00\x00\x00x"  # "x"
++    b"sym\x00"  # symbol "sym"
++    b"\x00\x00\x00*"  # 42
++    b"\xff\xff\xff\xe9"  # "\xe9", sign-extended as by a signed C char
++)
++
+ _DGRAM_UNKNOWN_PARAM_TYPE = (
+     b"/SYNC\x00\x00\x00"
+     b",fx\x00"  # x is an unknown param type.
+@@ -118,6 +127,18 @@ class TestOscMessage(unittest.TestCase):
+         self.assertTrue(isinstance(msg.params[0], float))
+         self.assertAlmostEqual(0.5, msg.params[0])
+ 
++    def test_char_and_symbol_params(self):
++        msg = osc_message.OscMessage(_DGRAM_CHAR_AND_SYMBOL_PARAMS)
++        self.assertEqual("/SYNC", msg.address)
++        self.assertEqual(["x", "sym", 42, "\xe9"], msg.params)
++
++    def test_char_param_too_short(self):
++        self.assertRaises(
++            osc_message.ParseError,
++            osc_message.OscMessage,
++            b"/SYNC\x00\x00\x00,c\x00\x00\x00\x00",
++        )
++
+     def test_raises_on_invalid_array(self):
+         self.assertRaises(
+             osc_message.ParseError, osc_message.OscMessage, b"/SYNC\x00\x00\x00[]]\x00"
+-- 
+2.45.1.windows.1
+

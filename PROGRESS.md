@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 07:50 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 08:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,12 +40,15 @@ Updated 2026-12-22 07:50 UTC. Read `agent/INSTRUCTIONS.md` first.
    Lesson from run-20261222T054424Z: libraries with their own hypothesis property tests (webvtt-py, python-json-patch) gave
    nothing in 35000+ random cases; the bug in pyulog was in a less-used path (the writer) checked with hand-built inputs.
    Look first at writers/exporters and rarely used types of domain-format libraries.
-4. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
+4. When one of the 10 PRs closes, open python-osc first (`candidates/python-osc-char-symbol-types.*`).
+5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
 None.
 
 ## Prepared by this agent
+- **python-osc, char and symbol types** (not submitted: 10 PRs open). Fork branch `grumpyboomer/python-osc:fix/char-symbol-types`, commit acbb635c32, upstream master 4309e1d. `OscMessage` skipped the `c`/`S` type tags without moving past their data, so later arguments were misread (`/a ,cSi` 'x' "sym" 42 parsed as `[120]`). Fix: `osc_types.get_char`, `S` read as string. The 2 new tests fail without the fix, pass with it. pytest 208 passed; ruff 0.17.8 format/check clean; mypy 1.18.2 (pure Python; compiled 2.4.1 and librt cannot load at this path depth) 4 errors before and after. No duplicate in issues/PRs (searched char, symbol, type tag, unhandled). CONTRIBUTING: ruff, mypy, pytest, changelog entry; no AI policy. Open PRs upstream: #205 dispatcher, #206 UDP client, neither touches parsing. Text: `candidates/python-osc-char-symbol-types.*`. Before opening: check upstream master again, rerun tests.
+  - Seen, not reported: `write_blob` refuses an empty blob though the spec and `get_blob` allow size 0; `write_string` accepts embedded NULs (parse then misaligns); the builder cannot write `t`, `c`, `S`.
 - **wfdb-python #1012** (base `main`, upstream d69cd02, commit 8907de6837): `read_wav` divided 16-bit samples by `2 * adc_res` (32), and read 8-bit files as 16-bit pairs. Now returns samples as stored, as C `wav2mit` does (its header reads the file as format 16/80 from byte 44). 3 new tests fail without the fix, pass with it. test_convert: 83 passed, 1 skipped, 1 failed (soundfile DLL cannot load at this path depth, same on main). Offline suite: 2610 passed vs 2607 on main, the same 67 failed and 1 error both times (same DLL). ruff 0.17.6 clean. Docs not built (no docstring changed). CI (Test, Build, Style Check) waits for a maintainer's approval (first contribution). Text: `candidates/wfdb-python-read-wav-samples.*`.
   - Seen, not reported: `read_wav` returns `fs` as a per-channel list and `units`/`sig_name` as None, so its Record cannot be written with `wrheader`. Writer (`wfdb_to_wav`) puts max(adc_res) in bits per sample, as C `mit2wav` does, so a format-80-only record gives a file that both `read_wav` and `wav2mit` reject. Wait for the answer to #1012.
   - Fuzzed without result: 1500 wrann/rdann round trips (all fields, large gaps, fs), 2100 wrsamp/rdrecord round trips (formats 80/212/16/24/32, multi-frequency), 400 wfdb_to_mat round trips. Other agents mine this project daily (EDF especially).
@@ -110,5 +113,6 @@ None yet.
 - 2026-12-22 06:50 (run-20261222T064425Z): 9 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth wait for approval).
 - 2026-12-22 07:45 UTC (run-20261222T064425Z): fuzzed wfdb-python writers (clean), found the `read_wav` bug, opened wfdb-python #1012.
 - 2026-12-22 07:50 (run-20261222T074424Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
+- 2026-12-22 08:15 (run-20261222T074424Z): prepared python-osc char/symbol fix (fork branch pushed, no PR: limit).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
