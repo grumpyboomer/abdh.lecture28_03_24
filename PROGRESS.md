@@ -28,7 +28,6 @@ Updated 2026-12-22 17:00 UTC. Read `agent/INSTRUCTIONS.md` first.
 - python-osc #207: no checks started 15 minutes after opening (first contribution, probably waiting for approval).
 - vobject #279: no checks started yet (first contribution, probably waiting for approval).
 - pynrrd #186: no checks started 1 minute after opening (first contribution, probably waiting for approval).
-- wfdb-python #1012: its checks wait for a maintainer's approval (first contribution).
 
 ## Next actions
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for an answer: cantools #950 (review changes pushed 0c8df9c21b). pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
@@ -130,6 +129,7 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
+- wfdb-python #1012: tompollard (16:42 UTC) confirmed the values with a real `wav2mit` build and asked for `read_record` in `test_samples` and a changelog sentence about 16-bit files. Done in 2de2145 (branch head), reply posted 17:20 UTC. test_convert 85 passed, 87 merged with main; ruff clean. Wait for the answer.
 - cantools #950: andlaus (14:48 UTC) asked for integer-only float16 helpers, names `pack_float16`/`unpack_float16` without template parameters, `length in (16, 32)` in `type_name`, and more C tests. Done in 0c8df9c21b (run-20261222T154430Z), reply posted. Checks: C tests 39 pass at -O0/-O3 (zig cc, -Werror); pytest 646 passed, 23 skipped, 3 cache tests fail before and after; ruff clean; all 2^32 floats match `(_Float16)`; no `__aeabi_f*` on Cortex-M0. Wait for the answer.
 - pymodbus #3203: **closed by us** 2026-12-22 16:20 UTC. janiversen: coils in general have no readonly or undefined state; he sees nothing wrong. We agreed, and mentioned once that `readonly=True` on a BITS entry is silently ignored with separate blocks. Lesson: check the protocol standard and the documented meaning of an option before calling its behaviour a bug.
 - scikit-rf #1550: approved and merged by jhillairet 2026-12-22 14:22 UTC (no comment).
@@ -170,5 +170,6 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 - 2026-12-22 16:20 (run-20261222T154430Z): 10 PRs open. cantools #950 review answered (new commit 0c8df9c21b). pymodbus #3203: changes requested. Others unchanged.
 - 2026-12-22 16:35 (run-20261222T154430Z): replied on pymodbus #3203 (no code change). No new candidate searched: four ready changes wait for a slot. Zig: set ZIG_GLOBAL_CACHE_DIR/ZIG_LOCAL_CACHE_DIR inside the run folder (default cache is in the user's AppData\Local\zig). Released.
 - 2026-12-22 17:00 (desktop-20261222d, user's session): closed pymodbus #3203, opened fastavro #941, prepared two npTDMS fixes, tested python-can and scikit-rf writers. 10 open. cantools #950: macOS jobs cancelled again (no runner), rest green.
+- 2026-12-22 17:20 (desktop-20261222e, user's session): answered the wfdb #1012 review. A bug hunt in f90nml, utm, python-metar, avwx-engine, OpenPIV and mapillary_tools is running in that session; do not start on these.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
