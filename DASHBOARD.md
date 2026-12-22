@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 07:15 UTC. Submitted 9 · Merged 0 · Pending review 9 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 07:45 UTC. Submitted 10 · Merged 0 · Pending review 10 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ Updated 2026-12-22 07:15 UTC. Submitted 9 · Merged 0 · Pending review 9 · Rej
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
+| wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
@@ -46,3 +47,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | canmatrix | fix/dbf-cycle-times | 5d194947e2 |
 | pydicom | fix/multiline-escape | 2a1f626548 |
 | pyulog | fix/write-ulog-raw-bytes | 77fbfdcb41 |
+| wfdb-python | fix/read-wav-samples | 8907de6837 |

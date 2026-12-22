@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 07:15 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 07:45 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -26,13 +26,14 @@ Updated 2026-12-22 07:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 - pymodbus #3203: 4 macOS jobs were cancelled after 15 minutes with no step run (no runner available). Not caused by the
   change; Linux and Windows pass. Only a maintainer can rerun them. Do not comment just for this.
 - f1tenth #177: its checks wait for a maintainer's approval.
+- wfdb-python #1012: its checks wait for a maintainer's approval (first contribution).
 
 ## Next actions
 1. Check the 9 PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
-2. pyulog #138: CI green at 07:25 UTC (full suite and pylint, Python 3.10-3.15 on Linux). Wait for review.
+2. pyulog #138: CI green. wfdb-python #1012: check CI. Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
-   upstream commit, commands and results here. Open the PR when every rule is met. At most 1 more PR (limit: 10 open; 9 are open).
+   upstream commit, commands and results here. Open the PR when every rule is met. No more PRs until one of the 10 open ones is closed or merged (limit: 10 open; 10 are open). Until then, prepare candidates only.
    Lesson from run-20261222T0417Z: popular pure-Python libraries (humanize, nibabel, pyvisa, pyais) now have dozens of
    open edge-case PRs from others. Check the open-PR list **before** cloning, and prefer projects with fewer than ~8 open
    outside PRs that still merged outside work in the last two months. Before any clone, run the AI-policy check.
@@ -42,9 +43,12 @@ Updated 2026-12-22 07:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 4. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- run-20261222T064425Z: wfdb-python `read_wav` fix ready and tested (`candidates/wfdb-python-read-wav-samples.*`, commit 8907de6837 on upstream main d69cd02). Next: fork, push `fix/read-wav-samples`, open the PR (it is the 10th).
+None.
 
 ## Prepared by this agent
+- **wfdb-python #1012** (base `main`, upstream d69cd02, commit 8907de6837): `read_wav` divided 16-bit samples by `2 * adc_res` (32), and read 8-bit files as 16-bit pairs. Now returns samples as stored, as C `wav2mit` does (its header reads the file as format 16/80 from byte 44). 3 new tests fail without the fix, pass with it. test_convert: 83 passed, 1 skipped, 1 failed (soundfile DLL cannot load at this path depth, same on main). Offline suite: 2610 passed vs 2607 on main, the same 67 failed and 1 error both times (same DLL). ruff 0.17.6 clean. Docs not built (no docstring changed). CI (Test, Build, Style Check) waits for a maintainer's approval (first contribution). Text: `candidates/wfdb-python-read-wav-samples.*`.
+  - Seen, not reported: `read_wav` returns `fs` as a per-channel list and `units`/`sig_name` as None, so its Record cannot be written with `wrheader`. Writer (`wfdb_to_wav`) puts max(adc_res) in bits per sample, as C `mit2wav` does, so a format-80-only record gives a file that both `read_wav` and `wav2mit` reject. Wait for the answer to #1012.
+  - Fuzzed without result: 1500 wrann/rdann round trips (all fields, large gaps, fs), 2100 wrsamp/rdrecord round trips (formats 80/212/16/24/32, multi-frequency), 400 wfdb_to_mat round trips. Other agents mine this project daily (EDF especially).
 - **pyulog #138** (base `main`, upstream 07efc5b, commit 77fbfdcb41): `write_ulog` crashed on char bytes above 0x7f (`chr()` of a negative int8) and on array info values such as `int32_t[2]` (KeyError). Both new tests fail without the fix, pass with it. test_ulog + test_extract_message: 22 passed. test_db/test_migration/test_px4 fail the same before and after on Windows; test_cli/test_px4_events not collected (libevents submodule cannot be cloned at this path depth: `$GIT_DIR too big`). pylint 4.2.1: same messages before and after. Text: `candidates/pyulog-write-raw-bytes.*`.
   - Seen, not reported: `_add_parameter_default` stores bit 2 under key 3 (`bit value - 1`) while the writer uses `1 << key`; only bits 0 and 1 are defined by the ULog spec, so harmless today.
 - **pydicom** (not submitted, see "Only the user can do"): with `\ISO 2022 IR 149` or `\ISO 2022 IR 58`, `encode_string`
@@ -104,5 +108,6 @@ None yet.
 - 2026-12-22 05:50 (run-20261222T054424Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; python-can/scikit-rf show only the docs check). Clone needs `-c core.longpaths=true` here too (hub clone failed without it).
 - 2026-12-22 07:15 (run-20261222T054424Z): rejected webvtt-py and python-json-patch after fuzzing; opened pyulog #138 (CI green).
 - 2026-12-22 06:50 (run-20261222T064425Z): 9 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth wait for approval).
+- 2026-12-22 07:45 UTC (run-20261222T064425Z): fuzzed wfdb-python writers (clean), found the `read_wav` bug, opened wfdb-python #1012.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
