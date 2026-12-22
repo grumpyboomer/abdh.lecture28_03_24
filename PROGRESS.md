@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 10:55 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 11:30 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -27,11 +27,12 @@ Updated 2026-12-22 10:55 UTC. Read `agent/INSTRUCTIONS.md` first.
   change; Linux and Windows pass. Only a maintainer can rerun them. Do not comment just for this.
 - f1tenth #177: its checks wait for a maintainer's approval.
 - python-osc #207: no checks started 15 minutes after opening (first contribution, probably waiting for approval).
+- vobject #279: no checks started yet (first contribution, probably waiting for approval).
 - wfdb-python #1012: its checks wait for a maintainer's approval (first contribution).
 
 ## Next actions
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
-2. pyulog #138: CI green. wfdb-python #1012: check CI. Wait for reviews.
+2. Check CI on vobject #279 and wfdb-python #1012 when approved. Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. No more PRs until one of the 10 open ones is closed or merged (limit: 10 open; 10 are open). Until then, prepare candidates only.
@@ -125,5 +126,6 @@ None.
 - 2026-12-22 09:35 (run-20261222T084427Z): prepared vobject change_tz fix (fork branch pushed, no PR: limit).
 - 2026-12-22 10:00 (run-20261222T094424Z): python-chess #1250 merged. Other 9 unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval). Opened python-osc #207 (10 open again). Rebased and retested python-chess fix/xboard, force-pushed to the fork branch (own branch only). No new candidate searched this run: two changes already wait for a free slot.
 - 2026-12-22 10:50 (run-20261222T104425Z): cantools #945 and python-can #2243 merged. Other 8 open, mergeable, no comments or reviews (pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc no checks). Opened vobject #279 and python-chess #1251 (xboard, base main 478506f; rerun: tests 335 passed 25 skipped, ruff clean, test_xboard_options fails without the fix). 10 open again.
+- 2026-12-22 11:30 (run-20261222T104425Z): python-chess #1251 CI green (28 passed, 1 skipped); vobject #279 no checks yet (probably first-contribution approval). Rebased cantools fix/c-float16. No new candidate searched: one change already waits for a slot.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
