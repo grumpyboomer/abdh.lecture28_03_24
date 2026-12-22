@@ -1,27 +1,28 @@
 # Dashboard
 
-Updated 2026-12-22 17:50 UTC. Submitted 16 · Merged 6 · Pending review 9 · Closed 1 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 21:10 UTC. Submitted 17 · Merged 7 · Pending review 9 · Closed 1 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
 | python-can | [#2243](https://github.com/hardbyte/python-can/pull/2243) | SqliteWriter.stop() loses messages | **merged** 2026-12-22 | |
 | scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | **merged** 2026-12-22 | |
 | cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | |
-| cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | open, review changes made 2026-12-22 16:15, waiting | |
+| cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | **merged** 2026-12-22 18:11 | |
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | **closed** 2026-12-22: the maintainer explained that coils have no readonly state | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | mirror, exporter, polyglot, variation-index |
-| berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
+| berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green, outside LGTM | fix/game-phases, offsets |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | **merged** 2026-12-22 17:12 (approved by tompollard) | |
 | python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
 | pynrrd | [#186](https://github.com/mhe/pynrrd/pull/186) | key/value escapes (backslash, newline) | open | |
-| fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | open | |
+| fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | open, macOS jobs cancelled (no runner), rest green | |
+| python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): npTDMS fix/object-arrays (next: silent data corruption), then its fix/mixed-number-lists; python-hl7 fix/truncation-escape; python-chess fix/mirror, exporter, polyglot, variation-index (all rebased on main 5206cda and retested).
+Ready, no PR yet (limit of 10): npTDMS fix/object-arrays (next: silent data corruption), then its fix/mixed-number-lists (both wait for the user's independent check); python-chess fix/mirror, exporter, polyglot, variation-index (all rebased on main 5206cda and retested).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
@@ -57,7 +58,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pydicom | fix/multiline-escape | 2a1f626548 |
 | pyulog | fix/write-ulog-raw-bytes | 77fbfdcb41 |
 | fastavro | fix/json-map-empty-records | 24207d4d00 |
-| python-hl7 | fix/truncation-escape | 6a522b2691 |
+| python-hl7 | fix/truncation-escape | 37eb3ee |
 | npTDMS | fix/object-arrays | 425c467 (on master e236ab7) |
 | npTDMS | fix/mixed-number-lists | a088ecbcdd (on master e236ab7) |
 | wfdb-python | fix/read-wav-samples | 2de2145 |

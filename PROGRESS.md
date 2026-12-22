@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 17:00 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 21:10 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -23,15 +23,14 @@ Updated 2026-12-22 17:00 UTC. Read `agent/INSTRUCTIONS.md` first.
 ## Blocked
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
-- cantools #950: 3 macOS jobs (codegen 3.15, test 3.11, test 3.15) cancelled after 15 minutes, same runner shortage as pymodbus; all Linux/Windows jobs pass. Only a maintainer can rerun them. Do not comment just for this.
+- fastavro #941: all 6 macOS jobs cancelled after 15-20 minutes (runner shortage, as cantools #950 had); all 48 other checks pass. Only a maintainer can rerun them. Do not comment just for this.
 - f1tenth #177: its checks wait for a maintainer's approval.
 - python-osc #207: no checks started 15 minutes after opening (first contribution, probably waiting for approval).
 - vobject #279: no checks started yet (first contribution, probably waiting for approval).
 - pynrrd #186: no checks started 1 minute after opening (first contribution, probably waiting for approval).
 
 ## Next actions
-0. python-hl7: finish the declared-truncation-character fix (see Log 18:10), retest (unittest, ruff, doctest), push to fork, update `candidates/python-hl7-truncation-escape.*`, then open the PR (9 open, 1 slot free).
-1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for an answer: cantools #950 (review changes pushed 0c8df9c21b). pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
+1. Check the open PRs (9 after run-20261222T204434Z) with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for an answer: python-hl7 #146. cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. Check CI on vobject #279, wfdb-python #1012 and pynrrd #186 when approved. Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: npTDMS fix/object-arrays, then python-hl7 fix/truncation-escape, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
@@ -53,7 +52,7 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 - **npTDMS fix/mixed-number-lists** (after the one above is answered). Commit a088ecbcdd on e236ab7. `[0, 0.1, 0.2]` was written as int8 `[0, 0, 0]`: only the first value was looked at. pytest 773 passed; 5 new cases fail without the fix. It touches the same functions as fix/object-arrays and open PR #394: rebase and retest. Do **not** simplify it to "return None for mixed lists": `[1, None]` would then write pointers. Text: `candidates/nptdms-mixed-number-lists.*`.
   - Seen, not reported: about 1% of microsecond timestamps read back 1 us early (float fraction, then truncation in `as_datetime64`). A test asserts the truncation, so it is the maintainer's choice; low value.
 - **fastavro #941** (opened 2026-12-22 16:25 UTC, base master 39f0391, unchanged since testing; rerun then: 645 passed, 13 skipped, 1 failed only because pandas was missing; 6000 random nested schemas: 439 read errors before, 0 after). Details in the entry below.
-- **python-hl7 fix/truncation-escape** (not submitted: 10 PRs open; new project). Fork branch `grumpyboomer/python-hl7:fix/truncation-escape`, commit 6a522b2691, upstream main ba1c5cb. `unescape()` dropped HL7 v2.7's `\P\` (truncation character) and logged an error: `A\P\B` read as `AB`. Fix: map `P` to `#` (overridable with app_map, like H/N). New test fails without the fix (`'' != '#'`). unittest 225 OK (Python 3.13 only, tox not run); sphinx 9.0.4 doctest 132, 0 failures; ruff 0.17.6 (locked) check/format clean on hl7 tests (as the Makefile runs it; `ruff check .` reports 2 old issues in docs/conf.py). AGENTS.md: conventional-commit title, no changelog edit, synthetic data only; no AI ban found (an AI-prepared comment on issue #64 has no reply yet). Duplicates searched (truncation, P escape, unescape): none; open #144 is escape() above U+00FF. 4 open PRs upstream. Text: `candidates/python-hl7-truncation-escape.*`. Before opening: check main again, rerun tests.
+- **python-hl7 #146, fix/truncation-escape** (opened 2026-12-22 21:05 UTC by run-20261222T204434Z, base main ba1c5cb; head 37eb3ee adds the same docstring note to `Message.unescape()`). Decision: keep `#` (the standard's recommended value) with app_map override, and say in the PR that reading MSH-2's declared character would need a new value in every container (segments do not know MSH-2), offered if the maintainer prefers. Rerun: unittest `discover -t . -s tests` 225 OK, sphinx doctest 132/0, ruff 0.17.6 check/format clean, new test fails without the fix (`'' != '#'`). Earlier notes: Fork branch `grumpyboomer/python-hl7:fix/truncation-escape`, commit 6a522b2691, upstream main ba1c5cb. `unescape()` dropped HL7 v2.7's `\P\` (truncation character) and logged an error: `A\P\B` read as `AB`. Fix: map `P` to `#` (overridable with app_map, like H/N). New test fails without the fix (`'' != '#'`). unittest 225 OK (Python 3.13 only, tox not run); sphinx 9.0.4 doctest 132, 0 failures; ruff 0.17.6 (locked) check/format clean on hl7 tests (as the Makefile runs it; `ruff check .` reports 2 old issues in docs/conf.py). AGENTS.md: conventional-commit title, no changelog edit, synthetic data only; no AI ban found (an AI-prepared comment on issue #64 has no reply yet). Duplicates searched (truncation, P escape, unescape): none; open #144 is escape() above U+00FF. 4 open PRs upstream. Text: `candidates/python-hl7-truncation-escape.*`. Before opening: check main again, rerun tests.
   - Fuzzed without result: 40000 escape/unescape and assign/str/parse/extract round trips with random separators; 5000 Batch/File str/parse round trips with headers. Seen, not reported: parse() strips trailing whitespace of the last segment (deliberate); parse_batch/parse_file split lines with `splitlines()` and strip spaces/tabs around each piece, so a raw LF inside a field loses adjacent spaces there but not with parse() (raw LF is non-standard; weak).
 - **Independent review of the 10 open PRs** (2026-12-22, 3 reviewers and a sceptic that reproduced each finding; user's session). Sound: scikit-rf #1550, pymodbus #3203, python-osc #207. Fixed with a second commit and an updated text:
   - canmatrix #980 (6649f3e3d1): the first version could not load dbf files with an empty or non-numeric cycle time and misread unquoted signal values. Full suite 533 passed, 50 errors as before.
@@ -130,6 +129,8 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
+- cantools #950: **merged** by andlaus 2026-12-22 18:11 UTC ("all good now. merging, thanks!").
+- berserk #183: itzzdev09 (not a maintainer) commented LGTM 20:05 UTC after checking keep-alive cases. No action needed.
 - wfdb-python #1012: **merged** 17:12 UTC by tompollard after approval. Earlier: tompollard (16:42 UTC) confirmed the values with a real `wav2mit` build and asked for `read_record` in `test_samples` and a changelog sentence about 16-bit files. Done in 2de2145 (branch head), reply posted 17:20 UTC. test_convert 85 passed, 87 merged with main; ruff clean. Wait for the answer.
 - cantools #950: andlaus (14:48 UTC) asked for integer-only float16 helpers, names `pack_float16`/`unpack_float16` without template parameters, `length in (16, 32)` in `type_name`, and more C tests. Done in 0c8df9c21b (run-20261222T154430Z), reply posted. Checks: C tests 39 pass at -O0/-O3 (zig cc, -Werror); pytest 646 passed, 23 skipped, 3 cache tests fail before and after; ruff clean; all 2^32 floats match `(_Float16)`; no `__aeabi_f*` on Cortex-M0. Wait for the answer.
 - pymodbus #3203: **closed by us** 2026-12-22 16:20 UTC. janiversen: coils in general have no readonly or undefined state; he sees nothing wrong. We agreed, and mentioned once that `readonly=True` on a BITS entry is silently ignored with separate blocks. Lesson: check the protocol standard and the documented meaning of an option before calling its behaviour a bug.
@@ -140,6 +141,7 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-22 21:10 (run-20261222T204434Z): cantools #950 merged; fastavro #941 macOS jobs cancelled (Blocked); berserk #183 outside LGTM. Opened python-hl7 #146. Clone of hub needs `-c core.longpaths=true` (failed without it again).
 - 2026-12-22: created this branch, the lock (tested: busy, wrong owner, race, stale, expired) and the instructions.
 - 2026-12-22: removed private session links from the commit messages; opened the 7 PRs; created the hourly cloud task.
 - 2026-12-22: tested the cloud task, paused it, moved the hourly runs to the user's computer.
