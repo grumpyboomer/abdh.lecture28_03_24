@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 10:05 UTC. Submitted 11 · Merged 1 · Pending review 10 · Rejected upstream 0 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 10:20 UTC. Submitted 11 · Merged 1 · Pending review 10 · Rejected upstream 0 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -45,7 +45,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-chess | fix/pockets | d14263cb39 |
 | python-chess | fix/polyglot | 4e7e77650c |
 | python-chess | fix/variation-index | 14b6f6c300 |
-| python-chess | fix/xboard | 2d40910e37 |
+| python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
 | canmatrix | fix/dbf-cycle-times | 5d194947e2 |
 | pydicom | fix/multiline-escape | 2a1f626548 |

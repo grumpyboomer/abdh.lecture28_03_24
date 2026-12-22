@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 10:05 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 10:20 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,7 +40,7 @@ Updated 2026-12-22 10:05 UTC. Read `agent/INSTRUCTIONS.md` first.
    Lesson from run-20261222T054424Z: libraries with their own hypothesis property tests (webvtt-py, python-json-patch) gave
    nothing in 35000+ random cases; the bug in pyulog was in a less-used path (the writer) checked with hand-built inputs.
    Look first at writers/exporters and rarely used types of domain-format libraries.
-4. When one of the 10 PRs closes, open vobject first (`candidates/vobject-change-tz-utc.*`), then the next python-chess change (python-chess #1250 was merged; fork branches fix/xboard, mirror, exporter, polyglot, variation-index; texts in `contributions/` on PR #1's branch; rebase on upstream master and retest first).
+4. When one of the 10 PRs closes, open vobject first (`candidates/vobject-change-tz-utc.*`), then the next python-chess change (python-chess #1250 was merged; fork branches fix/xboard, mirror, exporter, polyglot, variation-index; texts in `contributions/` on PR #1's branch; fix/xboard is already rebased: commit cebca129bd on upstream main 478506f, tests/test_engine.py 31 passed 12 skipped with it, test_xboard_options fails without the engine.py change (KeyError), whole tests/ 335 passed 25 skipped, ruff check chess clean; texts in `contributions/ready/02-python-chess-xboard.md` on PR #1's branch. Open it as python-chess's next PR; if main moved, rebase and retest again. Note open upstream PR #1232 (polyglot book writing) before proposing fix/polyglot).
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
@@ -119,6 +119,6 @@ None.
 - 2026-12-22 08:15 (run-20261222T074424Z): prepared python-osc char/symbol fix (fork branch pushed, no PR: limit).
 - 2026-12-22 08:50 (run-20261222T084427Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
 - 2026-12-22 09:35 (run-20261222T084427Z): prepared vobject change_tz fix (fork branch pushed, no PR: limit).
-- 2026-12-22 10:00 (run-20261222T094424Z): python-chess #1250 merged. Other 9 unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval). Opened python-osc #207 (10 open again).
+- 2026-12-22 10:00 (run-20261222T094424Z): python-chess #1250 merged. Other 9 unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval). Opened python-osc #207 (10 open again). Rebased and retested python-chess fix/xboard, force-pushed to the fork branch (own branch only).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
