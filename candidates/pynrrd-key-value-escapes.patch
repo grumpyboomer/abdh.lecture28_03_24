@@ -1,0 +1,132 @@
+From 711603ede6c2031e838fce661d9c44cd25ed2daf Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 15:35:40 +0300
+Subject: [PATCH] Escape backslashes and newlines in key/value pairs
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ nrrd/reader.py               | 15 +++++++++---
+ nrrd/tests/test_roundtrip.py | 47 ++++++++++++++++++++++++++++++++++++
+ nrrd/writer.py               |  8 ++++--
+ 3 files changed, 65 insertions(+), 5 deletions(-)
+
+diff --git a/nrrd/reader.py b/nrrd/reader.py
+index 3df9f08..1b75ccd 100644
+--- a/nrrd/reader.py
++++ b/nrrd/reader.py
+@@ -204,6 +204,11 @@ def _validate_magic_line(line: str) -> int:
+     return len(line)
+ 
+ 
++def _unescape(x: str) -> str:
++    """Convert the escape sequences of a key/value pair, leaving any other backslash as it is"""
++    return re.sub(r'\\([\\n])', lambda match: '\n' if match[1] == 'n' else '\\', x)
++
++
+ def read_header(file: Union[str, Iterable[AnyStr]], custom_field_map: Optional[NRRDFieldMap] = None) -> NRRDHeader:
+     """Read contents of header and parse values from :obj:`file`
+ 
+@@ -276,14 +281,18 @@ def read_header(file: Union[str, Iterable[AnyStr]], custom_field_map: Optional[N
+             break
+ 
+         # Split at the first ": " (field) or ":=" (key/value) per the NRRD spec
+-        parts = re.split(r': |:=', line, maxsplit=1)
+-        if len(parts) != 2:
++        parts = re.split(r'(: |:=)', line, maxsplit=1)
++        if len(parts) != 3:
+             raise NRRDError(f'Invalid header line, expected ": " or ":=": {line.strip()}')
+-        field, value = parts
++        field, separator, value = parts
+ 
+         # Remove whitespace before and after the field and value
+         field, value = field.strip(), value.strip()
+ 
++        # Backslashes and newlines are escaped as \\ and \n in key/value pairs
++        if separator == ':=':
++            field, value = _unescape(field), _unescape(value)
++
+         # Check if the field has been added already
+         if field in header.keys():
+             if not ALLOW_DUPLICATE_FIELD:
+diff --git a/nrrd/tests/test_roundtrip.py b/nrrd/tests/test_roundtrip.py
+index 85220c8..d3fa580 100644
+--- a/nrrd/tests/test_roundtrip.py
++++ b/nrrd/tests/test_roundtrip.py
+@@ -29,6 +29,53 @@ class TestRoundtrip(unittest.TestCase):
+                 read_header = nrrd.read_header(fh)
+                 self.assertEqual({field: read_header[field] for field in header}, header)
+ 
++    def test_key_value_escapes(self):
++        data = np.arange(4, dtype=np.uint8)
++        # Value and its representation in the file, the same as Teem writes
++        values = {
++            'one\ntwo': r'one\ntwo',
++            'one\n\ntwo': r'one\n\ntwo',
++            'one\nspacings: 5\n': r'one\nspacings: 5\n',
++            'C:\\new\\data': r'C:\\new\\data',
++            '\\\n\\n\\': r'\\\n\\n\\',
++        }
++        for value, escaped in values.items():
++            for key, escaped_key in [('key', 'key'), ('a\\b\nc', r'a\\b\nc')]:
++                with self.subTest(value=value, key=key):
++                    fh = io.BytesIO()
++                    nrrd.write(fh, data, {key: value, 'encoding': 'raw'})
++                    self.assertIn(f'\n{escaped_key}:={escaped}\n\n'.encode('ascii'), fh.getvalue())
++                    fh.seek(0)
++
++                    header = nrrd.read_header(fh)
++                    self.assertEqual(header[key], value)
++                    self.assertNotIn('spacings', header)
++                    np.testing.assert_equal(nrrd.read_data(header, fh), data)
++
++    def test_key_value_escapes_with_custom_field_map(self):
++        custom_field_map = {'names': 'quoted string list'}
++        names = ['say "hi"', 'one\ntwo', 'C:/new']
++        fh = io.BytesIO()
++        nrrd.write(fh, np.zeros(4), {'names': names}, custom_field_map=custom_field_map)
++        fh.seek(0)
++
++        self.assertEqual(nrrd.read_header(fh, custom_field_map)['names'], names)
++
++    def test_other_backslashes(self):
++        # Only \\ and \n are escape sequences, and only in key/value pairs
++        header = nrrd.read_header(['NRRD0005', r'content: C:\new\\data', r'key:=C:\temp\"x"', ''])
++        self.assertEqual(header, {'content': r'C:\new\\data', 'key': r'C:\temp\"x"'})
++
++    def test_newline_in_field(self):
++        data = np.arange(4, dtype=np.uint8)
++        fh = io.BytesIO()
++        nrrd.write(fh, data, {'content': 'one\n\ntwo', 'encoding': 'raw'})
++        fh.seek(0)
++
++        header = nrrd.read_header(fh)
++        self.assertEqual(header['content'], 'one  two')
++        np.testing.assert_equal(nrrd.read_data(header, fh), data)
++
+ 
+ if __name__ == '__main__':
+     unittest.main()
+diff --git a/nrrd/writer.py b/nrrd/writer.py
+index c606694..fce5e46 100644
+--- a/nrrd/writer.py
++++ b/nrrd/writer.py
+@@ -178,10 +178,14 @@ def _write_header(file: IO, header: Dict[str, Any], custom_field_map: Optional[N
+         value_str = _format_field_value(value, field_type)
+ 
+         # Custom fields are written as key/value pairs with a := instead of : delimiter
++        # Backslashes and newlines are escaped as \\ and \n in key/value pairs. Fields have no such escape, so newlines
++        # become spaces. A raw newline would end the line, and a blank line would end the header.
+         if x >= custom_field_start_index:
+-            file.write((f'{field}:={value_str}\n').encode('ascii'))
++            line = f'{field}:={value_str}'.replace('\\', '\\\\').replace('\n', '\\n')
+         else:
+-            file.write((f'{field}: {value_str}\n').encode('ascii'))
++            line = f'{field}: {value_str}'.replace('\n', ' ')
++
++        file.write(f'{line}\n'.encode('ascii'))
+ 
+     # Write the closing extra newline
+     file.write(b'\n')
+-- 
+2.45.1.windows.1
+
