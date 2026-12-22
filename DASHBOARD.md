@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 17:00 UTC. Submitted 16 · Merged 5 · Pending review 10 · Closed 1 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 17:50 UTC. Submitted 16 · Merged 6 · Pending review 9 · Closed 1 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Updated 2026-12-22 17:00 UTC. Submitted 16 · Merged 5 · Pending review 10 · C
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
-| wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | open, CI green, review changes made 2026-12-22 17:20, waiting | |
+| wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | **merged** 2026-12-22 17:12 (approved by tompollard) | |
 | python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
 | pynrrd | [#186](https://github.com/mhe/pynrrd/pull/186) | key/value escapes (backslash, newline) | open | |
