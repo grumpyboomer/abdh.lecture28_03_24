@@ -80,6 +80,7 @@ None.
 | pyais | 7 outside PRs from Dec 13-18 still unanswered; the maintainer runs his own AI bug hunts (#230); round trips already in #244 |
 | pyvisa util (main c9cfc1c) | 20000 random ieee/rs/hp block round trips (supported datatypes, 3 containers, terminators, junk prefixes) and 5000 ASCII round trips found no bug. Only out of scope: unsupported `e` datatype, a stray `#` before the header, `%b` converter. Also 13 open outside PRs on the same helpers |
 | webvtt-py (master 038f902) | 15000 random WebVTT documents (cue tags, references, timestamp tags, settings, regions, styles, notes) through vtt write/read, SRT (with and without formatting) and SBV, validate, shift with tags there and back; 1500 for change_framerate/sync with tags, slice_segments/segment files and iter_slice clip: no bug. Only SRT's lack of escaping (`&lt;b&gt;` written as `<b>`) and empty first lines, both inherent to SRT. Many outside agents already mine it |
+| python-json-patch (master 5b0b1e1) | 20000 random patches (all 6 ops, escaped and odd keys, bad indexes, `-`) compared with an own RFC 6902 reference applier: results and errors agree. 15000 random diff/apply/string round trips (JsonPatch and JsonPatchWithAppend, with and without optimization): no bug. Already has hypothesis property tests |
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
