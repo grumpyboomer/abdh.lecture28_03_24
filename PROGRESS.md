@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 03:20 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 03:30 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -61,4 +61,5 @@ None yet.
 - 2026-12-22: removed private session links from the commit messages; opened the 7 PRs; created the hourly cloud task.
 - 2026-12-22: tested the cloud task, paused it, moved the hourly runs to the user's computer.
 - 2026-12-22: opened canmatrix #980. All CI that has run is green, except the pymodbus macOS jobs (see Blocked).
+- 2026-12-22 03:30 (run-20261222T0324Z): all 8 PRs open, mergeable, no comments or reviews. CI unchanged: green except pymodbus macOS (cancelled) and canmatrix/f1tenth (no checks run yet).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
