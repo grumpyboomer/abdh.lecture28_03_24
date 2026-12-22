@@ -3,7 +3,7 @@
 # browser, so nothing is posted until you press the button there.
 # Usage: ./submit.sh ready/01-python-chess-pockets
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); base=$here/${1%.*}; name=$(basename "$base")
+here=$(cd "$(dirname "$0")" && pwd); arg=${1%.patch}; base=$here/${arg%.md}; name=$(basename "$base")
 [ -f "$base.patch" ] && [ -f "$base.md" ] || { echo "no such change: $1" >&2; exit 1; }
 case $name in
   *-python-chess-*) up=niklasf/python-chess; branch=main; tested=6e2d4271ec44df9f131c8df2755fdb993a190b39 ;;

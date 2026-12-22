@@ -14,6 +14,6 @@ One car driving at 1 m/s towards a wall at x = 15 (main at 4fdb9c7):
 
 The position should not depend on `lidar_dist`, but each additional 0.1 m stops the car about 0.1 m earlier.
 
-The distances could be computed from the LiDAR position. However, they currently use `(lf + lr) / 2` as the distance to the front, so a typical LiDAR offset can be in front of that rectangle. Should the body `length` be used instead?
+The distances could be computed from the LiDAR position. However, they currently use `(lf + lr) / 2` as the distance to the front, so a typical LiDAR offset can be in front of that rectangle. The rewritten simulator on `dev-humble` already computes them from the LiDAR position using the body length. Is a fix on `main` still wanted?
 
 AI assistance was used to investigate this and to draft this description.

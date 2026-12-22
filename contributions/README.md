@@ -31,7 +31,7 @@ Nothing here has been posted upstream. Each change has a `.patch` (one commit) a
 | 10 | [f1tenth: beam angles](discuss-first/02-f1tenth_gym-angle-grid.md) | **The original patch made the average angle error worse** (0.005° to 0.095°). Reworked with rounding; changes scan baselines |
 | 05 | [python-chess: time controls](discuss-first/03-python-chess-time-control.md) | Stricter validation is a matter of taste |
 | 12 | [f1tenth: map bounds](discuss-first/04-f1tenth_gym-map-bounds.md) | Should the map edge be a wall or open space? |
-| new | [f1tenth: early wall collisions](discuss-first/05-f1tenth_gym-wall-collision-issue.md) | Issue draft with measurements, no patch |
+| new | [f1tenth: early wall collisions](discuss-first/05-f1tenth_gym-wall-collision-issue.md) | Issue draft with measurements, no patch. Already solved on `dev-humble`; affects only `main` |
 
 ## Dropped
 
@@ -54,7 +54,7 @@ All ready and discuss-first patches also pass together per project. The exceptio
 
 - Compared with every PR branch of the three projects, and with the open [python-chess PRs](https://github.com/niklasf/python-chess/pulls) and [issues](https://github.com/niklasf/python-chess/issues), [berserk PRs](https://github.com/lichess-org/berserk/pulls) and [issues](https://github.com/lichess-org/berserk/issues), [f1tenth PRs](https://github.com/f1tenth/f1tenth_gym/pulls) and [issues](https://github.com/f1tenth/f1tenth_gym/issues). No open duplicate found by title or changed code. Closed PR discussions were not read.
 - No written AI policy found. python-chess recently merged [#1246](https://github.com/niklasf/python-chess/pull/1246), which discloses AI help. On [berserk #79](https://github.com/lichess-org/berserk/issues/79) a maintainer objected to pasted AI comments, so rewrite those texts in your own words.
-- f1tenth development happens mostly on other branches, and 14 PRs are open. Expect slow or no review.
+- f1tenth's last commit on `main` is from June 2025, and 14 PRs are open. A rewritten simulator lives on `dev-humble`, which already handles the LiDAR offset for wall collisions. All f1tenth patches here target `main`. Ask whether fixes to `main` are still wanted before sending more than one.
 
 ## Submitting
 
