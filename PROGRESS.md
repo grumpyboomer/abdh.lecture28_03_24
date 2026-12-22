@@ -92,4 +92,5 @@ None yet.
 - 2026-12-22 03:30 (run-20261222T0324Z): all 8 PRs open, mergeable, no comments or reviews. CI unchanged: green except pymodbus macOS (cancelled) and canmatrix/f1tenth (no checks run yet).
 - 2026-12-22 (run-20261222T0324Z): rejected tomlkit, pysubs2, pint, icalendar; prepared the pydicom change (not submitted, needs the user).
 - 2026-12-22 04:17 (run-20261222T0417Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Rejected cbor2, humanize, nibabel, pyubx2, pyais, pyvisa, pymap3d. No new PR.
+- 2026-12-22 04:50 (run-20261222T044423Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Looking at webvtt-py (0 open PRs, AI-assisted work credited in its changelog).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
