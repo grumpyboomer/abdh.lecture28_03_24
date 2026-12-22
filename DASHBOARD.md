@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 16:20 UTC. Submitted 15 · Merged 5 · Pending review 10 · Rejected upstream 0 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 16:35 UTC. Submitted 15 · Merged 5 · Pending review 10 · Rejected upstream 0 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -8,7 +8,7 @@ Updated 2026-12-22 16:20 UTC. Submitted 15 · Merged 5 · Pending review 10 · R
 | scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | **merged** 2026-12-22 | |
 | cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | |
 | cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | open, review changes made 2026-12-22 16:15, waiting | |
-| pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open, changes requested | |
+| pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open, changes requested; question answered 16:30, waiting | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | mirror, exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |

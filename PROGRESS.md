@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 16:20 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 16:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -33,7 +33,7 @@ Updated 2026-12-22 16:20 UTC. Read `agent/INSTRUCTIONS.md` first.
 - wfdb-python #1012: its checks wait for a maintainer's approval (first contribution).
 
 ## Next actions
-1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
+1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for answers: cantools #950 (review changes pushed 0c8df9c21b), pymodbus #3203 (question asked, see Reviewer feedback).
 2. Check CI on vobject #279, wfdb-python #1012 and pynrrd #186 when approved. Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: fastavro fix/json-map-empty-records, then python-hl7 fix/truncation-escape, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
@@ -122,7 +122,7 @@ None. Four ready changes wait for a free slot (pynrrd, fastavro, python-hl7, pyt
 
 ## Reviewer feedback
 - cantools #950: andlaus (14:48 UTC) asked for integer-only float16 helpers, names `pack_float16`/`unpack_float16` without template parameters, `length in (16, 32)` in `type_name`, and more C tests. Done in 0c8df9c21b (run-20261222T154430Z), reply posted. Checks: C tests 39 pass at -O0/-O3 (zig cc, -Werror); pytest 646 passed, 23 skipped, 3 cache tests fail before and after; ruff clean; all 2^32 floats match `(_Float16)`; no `__aeabi_f*` on Cortex-M0. Wait for the answer.
-- pymodbus #3203: janiversen requested changes 14:55 UTC ("The idea is wrong, a register is either readonly or readwrite, NOT a coil"; asks where the standard allows mixed coils in a register). Being handled by run-20261222T154430Z.
+- pymodbus #3203: janiversen requested changes 14:55 UTC ("The idea is wrong, a register is either readonly or readwrite, NOT a coil"; inline: SimData must not be used in SimRuntime; asks where the standard allows mixed coils in a register). Checked on dev db0b44b: in separate blocks `__create_block_bits()` packs 16 coils per register and never uses `build_flags()`, so even an all-readonly coil block is writable (write_coil accepted). Replied 16:30 UTC: not from the standard; showed the reproducer; offered to move the fix into `__create_block_bits()`/flags (one coil per register, as he describes) or close. **Push nothing until he answers.** If he says no or wants to fix it himself: close the PR and record it.
 - scikit-rf #1550: approved and merged by jhillairet 2026-12-22 14:22 UTC (no comment).
 - python-chess #1250: merged by niklasf on 2026-12-22 09:30 UTC ("Thanks!").
 - cantools #945: merged by andlaus 2026-12-22 10:10 UTC ("looks good. merging, thanks!").
@@ -159,5 +159,6 @@ None. Four ready changes wait for a free slot (pynrrd, fastavro, python-hl7, pyt
 - 2026-12-22 14:25 (run-20261222T134429Z): fuzzed python-hl7, prepared fix/truncation-escape (fork branch pushed, no PR: limit).
 - 2026-12-22 14:55 (run-20261222T144430Z): scikit-rf #1550 merged. Other 9 unchanged (open, mergeable, no comments or reviews; cantools/pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Opened pynrrd #186 (10 open again). No new candidate searched: three ready changes already wait for a slot. Released.
 - 2026-12-22 16:20 (run-20261222T154430Z): 10 PRs open. cantools #950 review answered (new commit 0c8df9c21b). pymodbus #3203: changes requested. Others unchanged.
+- 2026-12-22 16:35 (run-20261222T154430Z): replied on pymodbus #3203 (no code change). No new candidate searched: four ready changes wait for a slot. Zig: set ZIG_GLOBAL_CACHE_DIR/ZIG_LOCAL_CACHE_DIR inside the run folder (default cache is in the user's AppData\Local\zig). Released.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
