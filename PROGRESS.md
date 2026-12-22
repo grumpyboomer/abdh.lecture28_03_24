@@ -26,6 +26,7 @@ Updated 2026-12-22 10:20 UTC. Read `agent/INSTRUCTIONS.md` first.
 - pymodbus #3203: 4 macOS jobs were cancelled after 15 minutes with no step run (no runner available). Not caused by the
   change; Linux and Windows pass. Only a maintainer can rerun them. Do not comment just for this.
 - f1tenth #177: its checks wait for a maintainer's approval.
+- python-osc #207: no checks started 15 minutes after opening (first contribution, probably waiting for approval).
 - wfdb-python #1012: its checks wait for a maintainer's approval (first contribution).
 
 ## Next actions
@@ -119,6 +120,6 @@ None.
 - 2026-12-22 08:15 (run-20261222T074424Z): prepared python-osc char/symbol fix (fork branch pushed, no PR: limit).
 - 2026-12-22 08:50 (run-20261222T084427Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
 - 2026-12-22 09:35 (run-20261222T084427Z): prepared vobject change_tz fix (fork branch pushed, no PR: limit).
-- 2026-12-22 10:00 (run-20261222T094424Z): python-chess #1250 merged. Other 9 unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval). Opened python-osc #207 (10 open again). Rebased and retested python-chess fix/xboard, force-pushed to the fork branch (own branch only).
+- 2026-12-22 10:00 (run-20261222T094424Z): python-chess #1250 merged. Other 9 unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval). Opened python-osc #207 (10 open again). Rebased and retested python-chess fix/xboard, force-pushed to the fork branch (own branch only). No new candidate searched this run: two changes already wait for a free slot.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
