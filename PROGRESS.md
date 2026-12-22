@@ -38,7 +38,7 @@ Updated 2026-12-22 05:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 3. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None.
+- **pyulog** (PX4/pyulog main 07efc5b): `write_ulog` crashes on char bytes >0x7f (`chr()` of a negative int8) and on array info values like `int32_t[2]` (KeyError). Fixed and tested on local branch `fix/write-ulog-raw-bytes` (77fbfdc); `candidates/pyulog-write-raw-bytes.*`. New tests fail without the fix (ValueError, KeyError), pass with it. test_ulog + test_extract_message: 22 passed. test_db/test_migration/test_px4 fail the same before and after on Windows; test_cli/test_px4_events need the libevents submodule, which cannot be cloned at this path depth (`$GIT_DIR too big`). pylint: same messages before and after. No duplicate PR/issue (related: #81 for uint8_t[], #99 added the chr() conversion). No CONTRIBUTING or AI policy. Next: fork, push, open PR.
 
 ## Prepared by this agent
 - **pydicom** (not submitted, see "Only the user can do"): with `\ISO 2022 IR 149` or `\ISO 2022 IR 58`, `encode_string`

@@ -1,0 +1,117 @@
+From 77fbfdcb41b154c757c5bc6a7c55c535eb33add3 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 09:02:11 +0300
+Subject: [PATCH] core: write char bytes above 0x7f and array info values in
+ write_ulog
+
+write_ulog raised ValueError for a char field holding a byte above 0x7f,
+such as UTF-8 text or a byte after the terminating zero, as the int8
+value read was passed to chr(). It now packs the byte that was read.
+
+It also raised KeyError for an info message of an array type other than
+uint8_t[], such as int32_t[2]. These values are read as raw bytes, so
+they are now written back as they are.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ pyulog/core.py    | 13 +++++++------
+ test/test_ulog.py | 49 +++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 56 insertions(+), 6 deletions(-)
+
+diff --git a/pyulog/core.py b/pyulog/core.py
+index d33aa13..6d77d72 100644
+--- a/pyulog/core.py
++++ b/pyulog/core.py
+@@ -361,11 +361,12 @@ class ULog(object):
+         if value_type.startswith('char['):
+             value_bytes = bytes(value, 'utf-8')
+             data.extend(value_bytes)
+-        elif value_type.startswith('uint8_t['):
+-            data.extend(value)
+-        else:
++        elif value_type in self._UNPACK_TYPES:
+             code = self._UNPACK_TYPES[value_type][0]
+             data.extend(struct.pack('<' + code, value))
++        else:
++            # arrays and other types are read as raw bytes
++            data.extend(value)
+ 
+         return data
+ 
+@@ -435,10 +436,10 @@ class ULog(object):
+                     field_encoding = self._UNPACK_TYPES[field_type][0]
+                     field_data = data_set.data[field_name][i_sample]
+ 
+-                    # For char type, convert np.int8 into single bytes() object
+-                    # so that struct.pack can handle it
++                    # For char type, convert np.int8 into the single byte it
++                    # was read from, so that struct.pack can handle it
+                     if field_encoding == 'c':
+-                        field_data = bytes(chr(field_data), 'utf-8')
++                        field_data = struct.pack('<b', field_data)
+ 
+                     data.extend(struct.pack('<' + field_encoding, field_data))
+ 
+diff --git a/test/test_ulog.py b/test/test_ulog.py
+index 90c30ce..da6d8c0 100644
+--- a/test/test_ulog.py
++++ b/test/test_ulog.py
+@@ -180,6 +180,55 @@ class TestULog(unittest.TestCase):
+         ulog = pyulog.ULog(self._build_ulog(fmt, add, data_msg(1, 10, bytes(8))))
+         assert ulog.file_corruption
+ 
++    @staticmethod
++    def _write_and_read(ulog):
++        ''' Write a ULog object to memory and read it back. '''
++        with BytesIO() as bytes_handle:
++            ulog.write_ulog(bytes_handle)
++            bytes_handle.seek(0)
++            return pyulog.ULog(bytes_handle)
++
++    def test_write_char_fields_with_any_byte(self):
++        '''
++        Test that char fields are written back byte for byte, also bytes
++        above 0x7f, such as UTF-8 text or bytes after the terminating zero.
++        '''
++        fmt = ('F', b'text:uint64_t timestamp;char[4] name;char flag;')
++        add = ('A', struct.pack('<BH', 0, 1) + b'text')
++        messages = [('D', struct.pack('<HQ', 1, 1) + b'\xc3\xa9\x00\xff' + b'\x80'),
++                ('D', struct.pack('<HQ', 1, 2) + b'ab\x00\x00' + b'y')]
++        original = pyulog.ULog(self._build_ulog(fmt, add, *messages))
++        assert not original.file_corruption
++
++        copied = self._write_and_read(original)
++        assert not copied.file_corruption
++        assert copied.get_dataset('text') == original.get_dataset('text')
++        assert list(copied.get_dataset('text').get_string_field('name')) == \
++            ['\u00e9', 'ab']
++
++    def test_write_array_info_messages(self):
++        '''
++        Test that info messages of array types, which are read as raw bytes,
++        are written back.
++        '''
++        def info(key, value, msg_type='I', continued=None):
++            payload = bytes([len(key)]) + key + value
++            if continued is not None:
++                payload = bytes([continued]) + payload
++            return (msg_type, payload)
++
++        original = pyulog.ULog(self._build_ulog(
++            info(b'int32_t[2] offsets', struct.pack('<ii', -1, 2)),
++            info(b'float[3] gains', struct.pack('<fff', 0.5, 1, 2)),
++            info(b'uint16_t[2] ids', struct.pack('<HH', 7, 8), 'M', 0),
++            info(b'uint16_t[2] ids', struct.pack('<HH', 9, 10), 'M', 1)))
++        assert not original.file_corruption
++
++        copied = self._write_and_read(original)
++        assert copied.msg_info_dict == original.msg_info_dict
++        assert copied.msg_info_dict['offsets'] == struct.pack('<ii', -1, 2)
++        assert copied.msg_info_multiple_dict == original.msg_info_multiple_dict
++
+     def test_short_read_in_definitions(self):
+         '''
+         Test that a length field larger than the remaining file is flagged as
+-- 
+2.45.1.windows.1
+
