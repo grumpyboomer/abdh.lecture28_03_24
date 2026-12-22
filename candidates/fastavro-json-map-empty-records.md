@@ -31,6 +31,8 @@ Checks run (Windows, Python 3.13, pure Python, because the Cython extensions are
 - black 26.12.0 `--check`: changed files clean (two `.pyi` files are reported on main too).
 - flake8 (`run-tests.sh` options): clean.
 - mypy 1.18.2 `./fastavro`: the same 4 errors before and after (missing `backports`, `.pyi` names), none in `json_decoder.py`.
-- A randomized round trip of 4000 schemas (nested records, maps, arrays, unions, enums, fixed, namespaces) through `json_writer`/`json_reader` gave no more reader exceptions after the change.
+- A randomized round trip of 6000 nested schemas (records, maps, arrays, unions, many empty records) through `json_writer`/`json_reader`: 439 failed before the change, none after.
 
-This change was prepared with AI assistance (Claude); I reviewed the diff and ran the checks listed above.
+This change was found, written and tested with AI assistance (Claude Code), and so was this description.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

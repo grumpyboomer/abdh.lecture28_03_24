@@ -13,4 +13,6 @@ HL7 v2.7 adds a fifth encoding character to MSH-2, the truncation character, and
 
 Tests: `test_unescape_truncation_character` fails without the change (`'' != '#'`) and passes with it. `python -m unittest discover -t . -s tests`: 225 tests OK (Windows, Python 3.13 only; tox for the other versions was not run). Sphinx doctest: 132 tests, 0 failures. `ruff check hl7 tests` and `ruff format --check hl7 tests` (0.17.6, the locked version): clean.
 
-This change was prepared with the help of an AI assistant (Claude); I checked the behaviour and the tests.
+This change was found, written and tested with AI assistance (Claude Code), and so was this description.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
