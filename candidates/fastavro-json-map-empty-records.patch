@@ -1,0 +1,100 @@
+From 24207d4d0030b1e79906be60f5a9b1bc6dfd44d2 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 15:56:13 +0300
+Subject: [PATCH] Read JSON maps whose values are empty records
+
+json_reader raised "ValueError: no value and no default" for a map
+whose values are, or end with, an empty record. Nothing is read for an
+empty record, so its record actions were still unexpanded when the map
+entry was left, and ran later against the map instead of the entry.
+Expand them before leaving the entry.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ fastavro/io/json_decoder.py | 14 +++++++++++---
+ tests/test_json.py          | 37 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 48 insertions(+), 3 deletions(-)
+
+diff --git a/fastavro/io/json_decoder.py b/fastavro/io/json_decoder.py
+index 4c916d8..81dbf51 100644
+--- a/fastavro/io/json_decoder.py
++++ b/fastavro/io/json_decoder.py
+@@ -26,6 +26,7 @@ from .symbols import (
+     ArrayEnd,
+     Enum,
+     ItemEnd,
++    Sequence,
+ )
+ 
+ 
+@@ -182,9 +183,16 @@ class AvroJSONDecoder:
+             for key in self._current:
+                 break
+             yield
+-            # close the records of this value before leaving the map entry
+-            while isinstance(self._parser.stack[-1], Action):
+-                self.do_action(self._parser.pop_symbol())
++            # close the records of this value before leaving the map entry.
++            # Parts of the value that read nothing, such as empty records,
++            # are still unexpanded here: expand them too, so that their
++            # actions run while the entry is the current object.
++            while isinstance(self._parser.stack[-1], (Action, Sequence)):
++                top = self._parser.pop_symbol()
++                if isinstance(top, Action):
++                    self.do_action(top)
++                else:
++                    self._parser.stack.extend(top.production)
+             self._pop()
+             del self._current[key]
+ 
+diff --git a/tests/test_json.py b/tests/test_json.py
+index be72e10..05e0d5f 100644
+--- a/tests/test_json.py
++++ b/tests/test_json.py
+@@ -377,6 +377,43 @@ def test_empty_records(schema, record, count):
+     assert list(json_reader(output, schema)) == records
+ 
+ 
++_EMPTY = {"type": "record", "name": "Empty", "fields": []}
++
++
++@pytest.mark.parametrize(
++    "values_type, entries",
++    [
++        (_EMPTY, {"a": {}, "b": {}}),
++        (
++            {
++                "type": "record",
++                "name": "LastEmpty",
++                "fields": [
++                    {"name": "x", "type": "int"},
++                    {"name": "empty", "type": _EMPTY},
++                ],
++            },
++            {"a": {"x": 1, "empty": {}}},
++        ),
++        ({"type": "map", "values": _EMPTY}, {"a": {"b": {}}, "c": {}}),
++        (["null", _EMPTY], {"a": {}, "b": None}),
++    ],
++    ids=["empty", "empty-last-field", "map-of-empty", "union"],
++)
++def test_map_of_empty_records(values_type, entries):
++    schema = {
++        "type": "record",
++        "name": "Root",
++        "fields": [
++            {"name": "m", "type": {"type": "map", "values": values_type}},
++            {"name": "after", "type": "int"},
++        ],
++    }
++    records = [{"m": entries, "after": 7}] * 2
++
++    assert records == roundtrip(schema, records)
++
++
+ def test_union_in_array():
+     """https://github.com/fastavro/fastavro/issues/399"""
+     schema = {
+-- 
+2.45.1.windows.1
+

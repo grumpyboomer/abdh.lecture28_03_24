@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 12:55 UTC. Submitted 14 · Merged 4 · Pending review 10 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 13:25 UTC. Submitted 14 · Merged 4 · Pending review 10 · Rejected upstream 0 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Updated 2026-12-22 12:55 UTC. Submitted 14 · Merged 4 · Pending review 10 · R
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): pynrrd fix/key-value-escapes (next); python-chess fix/mirror, exporter, polyglot, variation-index (all rebased on main 5206cda and retested).
+Ready, no PR yet (limit of 10): pynrrd fix/key-value-escapes (next); fastavro fix/json-map-empty-records; python-chess fix/mirror, exporter, polyglot, variation-index (all rebased on main 5206cda and retested).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
@@ -54,6 +54,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | canmatrix | fix/dbf-cycle-times | 5d194947e2 |
 | pydicom | fix/multiline-escape | 2a1f626548 |
 | pyulog | fix/write-ulog-raw-bytes | 77fbfdcb41 |
+| fastavro | fix/json-map-empty-records | 24207d4d00 |
 | wfdb-python | fix/read-wav-samples | 8907de6837 |
 | python-osc | fix/char-symbol-types | acbb635c32 |
 | vobject | fix/change-tz-utc-and-unknown-zone | 70c779fafe |

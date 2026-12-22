@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 12:55 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 13:25 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -34,7 +34,7 @@ Updated 2026-12-22 12:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 ## Next actions
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
 2. Check CI on vobject #279 and wfdb-python #1012 when approved. Wait for reviews.
-3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: pynrrd fix/key-value-escapes, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
+3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: pynrrd fix/key-value-escapes, then fastavro fix/json-map-empty-records, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. No more PRs until one of the 10 open ones is closed or merged (limit: 10 open; 10 are open). Until then, prepare candidates only.
    Lesson from run-20261222T0417Z: popular pure-Python libraries (humanize, nibabel, pyvisa, pyais) now have dozens of
@@ -50,6 +50,8 @@ Updated 2026-12-22 12:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 None.
 
 ## Prepared by this agent
+- **fastavro fix/json-map-empty-records** (not submitted: 10 PRs open; new project). Fork branch `grumpyboomer/fastavro:fix/json-map-empty-records`, commit 24207d4d00, upstream master 39f0391. `json_reader` raised `ValueError: no value and no default` for map values that are (or end with) an empty record: the record's production was still unexpanded when `iter_map` left the entry. Fix: expand `Sequence` symbols too in the closing loop added by #938. 4 new tests fail without the fix, pass with it. pytest (pure Python) 646 passed 13 skipped vs 642/13 before, `test_block_reader.py` ignored (imports zlib_ng: DLL path length). black 26.12.0 (compiled: no, pytokens py3-none-any wheel) changed files clean; flake8 clean; mypy 1.18.2 pure: same 4 errors before/after. Cython not built (no compiler); `json_reader` always uses `_read_py`, so not needed. Duplicates searched (empty record, json map, no value and no default, iter_map): #909 fixed the writer only, #629/#937 were non-empty records. No CONTRIBUTING/template/AI policy; merged #909 disclosed Codex. Text: `candidates/fastavro-json-map-empty-records.*`. Before opening: check master again, rerun tests.
+  - Seen, not reported yet: a `UnicodeDecodeError` reading a container with an array of union [uuid string, map of union [string, local-timestamp-micros, bytes]] from `generate_many` data; not yet reduced (may be a generator artifact). Canonical form drops the null namespace of a named type nested in a namespaced one (spec-level ambiguity, skip). `generate_many` ignores logical types (fuzzer artifact).
 - **pynrrd fix/key-value-escapes** (not submitted: 10 PRs open; **first in line**, new project). Fork branch `grumpyboomer/pynrrd:fix/key-value-escapes`, commit 711603ede6, upstream main b004fff. Key/value pairs were written and read without Teem's `\\` and `\n` escapes: a blank line in a value silently corrupted the data, and ITK and pynrrd misread each other's values. Checked against SimpleITK 2.6.0 in both directions. Tests: 197 pass; 3 of the 4 new ones fail without the fix (the 4th guards existing behaviour). flake8, isort, pyupgrade clean; `typos` not run. No duplicate (searched newline, escape, key/value, backslash). No CONTRIBUTING or AI policy; merged PR #181 disclosed AI use. Open PRs #182, #184, #185 also edit writer.py, other lines. Text: `candidates/pynrrd-key-value-escapes.*`. Before opening: check main again, rerun tests.
   - Seen, not reported: a label ending in a backslash cannot be read back (`shlex.split`); non-ASCII header values raise UnicodeEncodeError. 6000 random write/read round trips (10 types, all encodings, both index orders) found no data error.
 - **python-chess fix/exporter, fix/polyglot, fix/variation-index**: rebased 2026-12-22 12:28 UTC onto main 5206cda and pushed to our fork (e457edfec1, d238cf876f, b933bdb9ad). Each: unittest 361 passed, 25 skipped; its new test fails without the fix; ruff and mypy 1.18.2 --strict clean. pyright, ty not run.
@@ -137,5 +139,6 @@ None.
 - 2026-12-22 12:15 (run-20261222T114430Z): rebased and retested python-chess fix/mirror; pushed to fork. No new candidate searched.
 - 2026-12-22 12:36 UTC (desktop-20261222c, user's session): rebased and retested three python-chess branches; prepared pynrrd. An independent review of the 10 open PRs is running in that session; it reports to the user.
 - 2026-12-22 12:55 (run-20261222T124430Z): 10 PRs open, mergeable, no comments or reviews. cantools #950 macOS jobs cancelled (see Blocked), rest green. Looking at fastavro for a new candidate.
+- 2026-12-22 13:25 (run-20261222T124430Z): fuzzed fastavro (pure Python), prepared fix/json-map-empty-records (fork branch pushed, no PR: limit).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
