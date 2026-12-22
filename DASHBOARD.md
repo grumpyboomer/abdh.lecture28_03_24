@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 02:58 UTC. Submitted 7 · Merged 0 · Pending review 7 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6
+Updated 2026-12-22 03:20 UTC. Submitted 8 · Merged 0 · Pending review 8 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -10,6 +10,7 @@ Updated 2026-12-22 02:58 UTC. Submitted 7 · Merged 0 · Pending review 7 · Rej
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | open | fix/xboard, mirror, exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
+| canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
 Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
@@ -39,3 +40,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-chess | fix/variation-index | 14b6f6c300 |
 | python-chess | fix/xboard | 2d40910e37 |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
+| canmatrix | fix/dbf-cycle-times | 5d194947e2 |

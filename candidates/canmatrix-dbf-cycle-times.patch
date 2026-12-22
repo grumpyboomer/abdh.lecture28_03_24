@@ -1,0 +1,94 @@
+From 5d194947e2b7e987ab99e2f18a4a643ead03520e Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 06:15:53 +0300
+Subject: [PATCH] dbf: keep the cycle times of frames and signals
+
+The export defined GenMsgCycleTime and GenSigCycleTime but wrote no
+values, and the import never set cycle_time from them.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ src/canmatrix/formats/dbf.py | 11 ++++++++++
+ tests/test_dbf.py            | 40 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 51 insertions(+)
+
+diff --git a/src/canmatrix/formats/dbf.py b/src/canmatrix/formats/dbf.py
+index 7c376bf..4a20509 100644
+--- a/src/canmatrix/formats/dbf.py
++++ b/src/canmatrix/formats/dbf.py
+@@ -328,6 +328,10 @@ def load(f, **options):  # type: (typing.IO, **typing.Any) -> canmatrix.CanMatri
+             # receiver is only given in the signals, so do propagate the receiver to the frame:
+             frame.update_receiver()
+     db.enum_attribs_to_values()
++    for frame in db.frames:
++        frame.cycle_time = int(float(frame.attributes.get("GenMsgCycleTime", 0)))
++        for signal in frame.signals:
++            signal.cycle_time = int(float(signal.attributes.get("GenSigCycleTime", 0)))
+     free_signals_dummy_frame = db.frame_by_name("VECTOR__INDEPENDENT_SIG_MSG")
+     if free_signals_dummy_frame is not None and free_signals_dummy_frame.arbitration_id == 0x40000000:
+         db.signals = free_signals_dummy_frame.signals
+@@ -371,6 +375,13 @@ def dump(mydb, f, **options):
+     if len(initial_values_of_all_singals) > 0 and (max(initial_values_of_all_singals) > 0 or min(initial_values_of_all_singals)) < 0:
+         db.add_signal_defines("GenSigStartValue", 'FLOAT 0 100000000000')
+ 
++    for frame in db.frames:
++        if frame.cycle_time != 0:
++            frame.add_attribute("GenMsgCycleTime", frame.cycle_time)
++        for signal in frame.signals:
++            if signal.cycle_time != 0:
++                signal.add_attribute("GenSigCycleTime", signal.cycle_time)
++
+     # Frames
+     for frame in db.frames:
+         if frame.is_complex_multiplexed:
+diff --git a/tests/test_dbf.py b/tests/test_dbf.py
+index 61b5bd9..1abab86 100644
+--- a/tests/test_dbf.py
++++ b/tests/test_dbf.py
+@@ -124,3 +124,43 @@ def test_define_defaults_round_trip():
+     assert db2.frame_defines["GenMsgSendType"].definition == "INT 0 7"
+     assert db2.frame_defines["GenMsgSendType"].defaultValue == "3"
+     assert db2.frame_defines["GenMsgCycleTime"].definition == "INT 0 65535"
++
++
++def test_cycle_times_round_trip():
++    db = CanMatrix()
++    frame = Frame("cyclic", arbitration_id=ArbitrationId(id=0x123), size=8, cycle_time=100)
++    frame.add_signal(Signal("cyclicSig", start_bit=0, size=8, is_little_endian=True, cycle_time=50))
++    frame.add_signal(Signal("sig", start_bit=8, size=8, is_little_endian=True))
++    db.add_frame(frame)
++    db.add_frame(Frame("event", arbitration_id=ArbitrationId(id=0x124), size=8))
++
++    outdbf = io.BytesIO()
++    canmatrix.formats.dump(db, outdbf, "dbf")
++    db2 = canmatrix.formats.load_flat(io.BytesIO(outdbf.getvalue()), "dbf")
++
++    assert db2.frame_by_name("cyclic").cycle_time == 100
++    assert db2.frame_by_name("event").cycle_time == 0
++    assert db2.frame_by_name("cyclic").signal_by_name("cyclicSig").cycle_time == 50
++    assert db2.frame_by_name("cyclic").signal_by_name("sig").cycle_time == 0
++
++
++def test_import_cycle_times():
++    dbf = io.BytesIO(textwrap.dedent(u'''\
++        [PROTOCOL] CAN
++        [START_MSG] testFrame,291,8,1,1,S,testBU
++        [START_SIGNALS] sig,8,1,0,U,255,0,1,0,1,,,
++        [END_MSG]
++
++        [START_PARAM_VAL]
++        [START_PARAM_MSG_VAL]
++        291,S,"GenMsgCycleTime","100"
++        [END_PARAM_MSG_VAL]
++        [START_PARAM_SIG_VAL]
++        291,S,sig,"GenSigCycleTime","50"
++        [END_PARAM_SIG_VAL]
++        [END_PARAM_VAL]
++        ''').encode("iso-8859-1"))
++    db = canmatrix.formats.load_flat(dbf, "dbf")
++
++    assert db.frames[0].cycle_time == 100
++    assert db.frames[0].signals[0].cycle_time == 50
+-- 
+2.45.1.windows.1
+

@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 03:05 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 03:20 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -10,7 +10,7 @@ Updated 2026-12-22 03:05 UTC. Read `agent/INSTRUCTIONS.md` first.
   (see DASHBOARD.md). All upstream branches were still at the tested commits, and no duplicate was found.
 - Each of the 7 new tests was rerun on Windows, Python 3.13: passes with the fix, fails without it. Only the affected test
   files were rerun there; the full-suite results are in the READMEs.
-- CI at 03:02 UTC: python-can, scikit-rf, cantools and berserk green; python-chess green with one docs job pending;
+- CI at 03:02 UTC: python-can, scikit-rf, cantools and berserk green; python-chess green;
   pymodbus and f1tenth: see Blocked. No comments or reviews yet.
 - scikit-rf #1542 (someone else's) edits the same reader. If it is merged first, ours may need a rebase.
 
@@ -22,17 +22,22 @@ Updated 2026-12-22 03:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 - f1tenth #177: its checks wait for a maintainer's approval.
 
 ## Next actions
-1. Check the 7 PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
+1. Check the 8 PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
 2. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
-   upstream commit, commands and results here. Open the PR when every rule is met. At most 3 more PRs (limit: 10 open).
+   upstream commit, commands and results here. Open the PR when every rule is met. At most 2 more PRs (limit: 10 open).
 3. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
 None.
 
 ## Prepared by this agent
-None yet.
+- **canmatrix #980**, dbf cycle times (base `development`, upstream 1518374, commit 5d194947e2). Found with a round trip of random
+  databases through all formats. Suite on Windows, Python 3.13: 526 passed before, 528 after; 50 errors before and after from
+  over-long test names. Both new tests fail without the fix.
+  - Seen in the same round trip, not reported: `.xls` loses signedness, offset, and digits of the factor after the sixth
+    (`%g` in `xls_common.get_signal`); `.dbf` loses the start value, and its `if` for GenSigStartValue has a misplaced
+    bracket. dbf min/max rounding is already in open PR #966. Wait for the answer to #980 before proposing more there.
 
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
@@ -42,6 +47,10 @@ None yet.
 | scikit-rf `Network.inv`, complex impedances | Already in open PR #1547 |
 | scikit-learn #20032 | Two others offered, no design chosen |
 | ezdxf, gpxpy, bitstring | Randomized tests found no bug |
+| pygraphistry #2800 | Claimed; maintainers chose an implementation |
+| asammdf #1429, #1340, #1372 | Fixed by #1430; reporter offered a PR; fixed by the maintainer |
+| GitHub searches for "help wanted" and "good first issue" | Mostly tiny or new repositories. Testing established libraries directly works better |
+| mido, canopen, bincopy, intelhex | Few or no merges since September, or a large PR backlog |
 | pyshp, tinytag | Do not accept AI-assisted work |
 
 ## Reviewer feedback
@@ -51,3 +60,5 @@ None yet.
 - 2026-12-22: created this branch, the lock (tested: busy, wrong owner, race, stale, expired) and the instructions.
 - 2026-12-22: removed private session links from the commit messages; opened the 7 PRs; created the hourly cloud task.
 - 2026-12-22: tested the cloud task, paused it, moved the hourly runs to the user's computer.
+- 2026-12-22: opened canmatrix #980. All CI that has run is green, except the pymodbus macOS jobs (see Blocked).
+- Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
