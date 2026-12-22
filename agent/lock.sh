@@ -13,6 +13,9 @@ cmd=${1:?command}; id=${2:?run id}; now=$(date -u +%s)
 owner() { sed -n 's/^owner=//p' agent/LOCK 2>/dev/null; }
 beat() { sed -n 's/^beat=//p' agent/LOCK 2>/dev/null; }
 save() {
+  for f in PROGRESS.md DASHBOARD.md; do
+    [ "$(git cat-file -s "HEAD:$f" 2>/dev/null || echo 0)" -gt 500 ] || { echo "$f is nearly empty in HEAD: restore it first"; return 1; }
+  done
   printf 'owner=%s\nbeat=%s\n' "$1" "$now" > agent/LOCK
   git add agent/LOCK && git commit -q -m "$2" -- agent/LOCK && git push -q origin "HEAD:refs/heads/$BRANCH"
 }

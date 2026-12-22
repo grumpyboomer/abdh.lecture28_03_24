@@ -1,0 +1,60 @@
+# Dashboard
+
+Updated 2026-12-22 13:15 UTC (reviewed and corrected #183, #177, #950, #980). Submitted 14 · Merged 4 · Pending review 10 · Rejected upstream 0 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
+
+| Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
+|---|---|---|---|---|
+| python-can | [#2243](https://github.com/hardbyte/python-can/pull/2243) | SqliteWriter.stop() loses messages | **merged** 2026-12-22 | |
+| scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | open | |
+| cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | |
+| cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | open, Linux/Windows green, macOS cancelled (no runner) | |
+| pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open | |
+| python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
+| python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | mirror, exporter, polyglot, variation-index |
+| berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
+| canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
+| pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
+| wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | open | |
+| python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
+| vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
+| f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
+
+Ready, no PR yet (limit of 10): pynrrd fix/key-value-escapes (next); fastavro fix/json-map-empty-records; python-chess fix/mirror, exporter, polyglot, variation-index (all rebased on main 5206cda and retested).
+
+Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
+
+Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
+collisions, trimesh sweep twist.
+
+Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on PR #2's branch.
+
+## Commits on the forks
+| Repository | Branch | Commit |
+|---|---|---|
+| berserk | fix/game-phases | 045d9d5a92 |
+| berserk | fix/offsets | 4907832e76 |
+| berserk | fix/pgn-stream | c9d4c15c9c |
+| cantools | fix/c-float16 | 0f79d69405 |
+| cantools | fix/sym-mux-ids | e36767b2ee |
+| f1tenth_gym | fix/body-size | adfce4baae |
+| f1tenth_gym | fix/env-snapshots | fafc79bd48 |
+| f1tenth_gym | fix/lidar-origin | 0a0181c8a7 |
+| f1tenth_gym | fix/map-images | aea0fec648 |
+| f1tenth_gym | fix/scan-tests | 74c174c7a6 |
+| pymodbus | fix/readonly-coils | 1e3dd29df5 |
+| python-can | fix/sqlite-stop | e622868004 |
+| pynrrd | fix/key-value-escapes | 711603ede6 |
+| python-chess | fix/exporter | e457edfec1 (rebased on main 5206cda) |
+| python-chess | fix/mirror | 08a106914a (rebased on main 5206cda) |
+| python-chess | fix/pockets | d14263cb39 |
+| python-chess | fix/polyglot | d238cf876f (rebased on main 5206cda) |
+| python-chess | fix/variation-index | b933bdb9ad (rebased on main 5206cda) |
+| python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
+| scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
+| canmatrix | fix/dbf-cycle-times | 6649f3e3d1 |
+| pydicom | fix/multiline-escape | 2a1f626548 |
+| pyulog | fix/write-ulog-raw-bytes | 77fbfdcb41 |
+| fastavro | fix/json-map-empty-records | 24207d4d00 |
+| wfdb-python | fix/read-wav-samples | 8907de6837 |
+| python-osc | fix/char-symbol-types | acbb635c32 |
+| vobject | fix/change-tz-utc-and-unknown-zone | 70c779fafe |
