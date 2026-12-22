@@ -1,0 +1,93 @@
+From d7a6d6b6af214c2c081cb391052c271890afe0d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:05 +0000
+Subject: [PATCH] Do not yield empty games from PGN streams
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ CHANGELOG.rst         |  1 +
+ berserk/formats.py    |  8 ++++----
+ tests/test_formats.py | 33 +++++++++++++++++++++++++++++++++
+ 3 files changed, 38 insertions(+), 4 deletions(-)
+
+diff --git a/CHANGELOG.rst b/CHANGELOG.rst
+index bd9ea89..5b8a782 100644
+--- a/CHANGELOG.rst
++++ b/CHANGELOG.rst
+@@ -21,6 +21,7 @@ To be released
+   ``client.studies.get_by_user`` to get the metadata of all studies
+   of a given user.
+ * Added ``bots.handle_draw_offer`` and ``bots.handle_takeback_offer`` to handle draw and takeback offers
++* Fixed empty strings being yielded by PGN streams that contain extra blank lines or keep-alives.
+ * Added ``client.external_engine.analyse``, ``client.external_engine.acquire_request``, ``client.external_engine.answer_request`` to handle analysis with an external engine
+ 
+ 
+diff --git a/berserk/formats.py b/berserk/formats.py
+index f9bd851..0eed8d4 100644
+--- a/berserk/formats.py
++++ b/berserk/formats.py
+@@ -123,15 +123,15 @@ class PgnHandler(FormatHandler[str]):
+         :return: iterator over multiple PGN texts
+         """
+         lines: List[str] = []
+-        last_line = True
+         for line in response.iter_lines():
+             decoded_line = line.decode("utf-8")
+-            if last_line or decoded_line:
++            if decoded_line.strip():
+                 lines.append(decoded_line)
+-            else:
++            elif lines and lines[-1]:
++                lines.append("")
++            elif lines:
+                 yield "\n".join(lines).strip()
+                 lines = []
+-            last_line = decoded_line
+ 
+         if lines:
+             yield "\n".join(lines).strip()
+diff --git a/tests/test_formats.py b/tests/test_formats.py
+index b0559e0..fa96fcb 100644
+--- a/tests/test_formats.py
++++ b/tests/test_formats.py
+@@ -62,3 +62,36 @@ def test_pgn_handler_parse_stream():
+ 
+     result = fmt.parse_stream(m_response)
+     assert list(result) == ["one\ntwo", "three"]
++
++
++def test_pgn_stream_ignores_extra_separators():
++    response = mock.Mock()
++    response.iter_lines.return_value = [
++        b"",
++        b"",
++        b'[Event "First"]',
++        b"",
++        b"1. e4 *",
++        b"",
++        b"",
++        b"",
++        b"  ",
++        b"1. d4 *",
++    ]
++    assert list(fmts.PGN.parse_stream(response)) == [
++        '[Event "First"]\n\n1. e4 *',
++        "1. d4 *",
++    ]
++
++
++def test_pgn_stream_closed_after_keep_alive():
++    # Lichess sends a single space as keep-alive on broadcast streams.
++    response = mock.Mock()
++    response.iter_lines.return_value = [b"1. e4 *", b"", b"", b" "]
++    assert list(fmts.PGN.parse_stream(response)) == ["1. e4 *"]
++
++
++def test_blank_pgn_stream():
++    response = mock.Mock()
++    response.iter_lines.return_value = [b"", b"  ", b""]
++    assert list(fmts.PGN.parse_stream(response)) == []
+-- 
+2.43.0
+

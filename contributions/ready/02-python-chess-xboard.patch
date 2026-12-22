@@ -1,0 +1,102 @@
+From e7f7a263dfb4bbb1599321599731ee8d6820c206 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:05 +0000
+Subject: [PATCH] Parse XBoard options with spaces in names and values
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ chess/engine.py      | 35 +++++++++++++++--------------------
+ tests/test_engine.py | 12 ++++++++++++
+ 2 files changed, 27 insertions(+), 20 deletions(-)
+
+diff --git a/chess/engine.py b/chess/engine.py
+index a2cab315..9d8a6f26 100644
+--- a/chess/engine.py
++++ b/chess/engine.py
+@@ -2780,10 +2780,9 @@ class XBoardProtocol(Protocol):
+ 
+ 
+ def _parse_xboard_option(feature: str) -> Option:
+-    params = feature.split()
+-
+-    name = params[0]
+-    type = params[1][1:]
++    # Format: name -type [value]. Names and string values can contain spaces.
++    name, type, value = re.split(r"\s+-([A-Za-z]+)(?=\s|$)", feature, maxsplit=1)
++    value = value.strip()
+     default: ConfigValue | None = None
+     min = None
+     max = None
+@@ -2791,26 +2790,22 @@ def _parse_xboard_option(feature: str) -> Option:
+ 
+     if type == "combo":
+         var = []
+-        choices = params[2:]
+-        for choice in choices:
+-            if choice == "///":
+-                continue
+-            elif choice[0] == "*":
+-                default = choice[1:]
+-                var.append(choice[1:])
+-            else:
++        for choice in value.split("///"):
++            choice = choice.strip()
++            if choice.startswith("*"):
++                choice = choice[1:]
++                default = choice
++            if choice:
+                 var.append(choice)
+     elif type == "check":
+-        default = int(params[2])
++        default = int(value)
+     elif type in ["string", "file", "path"]:
+-        if len(params) > 2:
+-            default = params[2]
+-        else:
+-            default = ""
++        default = value
+     elif type == "spin":
+-        default = int(params[2])
+-        min = int(params[3])
+-        max = int(params[4])
++        params = value.split()
++        default = int(params[0])
++        min = int(params[1])
++        max = int(params[2])
+ 
+     return Option(name, type, default, min, max, var)
+ 
+diff --git a/tests/test_engine.py b/tests/test_engine.py
+index d0d3cea9..5758f896 100644
+--- a/tests/test_engine.py
++++ b/tests/test_engine.py
+@@ -895,6 +895,9 @@ class EngineTestCase(unittest.TestCase):
+                 "protover 2",
+                 [
+                     "feature egt=syzygy,gaviota",
++                    'feature option="Opening Book -file My Books/main.bin"',
++                    'feature option="Playing Style -combo Solid play /// *Active play"',
++                    'feature option="Search Offset -spin -5 -20 20"',
+                     'feature option="spinvar -spin 50 0 100"',
+                     'feature option="combovar -combo HI /// HELLO /// BYE"',
+                     'feature option="checkvar -check 0"',
+@@ -928,6 +931,15 @@ class EngineTestCase(unittest.TestCase):
+             self.assertEqual(protocol.options["resetvar"].type, "reset")
+             self.assertEqual(protocol.options["savevar"].type, "save")
+ 
++            self.assertEqual(protocol.options["Opening Book"].default, "My Books/main.bin")
++            self.assertEqual(protocol.options["Search Offset"].default, -5)
++            self.assertEqual(protocol.options["Playing Style"].var, ["Solid play", "Active play"])
++            self.assertEqual(protocol.options["Playing Style"].default, "Active play")
++
++            mock.expect("option Playing Style=Solid play")
++            await protocol.configure({"Playing Style": "Solid play"})
++            mock.assert_done()
++
+             mock.expect("option combovar=HI")
+             await protocol.configure({"combovar": "HI"})
+             mock.assert_done()
+-- 
+2.43.0
+

@@ -1,0 +1,77 @@
+From 6911a80c24530e3a47e404116328fa30f9cbeaa9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:07 +0000
+Subject: [PATCH] Reject invalid parts in TimeControl.pgn()
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ chess/pgn.py      | 11 ++++++++++-
+ tests/test_pgn.py | 15 +++++++++++++++
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/chess/pgn.py b/chess/pgn.py
+index 166f51e4..9333e240 100644
+--- a/chess/pgn.py
++++ b/chess/pgn.py
+@@ -5,6 +5,7 @@ import dataclasses
+ import enum
+ import itertools
+ import logging
++import math
+ import re
+ import typing
+ 
+@@ -353,7 +354,8 @@ class TimeControl:
+ 
+         :raises: :exc:`ValueError` if the time control cannot be represented
+             in PGN: only the last part can be sudden death, and a part
+-            cannot have both an increment and a delay.
++            cannot have both an increment and a delay. Move counts must be
++            positive, times non-negative, and increments and delays finite.
+         """
+         if not self.parts:
+             return "-"
+@@ -366,6 +368,13 @@ class TimeControl:
+             return f"{seconds:.3f}".rstrip("0").rstrip(".")
+ 
+         def _format_part(part: TimeControlPart) -> str:
++            if part.moves is not None and part.moves <= 0:
++                raise ValueError(f"expected positive move count: {part!r}")
++            if part.time < 0:
++                raise ValueError(f"expected non-negative time: {part!r}")
++            for bonus in (part.increment, part.delay):
++                if bonus < 0 or not math.isfinite(bonus):
++                    raise ValueError(f"expected finite non-negative increment and delay: {part!r}")
+             if part.increment and part.delay:
+                 raise ValueError(f"time control part cannot have both increment and delay: {part!r}")
+             text = f"{part.time}" if part.moves is None else f"{part.moves}/{part.time}"
+diff --git a/tests/test_pgn.py b/tests/test_pgn.py
+index 7dce8575..d7022782 100644
+--- a/tests/test_pgn.py
++++ b/tests/test_pgn.py
+@@ -847,6 +847,21 @@ class PgnTestCase(unittest.TestCase):
+         with self.assertRaises(ValueError):
+             chess.pgn.TimeControl(parts=[chess.pgn.TimeControlPart(time=600), chess.pgn.TimeControlPart(moves=20, time=180)]).pgn()
+ 
++    def test_invalid_time_control_parts(self):
++        for part in [
++            chess.pgn.TimeControlPart(moves=0, time=300),
++            chess.pgn.TimeControlPart(moves=-1, time=300),
++            chess.pgn.TimeControlPart(time=-1),
++            chess.pgn.TimeControlPart(increment=-1),
++            chess.pgn.TimeControlPart(delay=-0.5),
++            chess.pgn.TimeControlPart(increment=float("nan")),
++            chess.pgn.TimeControlPart(delay=float("inf")),
++        ]:
++            with self.subTest(part=part), self.assertRaises(ValueError):
++                chess.pgn.TimeControl(parts=[part]).pgn()
++
++        self.assertEqual(chess.pgn.TimeControl.from_pgn("0+2").pgn(), "0+2")
++
+     def test_set_time_control(self):
+         game = chess.pgn.Game()
+         self.assertIsNone(game.time_control())
+-- 
+2.43.0
+

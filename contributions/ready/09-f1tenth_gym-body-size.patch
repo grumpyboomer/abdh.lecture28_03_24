@@ -1,0 +1,65 @@
+From b74cdb83e638b422c441c53b289ba122b32b8491 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:06 +0000
+Subject: [PATCH] Use each agent's own size for collision checks
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ gym/f110_gym/envs/base_classes.py       |  5 +++--
+ gym/f110_gym/unittest/test_body_size.py | 27 +++++++++++++++++++++++++
+ 2 files changed, 30 insertions(+), 2 deletions(-)
+ create mode 100644 gym/f110_gym/unittest/test_body_size.py
+
+diff --git a/gym/f110_gym/envs/base_classes.py b/gym/f110_gym/envs/base_classes.py
+index 9b5ec94..4fca78a 100644
+--- a/gym/f110_gym/envs/base_classes.py
++++ b/gym/f110_gym/envs/base_classes.py
+@@ -545,8 +545,9 @@ class Simulator(object):
+         """
+         # get vertices of all agents
+         all_vertices = np.empty((self.num_agents, 4, 2))
+-        for i in range(self.num_agents):
+-            all_vertices[i, :, :] = get_vertices(np.append(self.agents[i].state[0:2],self.agents[i].state[4]), self.params['length'], self.params['width'])
++        for i, agent in enumerate(self.agents):
++            pose = np.append(agent.state[0:2], agent.state[4])
++            all_vertices[i, :, :] = get_vertices(pose, agent.params['length'], agent.params['width'])
+         self.collisions, self.collision_idx = collision_multiple(all_vertices)
+ 
+ 
+diff --git a/gym/f110_gym/unittest/test_body_size.py b/gym/f110_gym/unittest/test_body_size.py
+new file mode 100644
+index 0000000..1f3e5b7
+--- /dev/null
++++ b/gym/f110_gym/unittest/test_body_size.py
+@@ -0,0 +1,27 @@
++import unittest
++
++import numpy as np
++
++from f110_gym.envs.base_classes import RaceCar, Simulator
++
++
++class CollisionSizeTest(unittest.TestCase):
++    def test_resize_one_agent(self):
++        sim = Simulator.__new__(Simulator)
++        sim.num_agents = 2
++        sim.params = {"length": 1., "width": 0.5}
++        sim.agents = []
++        for x in (0., 1.3):
++            car = RaceCar.__new__(RaceCar)
++            car.params = sim.params
++            car.state = np.array([x, 0., 0., 0., 0., 0., 0.])
++            sim.agents.append(car)
++
++        sim.check_collision()
++        np.testing.assert_array_equal(sim.collisions, [0., 0.])
++        sim.update_params(dict(sim.params, length=2.), agent_idx=1)
++        sim.check_collision()
++        np.testing.assert_array_equal(sim.collisions, [1., 1.])
++        sim.update_params(sim.params)
++        sim.check_collision()
++        np.testing.assert_array_equal(sim.collisions, [0., 0.])
+-- 
+2.43.0
+

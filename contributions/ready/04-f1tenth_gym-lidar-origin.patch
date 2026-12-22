@@ -1,0 +1,91 @@
+From b93f4d7ce26844d70259911b5fbb06a521029a1a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:05 +0000
+Subject: [PATCH] Use the LiDAR position when scanning opponents
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ gym/f110_gym/envs/base_classes.py          | 17 +++++++++--------
+ gym/f110_gym/unittest/test_lidar_origin.py | 21 +++++++++++++++++++++
+ 2 files changed, 30 insertions(+), 8 deletions(-)
+ create mode 100644 gym/f110_gym/unittest/test_lidar_origin.py
+
+diff --git a/gym/f110_gym/envs/base_classes.py b/gym/f110_gym/envs/base_classes.py
+index 9b5ec94..bd06e1e 100644
+--- a/gym/f110_gym/envs/base_classes.py
++++ b/gym/f110_gym/envs/base_classes.py
+@@ -203,6 +203,12 @@ class RaceCar(object):
+         # reset scan random generator
+         self.scan_rng = np.random.default_rng(seed=self.seed)
+ 
++    def _scan_pose(self):
++        heading = self.state[4]
++        return np.array([self.state[0] + self.lidar_dist * np.cos(heading),
++                         self.state[1] + self.lidar_dist * np.sin(heading),
++                         heading])
++
+     def ray_cast_agents(self, scan):
+         """
+         Ray cast onto other agents in the env, modify original scan
+@@ -216,13 +222,14 @@ class RaceCar(object):
+ 
+         # starting from original scan
+         new_scan = scan
++        scan_pose = self._scan_pose()
+         
+         # loop over all opponent vehicle poses
+         for opp_pose in self.opp_poses:
+             # get vertices of current oppoenent
+             opp_vertices = get_vertices(opp_pose, self.params['length'], self.params['width'])
+ 
+-            new_scan = ray_cast(np.append(self.state[0:2], self.state[4]), new_scan, self.scan_angles, opp_vertices)
++            new_scan = ray_cast(scan_pose, new_scan, self.scan_angles, opp_vertices)
+ 
+         return new_scan
+ 
+@@ -404,13 +411,7 @@ class RaceCar(object):
+             self.state[4] = self.state[4] + 2*np.pi
+ 
+         # update scan
+-        scan_x = self.state[0] + self.lidar_dist*np.cos(self.state[4])
+-        scan_y = self.state[1] + self.lidar_dist*np.sin(self.state[4])
+-        scan_pose = np.array([scan_x, scan_y, self.state[4]])
+-        current_scan = RaceCar.scan_simulator.scan(scan_pose, self.scan_rng)
+-        # current_scan = RaceCar.scan_simulator.scan(np.append(self.state[0:2],  self.state[4]), self.scan_rng)
+-
+-        return current_scan
++        return RaceCar.scan_simulator.scan(self._scan_pose(), self.scan_rng)
+ 
+     def update_opp_poses(self, opp_poses):
+         """
+diff --git a/gym/f110_gym/unittest/test_lidar_origin.py b/gym/f110_gym/unittest/test_lidar_origin.py
+new file mode 100644
+index 0000000..2d4469a
+--- /dev/null
++++ b/gym/f110_gym/unittest/test_lidar_origin.py
+@@ -0,0 +1,21 @@
++import unittest
++
++import numpy as np
++
++from f110_gym.envs.base_classes import RaceCar
++
++
++class LidarOriginTest(unittest.TestCase):
++    def test_opponent_range_from_sensor(self):
++        # Exercise the opponent pass without initializing a shared track map.
++        car = RaceCar.__new__(RaceCar)
++        car.params = {"length": 2., "width": 1.}
++        car.scan_angles = np.array([-0.3, 0., 0.3])
++        car.state = np.zeros(7)
++        for heading, offset in [(0., 0.), (0., 0.4), (np.pi / 2, 0.4)]:
++            with self.subTest(heading=heading, offset=offset):
++                car.lidar_dist = offset
++                car.state[4] = heading
++                car.opp_poses = np.array([[5 * np.cos(heading), 5 * np.sin(heading), heading]])
++                result = car.ray_cast_agents(np.full(3, 30.))
++                np.testing.assert_allclose(result, [30., 4. - offset, 30.])
+-- 
+2.43.0
+

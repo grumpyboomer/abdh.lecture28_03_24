@@ -1,0 +1,59 @@
+From 0ada95a4ac4a9297dab1f7e6707144b3c1a6a5f6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:07 +0000
+Subject: [PATCH] Do not read the last map cell for points outside of the map
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ gym/f110_gym/envs/laser_models.py        |  5 +++--
+ gym/f110_gym/unittest/test_map_bounds.py | 21 +++++++++++++++++++++
+ 2 files changed, 24 insertions(+), 2 deletions(-)
+ create mode 100644 gym/f110_gym/unittest/test_map_bounds.py
+
+diff --git a/gym/f110_gym/envs/laser_models.py b/gym/f110_gym/envs/laser_models.py
+index 158060b..5958c61 100644
+--- a/gym/f110_gym/envs/laser_models.py
++++ b/gym/f110_gym/envs/laser_models.py
+@@ -100,8 +100,9 @@ def distance_transform(x, y, orig_x, orig_y, orig_c, orig_s, height, width, reso
+             distance (float): corresponding shortest distance to obstacle in meters
+     """
+     r, c = xy_2_rc(x, y, orig_x, orig_y, orig_c, orig_s, height, width, resolution)
+-    distance = dt[r, c]
+-    return distance
++    if r < 0 or c < 0:
++        return 0.0
++    return dt[r, c]
+ 
+ @njit(cache=True)
+ def trace_ray(x, y, theta_index, sines, cosines, eps, orig_x, orig_y, orig_c, orig_s, height, width, resolution, dt, max_range):
+diff --git a/gym/f110_gym/unittest/test_map_bounds.py b/gym/f110_gym/unittest/test_map_bounds.py
+new file mode 100644
+index 0000000..ef4da4b
+--- /dev/null
++++ b/gym/f110_gym/unittest/test_map_bounds.py
+@@ -0,0 +1,21 @@
++import unittest
++
++import numpy as np
++
++from f110_gym.envs.laser_models import distance_transform
++
++
++class DistanceLookupTest(unittest.TestCase):
++    def test_outside_samples_do_not_read_the_last_cell(self):
++        grid = np.array([[1., 2., 3.], [4., 5., 6.]])
++        args = (0., 0., 1., 0., 2, 3, 0.5, grid)
++        for x, y in [(-0.1, 0.), (1.5, 0.), (0., -0.1), (0., 1.)]:
++            with self.subTest(x=x, y=y):
++                self.assertEqual(distance_transform(x, y, *args), 0.)
++        self.assertEqual(distance_transform(1.25, 0.75, *args), 6.)
++
++    def test_rotated_map(self):
++        grid = np.array([[2., 3.]])
++        args = (3., 4., 0., 1., 1, 2, 1., grid)
++        self.assertEqual(distance_transform(2.5, 5.5, *args), 3.)
++        self.assertEqual(distance_transform(2.5, 6., *args), 0.)
+-- 
+2.43.0
+

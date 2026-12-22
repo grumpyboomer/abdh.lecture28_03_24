@@ -1,0 +1,131 @@
+From a90ccf29ea9743831dc19c1f7902e0c97776e7dc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:06 +0000
+Subject: [PATCH] Do not share live arrays through observations and reset poses
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ gym/f110_gym/envs/f110_env.py               | 28 ++++++++++-----------
+ gym/f110_gym/unittest/test_lap_snapshots.py | 24 ++++++++++++++++++
+ gym/f110_gym/unittest/test_reset_poses.py   | 24 ++++++++++++++++++
+ 3 files changed, 62 insertions(+), 14 deletions(-)
+ create mode 100644 gym/f110_gym/unittest/test_lap_snapshots.py
+ create mode 100644 gym/f110_gym/unittest/test_reset_poses.py
+
+diff --git a/gym/f110_gym/envs/f110_env.py b/gym/f110_gym/envs/f110_env.py
+index 44553a7..4579a54 100644
+--- a/gym/f110_gym/envs/f110_env.py
++++ b/gym/f110_gym/envs/f110_env.py
+@@ -276,8 +276,17 @@ class F110Env(gym.Env):
+         
+         # call simulation step
+         obs = self.sim.step(action)
+-        obs['lap_times'] = self.lap_times
+-        obs['lap_counts'] = self.lap_counts
++        # times
++        reward = self.timestep
++        self.current_time = self.current_time + self.timestep
++
++        # update data member
++        self._update_state(obs)
++
++        # check done
++        done, toggle_list = self._check_done()
++        obs['lap_times'] = self.lap_times.copy()
++        obs['lap_counts'] = self.lap_counts.copy()
+ 
+         F110Env.current_obs = obs
+ 
+@@ -290,15 +299,6 @@ class F110Env(gym.Env):
+             'lap_counts': obs['lap_counts']
+             }
+ 
+-        # times
+-        reward = self.timestep
+-        self.current_time = self.current_time + self.timestep
+-        
+-        # update data member
+-        self._update_state(obs)
+-
+-        # check done
+-        done, toggle_list = self._check_done()
+         info = {'checkpoint_done': toggle_list}
+ 
+         return obs, reward, done, info
+@@ -325,9 +325,9 @@ class F110Env(gym.Env):
+         self.toggle_list = np.zeros((self.num_agents,))
+ 
+         # states after reset
+-        self.start_xs = poses[:, 0]
+-        self.start_ys = poses[:, 1]
+-        self.start_thetas = poses[:, 2]
++        self.start_xs = poses[:, 0].copy()
++        self.start_ys = poses[:, 1].copy()
++        self.start_thetas = poses[:, 2].copy()
+         self.start_rot = np.array([[np.cos(-self.start_thetas[self.ego_idx]), -np.sin(-self.start_thetas[self.ego_idx])], [np.sin(-self.start_thetas[self.ego_idx]), np.cos(-self.start_thetas[self.ego_idx])]])
+ 
+         # call reset to simulator
+diff --git a/gym/f110_gym/unittest/test_lap_snapshots.py b/gym/f110_gym/unittest/test_lap_snapshots.py
+new file mode 100644
+index 0000000..c0e9813
+--- /dev/null
++++ b/gym/f110_gym/unittest/test_lap_snapshots.py
+@@ -0,0 +1,24 @@
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++
++from f110_gym.envs.f110_env import F110Env
++
++
++class LapHistoryTest(unittest.TestCase):
++    @patch("f110_gym.envs.f110_env.Simulator")
++    def test_saved_observations_retain_their_lap_data(self, simulator):
++        def observation(x):
++            return dict(ego_idx=0, poses_x=[x], poses_y=[0.],
++                        poses_theta=[0.], collisions=np.zeros(1))
++
++        simulator.return_value.step.side_effect = [observation(1.), observation(0.)]
++        with patch.object(F110Env, "current_obs", None, create=True):
++            env = F110Env(num_agents=1, timestep=0.01)
++            first = env.step(np.zeros((1, 2)))[0]
++            second = env.step(np.zeros((1, 2)))[0]
++            self.assertEqual(first["lap_counts"][0], 0)
++            self.assertEqual(second["lap_counts"][0], 1)
++            self.assertAlmostEqual(first["lap_times"][0], 0.01)
++            self.assertAlmostEqual(second["lap_times"][0], 0.02)
+diff --git a/gym/f110_gym/unittest/test_reset_poses.py b/gym/f110_gym/unittest/test_reset_poses.py
+new file mode 100644
+index 0000000..8db86b8
+--- /dev/null
++++ b/gym/f110_gym/unittest/test_reset_poses.py
+@@ -0,0 +1,24 @@
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++
++from f110_gym.envs.f110_env import F110Env
++
++
++class ResetPoseTest(unittest.TestCase):
++    @patch("f110_gym.envs.f110_env.Simulator")
++    def test_start_line_does_not_follow_pose_buffer(self, simulator):
++        poses = np.array([[1., 2., 0.]])
++        simulator.return_value.step.return_value = dict(
++            ego_idx=0, poses_x=[1.], poses_y=[2.], poses_theta=[0.],
++            collisions=np.zeros(1))
++        with patch.object(F110Env, "current_obs", None, create=True):
++            env = F110Env(num_agents=1)
++            env.reset(poses)
++            poses[:] = [6., 7., 1.]
++            env._check_done()
++            self.assertEqual(env.toggle_list[0], 0)
++            np.testing.assert_array_equal(env.start_xs, [1.])
++            np.testing.assert_array_equal(env.start_ys, [2.])
++            np.testing.assert_array_equal(env.start_thetas, [0.])
+-- 
+2.43.0
+
