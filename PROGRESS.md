@@ -38,7 +38,7 @@ Updated 2026-12-22 05:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 3. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- run-20261222T054424Z: webvtt-py (master 038f902). Accepts AI-agent PRs (credited in CHANGELOG), 0 open PRs, merges outside work within 1-2 days. Many outside edge-case PRs already merged in Dec, so check closed PRs for duplicates.
+None.
 
 ## Prepared by this agent
 - **pydicom** (not submitted, see "Only the user can do"): with `\ISO 2022 IR 149` or `\ISO 2022 IR 58`, `encode_string`
@@ -79,6 +79,7 @@ Updated 2026-12-22 05:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 | pyubx2 (and other semuconsulting projects) | CONTRIBUTING: no automated PRs from LLM agents; asks for full transcripts |
 | pyais | 7 outside PRs from Dec 13-18 still unanswered; the maintainer runs his own AI bug hunts (#230); round trips already in #244 |
 | pyvisa util (main c9cfc1c) | 20000 random ieee/rs/hp block round trips (supported datatypes, 3 containers, terminators, junk prefixes) and 5000 ASCII round trips found no bug. Only out of scope: unsupported `e` datatype, a stray `#` before the header, `%b` converter. Also 13 open outside PRs on the same helpers |
+| webvtt-py (master 038f902) | 15000 random WebVTT documents (cue tags, references, timestamp tags, settings, regions, styles, notes) through vtt write/read, SRT (with and without formatting) and SBV, validate, shift with tags there and back; 1500 for change_framerate/sync with tags, slice_segments/segment files and iter_slice clip: no bug. Only SRT's lack of escaping (`&lt;b&gt;` written as `<b>`) and empty first lines, both inherent to SRT. Many outside agents already mine it |
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
