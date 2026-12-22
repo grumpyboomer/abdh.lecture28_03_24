@@ -1,0 +1,840 @@
+From 826cd407373ade451c56c1831fde34f5a80906ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:42:46 +0000
+Subject: [PATCH] c_source: convert 16 bits floating point signals
+
+They were declared as double, and unpack copied 8 bytes from a uint16_t
+variable into them, while pack sent the low 2 bytes of the double.
+Declare them as float and convert to and from half precision.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ src/cantools/database/can/c_source.py    |  76 ++++++-
+ tests/files/c_source/floating_point_16.c | 257 ++++++++++++++++++++++
+ tests/files/c_source/floating_point_16.h | 260 +++++++++++++++++++++++
+ tests/files/dbc/floating_point_16.dbc    |  47 ++++
+ tests/test_c_code/CMakeLists.txt         |   3 +
+ tests/test_c_code/test_basic.c           |  26 +++
+ tests/test_c_code/test_basic.h           |   1 +
+ tests/test_c_code/test_runner.c          |   1 +
+ tests/test_command_line.py               |   1 +
+ 9 files changed, 669 insertions(+), 3 deletions(-)
+ create mode 100644 tests/files/c_source/floating_point_16.c
+ create mode 100644 tests/files/c_source/floating_point_16.h
+ create mode 100644 tests/files/dbc/floating_point_16.dbc
+
+diff --git a/src/cantools/database/can/c_source.py b/src/cantools/database/can/c_source.py
+index 5bfef0b..9fdf003 100644
+--- a/src/cantools/database/can/c_source.py
++++ b/src/cantools/database/can/c_source.py
+@@ -539,6 +539,64 @@ static inline {var_type} unpack_right_shift_u{length}(
+ }}
+ '''
+ 
++PACK_HELPER_FLOAT_FMT = '''\
++static inline {var_type} pack_float{length}(float value)
++{{
++    uint32_t bits;
++    {var_type} sign;
++
++    memcpy(&bits, &value, sizeof(bits));
++    sign = ({var_type})((bits >> 16) & 0x8000u);
++    bits &= 0x7fffffffu;
++
++    if (bits > 0x7f800000u) {{
++        /* Not a number. */
++        bits = 0x7e00u;
++    }} else if (bits >= 0x477ff000u) {{
++        /* Infinity, or too large. */
++        bits = 0x7c00u;
++    }} else if (bits < 0x38800000u) {{
++        /* Subnormal. The least significant bit of 0.5f is 2^-24. */
++        memcpy(&value, &bits, sizeof(value));
++        value += 0.5f;
++        memcpy(&bits, &value, sizeof(bits));
++        bits -= 0x3f000000u;
++    }} else {{
++        /* Round to nearest, ties to even. */
++        bits += 0xfffu + ((bits >> 13) & 1u);
++        bits = (bits >> 13) - 0x1c000u;
++    }}
++
++    return ({var_type})(sign | bits);
++}}
++'''
++
++UNPACK_HELPER_FLOAT_FMT = '''\
++static inline float unpack_float{length}({var_type} value)
++{{
++    uint32_t bits;
++    float result;
++
++    bits = (uint32_t)(value & 0x7fffu) << 13;
++
++    if (bits >= 0x0f800000u) {{
++        /* Infinity or not a number. */
++        bits += 0x70000000u;
++    }} else if (bits >= 0x00800000u) {{
++        bits += 0x38000000u;
++    }} else {{
++        /* Zero or subnormal. */
++        result = (float)(value & 0x7fffu) / 16777216.0f;
++        memcpy(&bits, &result, sizeof(bits));
++    }}
++
++    bits |= (uint32_t)(value & 0x8000u) << 16;
++    memcpy(&result, &bits, sizeof(result));
++
++    return result;
++}}
++'''
++
+ DEFINITION_PACK_FMT = '''\
+ int {database_name}_{message_name}_pack(
+     uint8_t *dst_p,
+@@ -722,7 +780,7 @@ class CodeGenSignal:
+     @property
+     def type_name(self) -> str:
+         if self.signal.conversion.is_float:
+-            if self.signal.length == 32:
++            if self.signal.length <= 32:
+                 type_name = 'float'
+             else:
+                 type_name = 'double'
+@@ -1074,7 +1132,11 @@ def _format_pack_code_signal(cg_message: "CodeGenMessage",
+     if cg_signal.signal.conversion.is_float or cg_signal.signal.is_signed:
+         variable = f'    uint{cg_signal.type_length}_t {cg_signal.variable_name};'
+ 
+-        if cg_signal.signal.conversion.is_float:
++        if cg_signal.signal.conversion.is_float and cg_signal.signal.length == 16:
++            # C has no 16 bits floating point type.
++            conversion = f'    {cg_signal.variable_name} = pack_float16(src_p->{cg_signal.member_name});'
++            helper_kinds.add(('float', 16))
++        elif cg_signal.signal.conversion.is_float:
+             conversion = f'    memcpy(&{cg_signal.variable_name}, &src_p->{cg_signal.member_name}, sizeof({cg_signal.variable_name}));'
+         else:
+             conversion = f'    {cg_signal.variable_name} = (uint{cg_signal.type_length}_t)src_p->{cg_signal.member_name};'
+@@ -1220,7 +1282,11 @@ def _format_unpack_code_signal(cg_message: "CodeGenMessage",
+         body_lines.append(line)
+         helper_kinds.add((shift_direction, cg_signal.type_length))
+ 
+-    if cg_signal.signal.conversion.is_float:
++    if cg_signal.signal.conversion.is_float and cg_signal.signal.length == 16:
++        conversion = f'    dst_p->{cg_signal.member_name} = unpack_float16({cg_signal.variable_name});'
++        body_lines.append(conversion)
++        helper_kinds.add(('float', 16))
++    elif cg_signal.signal.conversion.is_float:
+         conversion = f'    memcpy(&dst_p->{cg_signal.member_name}, &{cg_signal.variable_name}, sizeof(dst_p->{cg_signal.member_name}));'
+         body_lines.append(conversion)
+     elif cg_signal.signal.is_signed:
+@@ -1832,9 +1898,11 @@ def _generate_definitions(database_name: str,
+ 
+ 
+ def _generate_helpers_kind(kinds: set[THelperKind],
++                           float_format: str,
+                            left_format: str,
+                            right_format: str) -> list[str]:
+     formats = {
++        'float': float_format,
+         'left': left_format,
+         'right': right_format
+     }
+@@ -1851,9 +1919,11 @@ def _generate_helpers_kind(kinds: set[THelperKind],
+ 
+ def _generate_helpers(kinds: tuple[set[THelperKind], set[THelperKind]]) -> str:
+     pack_helpers = _generate_helpers_kind(kinds[0],
++                                          PACK_HELPER_FLOAT_FMT,
+                                           PACK_HELPER_LEFT_SHIFT_FMT,
+                                           PACK_HELPER_RIGHT_SHIFT_FMT)
+     unpack_helpers = _generate_helpers_kind(kinds[1],
++                                            UNPACK_HELPER_FLOAT_FMT,
+                                             UNPACK_HELPER_LEFT_SHIFT_FMT,
+                                             UNPACK_HELPER_RIGHT_SHIFT_FMT)
+     helpers = pack_helpers + unpack_helpers
+diff --git a/tests/files/c_source/floating_point_16.c b/tests/files/c_source/floating_point_16.c
+new file mode 100644
+index 0000000..a37ba4d
+--- /dev/null
++++ b/tests/files/c_source/floating_point_16.c
+@@ -0,0 +1,257 @@
++/**
++ * @file floating_point_16.c
++ *
++ * @brief This source file was generated by cantools version 46.0.1.dev45+g01101903b Tue Dec 22 01:42:21 2026.
++ *
++ * @copyright Copyright (c) 2018-2019 Erik Moqvist
++ *
++ * @par License
++ * The MIT License (MIT)
++ *
++ * Permission is hereby granted, free of charge, to any person
++ * obtaining a copy of this software and associated documentation
++ * files (the "Software"), to deal in the Software without
++ * restriction, including without limitation the rights to use, copy,
++ * modify, merge, publish, distribute, sublicense, and/or sell copies
++ * of the Software, and to permit persons to whom the Software is
++ * furnished to do so, subject to the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be
++ * included in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
++ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
++ * BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
++ * ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
++ * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ * SOFTWARE.
++ */
++
++#include <string.h>
++
++#include "floating_point_16.h"
++
++static inline uint16_t pack_float16(float value)
++{
++    uint32_t bits;
++    uint16_t sign;
++
++    memcpy(&bits, &value, sizeof(bits));
++    sign = (uint16_t)((bits >> 16) & 0x8000u);
++    bits &= 0x7fffffffu;
++
++    if (bits > 0x7f800000u) {
++        /* Not a number. */
++        bits = 0x7e00u;
++    } else if (bits >= 0x477ff000u) {
++        /* Infinity, or too large. */
++        bits = 0x7c00u;
++    } else if (bits < 0x38800000u) {
++        /* Subnormal. The least significant bit of 0.5f is 2^-24. */
++        memcpy(&value, &bits, sizeof(value));
++        value += 0.5f;
++        memcpy(&bits, &value, sizeof(bits));
++        bits -= 0x3f000000u;
++    } else {
++        /* Round to nearest, ties to even. */
++        bits += 0xfffu + ((bits >> 13) & 1u);
++        bits = (bits >> 13) - 0x1c000u;
++    }
++
++    return (uint16_t)(sign | bits);
++}
++
++static inline uint8_t pack_left_shift_u16(
++    uint16_t value,
++    uint8_t shift,
++    uint8_t mask)
++{
++    return (uint8_t)((uint8_t)(value << shift) & mask);
++}
++
++static inline uint8_t pack_right_shift_u16(
++    uint16_t value,
++    uint8_t shift,
++    uint8_t mask)
++{
++    return (uint8_t)((uint8_t)(value >> shift) & mask);
++}
++
++static inline float unpack_float16(uint16_t value)
++{
++    uint32_t bits;
++    float result;
++
++    bits = (uint32_t)(value & 0x7fffu) << 13;
++
++    if (bits >= 0x0f800000u) {
++        /* Infinity or not a number. */
++        bits += 0x70000000u;
++    } else if (bits >= 0x00800000u) {
++        bits += 0x38000000u;
++    } else {
++        /* Zero or subnormal. */
++        result = (float)(value & 0x7fffu) / 16777216.0f;
++        memcpy(&bits, &result, sizeof(bits));
++    }
++
++    bits |= (uint32_t)(value & 0x8000u) << 16;
++    memcpy(&result, &bits, sizeof(result));
++
++    return result;
++}
++
++static inline uint16_t unpack_left_shift_u16(
++    uint8_t value,
++    uint8_t shift,
++    uint8_t mask)
++{
++    return (uint16_t)((uint16_t)(value & mask) << shift);
++}
++
++static inline uint16_t unpack_right_shift_u16(
++    uint8_t value,
++    uint8_t shift,
++    uint8_t mask)
++{
++    return (uint16_t)((uint16_t)(value & mask) >> shift);
++}
++
++int floating_point_16_message1_pack(
++    uint8_t *dst_p,
++    const struct floating_point_16_message1_t *src_p,
++    size_t size)
++{
++    uint16_t signal1;
++    uint16_t signal2;
++    uint16_t signal3;
++
++    if (size < 8u) {
++        return (-EINVAL);
++    }
++
++    memset(&dst_p[0], 0, 8);
++
++    signal1 = pack_float16(src_p->signal1);
++    dst_p[0] |= pack_left_shift_u16(signal1, 0u, 0xffu);
++    dst_p[1] |= pack_right_shift_u16(signal1, 8u, 0xffu);
++    signal2 = pack_float16(src_p->signal2);
++    dst_p[2] |= pack_left_shift_u16(signal2, 1u, 0xfeu);
++    dst_p[3] |= pack_right_shift_u16(signal2, 7u, 0xffu);
++    dst_p[4] |= pack_right_shift_u16(signal2, 15u, 0x01u);
++    signal3 = pack_float16(src_p->signal3);
++    dst_p[5] |= pack_right_shift_u16(signal3, 8u, 0xffu);
++    dst_p[6] |= pack_left_shift_u16(signal3, 0u, 0xffu);
++
++    return (8);
++}
++
++int floating_point_16_message1_unpack(
++    struct floating_point_16_message1_t *dst_p,
++    const uint8_t *src_p,
++    size_t size)
++{
++    uint16_t signal1;
++    uint16_t signal2;
++    uint16_t signal3;
++
++    if (size < 8u) {
++        return (-EINVAL);
++    }
++
++    signal1 = unpack_right_shift_u16(src_p[0], 0u, 0xffu);
++    signal1 |= unpack_left_shift_u16(src_p[1], 8u, 0xffu);
++    dst_p->signal1 = unpack_float16(signal1);
++    signal2 = unpack_right_shift_u16(src_p[2], 1u, 0xfeu);
++    signal2 |= unpack_left_shift_u16(src_p[3], 7u, 0xffu);
++    signal2 |= unpack_left_shift_u16(src_p[4], 15u, 0x01u);
++    dst_p->signal2 = unpack_float16(signal2);
++    signal3 = unpack_left_shift_u16(src_p[5], 8u, 0xffu);
++    signal3 |= unpack_right_shift_u16(src_p[6], 0u, 0xffu);
++    dst_p->signal3 = unpack_float16(signal3);
++
++    return (0);
++}
++
++int floating_point_16_message1_init(struct floating_point_16_message1_t *msg_p)
++{
++    if (msg_p == NULL) return -1;
++
++    memset(msg_p, 0, sizeof(struct floating_point_16_message1_t));
++
++    return 0;
++}
++
++float floating_point_16_message1_signal1_encode(double value)
++{
++    return (float)(value);
++}
++
++double floating_point_16_message1_signal1_decode(float value)
++{
++    return ((double)value);
++}
++
++bool floating_point_16_message1_signal1_is_in_range(float value)
++{
++    (void)value;
++
++    return (true);
++}
++
++bool floating_point_16_message1_signal1_is_in_phys_range(double value)
++{
++    (void)value;
++
++    return (true);
++}
++
++float floating_point_16_message1_signal2_encode(double value)
++{
++    return (float)(value);
++}
++
++double floating_point_16_message1_signal2_decode(float value)
++{
++    return ((double)value);
++}
++
++bool floating_point_16_message1_signal2_is_in_range(float value)
++{
++    (void)value;
++
++    return (true);
++}
++
++bool floating_point_16_message1_signal2_is_in_phys_range(double value)
++{
++    (void)value;
++
++    return (true);
++}
++
++float floating_point_16_message1_signal3_encode(double value)
++{
++    return (float)(value / 0.5);
++}
++
++double floating_point_16_message1_signal3_decode(float value)
++{
++    return ((double)value * 0.5);
++}
++
++bool floating_point_16_message1_signal3_is_in_range(float value)
++{
++    (void)value;
++
++    return (true);
++}
++
++bool floating_point_16_message1_signal3_is_in_phys_range(double value)
++{
++    (void)value;
++
++    return (true);
++}
+diff --git a/tests/files/c_source/floating_point_16.h b/tests/files/c_source/floating_point_16.h
+new file mode 100644
+index 0000000..52c5d81
+--- /dev/null
++++ b/tests/files/c_source/floating_point_16.h
+@@ -0,0 +1,260 @@
++/**
++ * @file floating_point_16.h
++ *
++ * @brief This header file was generated by cantools version 46.0.1.dev45+g01101903b Tue Dec 22 01:42:21 2026.
++ *
++ * @copyright Copyright (c) 2018-2019 Erik Moqvist
++ *
++ * @par License
++ * The MIT License (MIT)
++ *
++ * Permission is hereby granted, free of charge, to any person
++ * obtaining a copy of this software and associated documentation
++ * files (the "Software"), to deal in the Software without
++ * restriction, including without limitation the rights to use, copy,
++ * modify, merge, publish, distribute, sublicense, and/or sell copies
++ * of the Software, and to permit persons to whom the Software is
++ * furnished to do so, subject to the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be
++ * included in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
++ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
++ * BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
++ * ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
++ * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++ * SOFTWARE.
++ */
++
++#ifndef FLOATING_POINT_16_H
++#define FLOATING_POINT_16_H
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++#include <stdint.h>
++#include <stdbool.h>
++#include <stddef.h>
++
++#ifndef EINVAL
++#    define EINVAL 22
++#endif
++
++/* Frame ids. */
++#define FLOATING_POINT_16_MESSAGE1_FRAME_ID (0x400u)
++
++/* Frame lengths in bytes. */
++#define FLOATING_POINT_16_MESSAGE1_LENGTH (8u)
++
++/* Extended or standard frame types. */
++#define FLOATING_POINT_16_MESSAGE1_IS_EXTENDED (0)
++
++/* Frame cycle times in milliseconds. */
++
++
++/* Signal choices. */
++
++
++/* Frame Names. */
++#define FLOATING_POINT_16_MESSAGE1_NAME "Message1"
++
++/* Signal Names. */
++#define FLOATING_POINT_16_MESSAGE1_SIGNAL1_NAME "Signal1"
++#define FLOATING_POINT_16_MESSAGE1_SIGNAL2_NAME "Signal2"
++#define FLOATING_POINT_16_MESSAGE1_SIGNAL3_NAME "Signal3"
++
++/**
++ * Signals in message Message1.
++ *
++ * All signal values are as on the CAN bus.
++ */
++struct floating_point_16_message1_t {
++    /**
++     * Range: -
++     * Scale: 1
++     * Offset: 0
++     */
++    float signal1;
++
++    /**
++     * Range: -
++     * Scale: 1
++     * Offset: 0
++     */
++    float signal2;
++
++    /**
++     * Range: -
++     * Scale: 0.5
++     * Offset: 0
++     */
++    float signal3;
++};
++
++/**
++ * Pack message Message1.
++ *
++ * @param[out] dst_p Buffer to pack the message into.
++ * @param[in] src_p Data to pack.
++ * @param[in] size Size of dst_p.
++ *
++ * @return Size of packed data, or negative error code.
++ */
++int floating_point_16_message1_pack(
++    uint8_t *dst_p,
++    const struct floating_point_16_message1_t *src_p,
++    size_t size);
++
++/**
++ * Unpack message Message1.
++ *
++ * @param[out] dst_p Object to unpack the message into.
++ * @param[in] src_p Message to unpack.
++ * @param[in] size Size of src_p.
++ *
++ * @return zero(0) or negative error code.
++ */
++int floating_point_16_message1_unpack(
++    struct floating_point_16_message1_t *dst_p,
++    const uint8_t *src_p,
++    size_t size);
++
++/**
++ * Init message fields to default values from Message1.
++ *
++ * @param[in] msg_p Message to init.
++ *
++ * @return zero(0) on success or (-1) in case of nullptr argument.
++ */
++int floating_point_16_message1_init(struct floating_point_16_message1_t *msg_p);
++
++/**
++ * Encode given signal by applying scaling and offset.
++ *
++ * @param[in] value Signal to encode.
++ *
++ * @return Encoded signal.
++ */
++float floating_point_16_message1_signal1_encode(double value);
++
++/**
++ * Decode given signal by applying scaling and offset.
++ *
++ * @param[in] value Signal to decode.
++ *
++ * @return Decoded signal.
++ */
++double floating_point_16_message1_signal1_decode(float value);
++
++/**
++ * Check that given signal is in allowed range.
++ *
++ * @param[in] value Signal to check.
++ *
++ * @return true if in range, false otherwise.
++ */
++bool floating_point_16_message1_signal1_is_in_range(float value);
++
++/**
++ * Check that given physical value is in allowed range before encoding.
++ *
++ * Use this BEFORE calling _encode() to avoid silent integer overflow:
++ *   encode(-1.0) on a [0,100] signal wraps to 255 and passes is_in_range().
++ *   is_in_phys_range(-1.0) correctly returns false.
++ *
++ * @param[in] value Physical signal value to check.
++ *
++ * @return true if in range, false otherwise.
++ */
++bool floating_point_16_message1_signal1_is_in_phys_range(double value);
++
++/**
++ * Encode given signal by applying scaling and offset.
++ *
++ * @param[in] value Signal to encode.
++ *
++ * @return Encoded signal.
++ */
++float floating_point_16_message1_signal2_encode(double value);
++
++/**
++ * Decode given signal by applying scaling and offset.
++ *
++ * @param[in] value Signal to decode.
++ *
++ * @return Decoded signal.
++ */
++double floating_point_16_message1_signal2_decode(float value);
++
++/**
++ * Check that given signal is in allowed range.
++ *
++ * @param[in] value Signal to check.
++ *
++ * @return true if in range, false otherwise.
++ */
++bool floating_point_16_message1_signal2_is_in_range(float value);
++
++/**
++ * Check that given physical value is in allowed range before encoding.
++ *
++ * Use this BEFORE calling _encode() to avoid silent integer overflow:
++ *   encode(-1.0) on a [0,100] signal wraps to 255 and passes is_in_range().
++ *   is_in_phys_range(-1.0) correctly returns false.
++ *
++ * @param[in] value Physical signal value to check.
++ *
++ * @return true if in range, false otherwise.
++ */
++bool floating_point_16_message1_signal2_is_in_phys_range(double value);
++
++/**
++ * Encode given signal by applying scaling and offset.
++ *
++ * @param[in] value Signal to encode.
++ *
++ * @return Encoded signal.
++ */
++float floating_point_16_message1_signal3_encode(double value);
++
++/**
++ * Decode given signal by applying scaling and offset.
++ *
++ * @param[in] value Signal to decode.
++ *
++ * @return Decoded signal.
++ */
++double floating_point_16_message1_signal3_decode(float value);
++
++/**
++ * Check that given signal is in allowed range.
++ *
++ * @param[in] value Signal to check.
++ *
++ * @return true if in range, false otherwise.
++ */
++bool floating_point_16_message1_signal3_is_in_range(float value);
++
++/**
++ * Check that given physical value is in allowed range before encoding.
++ *
++ * Use this BEFORE calling _encode() to avoid silent integer overflow:
++ *   encode(-1.0) on a [0,100] signal wraps to 255 and passes is_in_range().
++ *   is_in_phys_range(-1.0) correctly returns false.
++ *
++ * @param[in] value Physical signal value to check.
++ *
++ * @return true if in range, false otherwise.
++ */
++bool floating_point_16_message1_signal3_is_in_phys_range(double value);
++
++
++#ifdef __cplusplus
++}
++#endif
++
++#endif
+diff --git a/tests/files/dbc/floating_point_16.dbc b/tests/files/dbc/floating_point_16.dbc
+new file mode 100644
+index 0000000..040ae58
+--- /dev/null
++++ b/tests/files/dbc/floating_point_16.dbc
+@@ -0,0 +1,47 @@
++VERSION "HIPBNYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY/4/%%%/4/'%**4YYY///"
++
++
++NS_ : 
++	NS_DESC_
++	CM_
++	BA_DEF_
++	BA_
++	VAL_
++	CAT_DEF_
++	CAT_
++	FILTER
++	BA_DEF_DEF_
++	EV_DATA_
++	ENVVAR_DATA_
++	SGTYPE_
++	SGTYPE_VAL_
++	BA_DEF_SGTYPE_
++	BA_SGTYPE_
++	SIG_TYPE_REF_
++	VAL_TABLE_
++	SIG_GROUP_
++	SIG_VALTYPE_
++	SIGTYPE_VALTYPE_
++	BO_TX_BU_
++	BA_DEF_REL_
++	BA_REL_
++	BA_DEF_DEF_REL_
++	BU_SG_REL_
++	BU_EV_REL_
++	BU_BO_REL_
++	SG_MUL_VAL_
++
++BS_:
++
++BU_: TestNode
++
++
++BO_ 1024 Message1: 8 TestNode
++ SG_ Signal3 : 47|16@0- (0.5,0) [0|0] "" Vector__XXX
++ SG_ Signal2 : 17|16@1- (1,0) [0|0] "" Vector__XXX
++ SG_ Signal1 : 0|16@1- (1,0) [0|0] "" Vector__XXX
++
++
++SIG_VALTYPE_ 1024 Signal1 : 1;
++SIG_VALTYPE_ 1024 Signal2 : 1;
++SIG_VALTYPE_ 1024 Signal3 : 1;
+diff --git a/tests/test_c_code/CMakeLists.txt b/tests/test_c_code/CMakeLists.txt
+index f60604c..56c258a 100644
+--- a/tests/test_c_code/CMakeLists.txt
++++ b/tests/test_c_code/CMakeLists.txt
+@@ -17,6 +17,8 @@ execute_process(COMMAND cantools generate_c_source ../files/dbc/multiplex_2.dbc
+                 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+ execute_process(COMMAND cantools generate_c_source ../files/dbc/floating_point.dbc 
+                 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
++execute_process(COMMAND cantools generate_c_source ../files/dbc/floating_point_16.dbc
++                WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+ execute_process(COMMAND cantools generate_c_source ../files/dbc/no_signals.dbc 
+                 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+ execute_process(COMMAND cantools generate_c_source ../files/dbc/choices.dbc 
+@@ -59,6 +61,7 @@ set(SOURCES
+     multiplex.c
+     multiplex_2.c
+     floating_point.c
++    floating_point_16.c
+     no_signals.c
+     signed.c
+     min_max_only_6_0.c
+diff --git a/tests/test_c_code/test_basic.c b/tests/test_c_code/test_basic.c
+index ee8cf9d..fda87bf 100644
+--- a/tests/test_c_code/test_basic.c
++++ b/tests/test_c_code/test_basic.c
+@@ -8,6 +8,7 @@
+ #include "multiplex.h"
+ #include "multiplex_2.h"
+ #include "floating_point.h"
++#include "floating_point_16.h"
+ #include "no_signals.h"
+ #include "signed.h"
+ #include "my_database_name.h"
+@@ -387,6 +388,31 @@ void test_floating_point_message2(void) {
+     TEST_ASSERT_EQUAL_MEMORY(&unpacked.signal2, &signal2, sizeof(unpacked.signal2));
+ }
+ 
++void test_floating_point_16_message1(void) {
++    struct floating_point_16_message1_t unpacked;
++    uint8_t buf[8];
++
++    /* An ordinary, the largest and the smallest positive value. */
++    unpacked.signal1 = -2.5f;
++    unpacked.signal2 = 65504.0f;
++    unpacked.signal3 = 1.0f / 16777216.0f;
++
++    memset(&buf[0], 0, sizeof(buf));
++    TEST_ASSERT_EQUAL(floating_point_16_message1_pack(&buf[0],
++                                                      &unpacked,
++                                                      sizeof(buf)), 8);
++    TEST_ASSERT_EQUAL_MEMORY(&buf[0],
++                             "\x00\xc1\xfe\xf7\x00\x00\x01\x00",
++                             sizeof(buf));
++    memset(&unpacked, 0, sizeof(unpacked));
++    TEST_ASSERT_EQUAL(floating_point_16_message1_unpack(&unpacked,
++                                                        &buf[0],
++                                                        sizeof(buf)), 0);
++    TEST_ASSERT_TRUE(unpacked.signal1 == -2.5f);
++    TEST_ASSERT_TRUE(unpacked.signal2 == 65504.0f);
++    TEST_ASSERT_TRUE(unpacked.signal3 == 1.0f / 16777216.0f);
++}
++
+ void test_signed_message64(void) {
+     struct signed_message64_t unpacked;
+     uint8_t buf[8];
+diff --git a/tests/test_c_code/test_basic.h b/tests/test_c_code/test_basic.h
+index 7a3b25d..11a2532 100644
+--- a/tests/test_c_code/test_basic.h
++++ b/tests/test_c_code/test_basic.h
+@@ -11,6 +11,7 @@ void test_multiplex(void);
+ void test_multiplex_2_extended(void);
+ void test_floating_point_message1(void);
+ void test_floating_point_message2(void);
++void test_floating_point_16_message1(void);
+ void test_signed_message64(void);
+ void test_signed_message33(void);
+ void test_signed_message32(void);
+diff --git a/tests/test_c_code/test_runner.c b/tests/test_c_code/test_runner.c
+index 43196b5..6d8c03c 100644
+--- a/tests/test_c_code/test_runner.c
++++ b/tests/test_c_code/test_runner.c
+@@ -28,6 +28,7 @@ int main(void) {
+     RUN_TEST(test_multiplex_2_extended);
+     RUN_TEST(test_floating_point_message1);
+     RUN_TEST(test_floating_point_message2);
++    RUN_TEST(test_floating_point_16_message1);
+     RUN_TEST(test_signed_message64);
+     RUN_TEST(test_signed_message33);
+     RUN_TEST(test_signed_message32);
+diff --git a/tests/test_command_line.py b/tests/test_command_line.py
+index a97bc9d..5c26b41 100644
+--- a/tests/test_command_line.py
++++ b/tests/test_command_line.py
+@@ -1440,6 +1440,7 @@ BATTERY_VT(
+             'vehicle',
+             'open_actuator',
+             'floating_point',
++            'floating_point_16',
+             'floating_point_use_float',
+             'no_signals',
+             'choices',
+-- 
+2.43.0
+

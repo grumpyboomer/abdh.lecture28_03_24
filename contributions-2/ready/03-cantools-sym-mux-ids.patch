@@ -1,0 +1,252 @@
+From 0236c655cc309a5b42aae5e6a26802b016d998bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:37:20 +0000
+Subject: [PATCH] sym: keep every multiplexer id of a signal
+
+The loader made one signal per section of a multiplexed message, so a
+signal listed in several sections was duplicated. Its generated C struct
+had the same member twice and did not compile. Load such listings as one
+signal with all of their ids, like the KCD loader does.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ src/cantools/database/can/formats/kcd.py   | 60 +---------------------
+ src/cantools/database/can/formats/sym.py   |  5 +-
+ src/cantools/database/can/formats/utils.py | 60 ++++++++++++++++++++++
+ tests/test_database.py                     | 45 ++++++++++++++++
+ 4 files changed, 110 insertions(+), 60 deletions(-)
+
+diff --git a/src/cantools/database/can/formats/kcd.py b/src/cantools/database/can/formats/kcd.py
+index c7a4aeb..eaaacc6 100644
+--- a/src/cantools/database/can/formats/kcd.py
++++ b/src/cantools/database/can/formats/kcd.py
+@@ -19,7 +19,7 @@ from ..internal_database import InternalDatabase
+ from ..message import Message
+ from ..node import Node
+ from ..signal import Signal
+-from .utils import num, parse_int
++from .utils import merge_repeated_signals, num, parse_int
+ 
+ LOGGER = logging.getLogger(__name__)
+ 
+@@ -195,63 +195,7 @@ def _load_multiplex_element(mux, nodes):
+             signal.multiplexer_signal = mux_signal.name
+             signals.append(signal)
+ 
+-    return [mux_signal, *_merge_repeated_signals(signals)]
+-
+-
+-def _signal_definition(signal: Signal) -> tuple[object, ...]:
+-    """Return everything that defines a KCD signal except its name and
+-    multiplexer id.
+-
+-    """
+-
+-    return (signal.start,
+-            signal.length,
+-            signal.byte_order,
+-            signal.is_signed,
+-            type(signal.conversion),
+-            signal.scale,
+-            signal.offset,
+-            signal.is_float,
+-            None if signal.choices is None else list(signal.choices.items()),
+-            signal.minimum,
+-            signal.maximum,
+-            signal.unit,
+-            signal.comments,
+-            signal.receivers)
+-
+-
+-def _merge_repeated_signals(signals: list[Signal]) -> list[Signal]:
+-    """A signal sent under several multiplexer ids is listed in the
+-    MuxGroup of each id. Return the signals with each such signal
+-    loaded once with all of its ids. A name whose listings differ in
+-    any other way, or repeat an id, is left as it is.
+-
+-    """
+-
+-    signals_by_name = defaultdict(list)
+-
+-    for signal in signals:
+-        signals_by_name[signal.name].append(signal)
+-
+-    merged_names = set()
+-
+-    for name, listings in signals_by_name.items():
+-        multiplexer_ids = [multiplexer_id
+-                           for listing in listings
+-                           for multiplexer_id in listing.multiplexer_ids or []]
+-        definition = _signal_definition(listings[0])
+-
+-        if (len(listings) > 1
+-                and len(set(multiplexer_ids)) == len(multiplexer_ids)
+-                and all(_signal_definition(listing) == definition
+-                        for listing in listings[1:])):
+-            listings[0].multiplexer_ids = multiplexer_ids
+-            merged_names.add(name)
+-
+-    return [signal
+-            for signal in signals
+-            if (signal.name not in merged_names
+-                or signal is signals_by_name[signal.name][0])]
++    return [mux_signal, *merge_repeated_signals(signals)]
+ 
+ 
+ def _load_message_element(message, bus_name, nodes, strict, sort_signals):
+diff --git a/src/cantools/database/can/formats/sym.py b/src/cantools/database/can/formats/sym.py
+index 5759968..c923b03 100644
+--- a/src/cantools/database/can/formats/sym.py
++++ b/src/cantools/database/can/formats/sym.py
+@@ -36,7 +36,7 @@ from ...utils import (
+ from ..internal_database import InternalDatabase
+ from ..message import Message
+ from ..signal import Signal
+-from .utils import num, parse_int
++from .utils import merge_repeated_signals, num, parse_int
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterator
+@@ -657,7 +657,8 @@ def _load_muxed_message_signals(message_tokens,
+                                                   multiplexer_signal,
+                                                   multiplexer_ids)
+ 
+-    return result
++    # The multiplexer signal is the first one and has no multiplexer ids.
++    return [result[0], *merge_repeated_signals(result[1:])]
+ 
+ 
+ def _is_multiplexed(message_tokens):
+diff --git a/src/cantools/database/can/formats/utils.py b/src/cantools/database/can/formats/utils.py
+index fd5c17b..efbdaec 100644
+--- a/src/cantools/database/can/formats/utils.py
++++ b/src/cantools/database/can/formats/utils.py
+@@ -1,4 +1,7 @@
++from collections import defaultdict
++
+ from ...errors import ParseError
++from ..signal import Signal
+ 
+ 
+ def num(number_as_string: str) -> int | float:
+@@ -35,3 +38,60 @@ def parse_float(number_as_string: str, what: str) -> float:
+     except ValueError:
+         raise ParseError(f"Expected a number for {what}, but got "
+                          f"'{number_as_string}'.") from None
++
++
++def _signal_definition(signal: Signal) -> tuple[object, ...]:
++    """Return everything that defines a KCD or SYM signal except its name
++    and multiplexer id.
++
++    """
++
++    return (signal.start,
++            signal.length,
++            signal.byte_order,
++            signal.is_signed,
++            type(signal.conversion),
++            signal.scale,
++            signal.offset,
++            signal.is_float,
++            None if signal.choices is None else list(signal.choices.items()),
++            signal.minimum,
++            signal.maximum,
++            signal.unit,
++            signal.comments,
++            signal.receivers,
++            signal.spn)
++
++
++def merge_repeated_signals(signals: list[Signal]) -> list[Signal]:
++    """A signal sent under several multiplexer ids is listed once
++    per id in KCD and SYM files. Return the signals with each such signal
++    loaded once with all of its ids. A name whose listings differ in
++    any other way, or repeat an id, is left as it is.
++
++    """
++
++    signals_by_name = defaultdict(list)
++
++    for signal in signals:
++        signals_by_name[signal.name].append(signal)
++
++    merged_names = set()
++
++    for name, listings in signals_by_name.items():
++        multiplexer_ids = [multiplexer_id
++                           for listing in listings
++                           for multiplexer_id in listing.multiplexer_ids or []]
++        definition = _signal_definition(listings[0])
++
++        if (len(listings) > 1
++                and len(set(multiplexer_ids)) == len(multiplexer_ids)
++                and all(_signal_definition(listing) == definition
++                        for listing in listings[1:])):
++            listings[0].multiplexer_ids = multiplexer_ids
++            merged_names.add(name)
++
++    return [signal
++            for signal in signals
++            if (signal.name not in merged_names
++                or signal is signals_by_name[signal.name][0])]
+diff --git a/tests/test_database.py b/tests/test_database.py
+index 06b606e..ad7d6a1 100644
+--- a/tests/test_database.py
++++ b/tests/test_database.py
+@@ -4666,6 +4666,51 @@ SG_MUL_VAL_ 100 B Inner 3-3;
+         self.assertEqual(dumped_msg.signals[2].multiplexer_ids, None)
+         self.assertEqual(dumped_msg.signals[2].is_multiplexer, False)
+ 
++    def test_sym_signal_in_several_mux_sections(self):
++        """A signal listed with the same definition in the section of each
++        of its multiplexer ids is loaded as one signal with all of these
++        ids.
++
++        """
++
++        def load(*sections):
++            return cantools.database.load_string(
++                'FormatVersion=6.0 // Do not edit this line!\n'
++                'Title="Test"\n'
++                '{SIGNALS}\n'
++                'Sig=Speed unsigned 8 /f:0.5\n'
++                'Sig=Temp unsigned 8\n'
++                '{SENDRECEIVE}\n'
++                + '\n'.join('[Message1]\n'
++                            + ('ID=100h\n' if i == 1 else '')
++                            + f'Len=3\nMux=Page 0,8 {i}h\n{section}\n'
++                            for i, section in enumerate(sections, 1)),
++                database_format='sym')
++
++        def ids(message, name):
++            return [signal.multiplexer_ids
++                    for signal in message.signals
++                    if signal.name == name]
++
++        db = load('Sig=Speed 8\nSig=Temp 16', 'Sig=Speed 8')
++        message = db.messages[0]
++        self.assertEqual(ids(message, 'Speed'), [[1, 2]])
++        self.assertEqual(ids(message, 'Temp'), [[1]])
++        self.assertEqual(message.signal_tree,
++                         [{'Page': {1: ['Speed', 'Temp'], 2: ['Speed']}}])
++        self.assertEqual(message.decode(b'\x02\x0a\x00'),
++                         {'Page': 2, 'Speed': 5.0})
++
++        # The signal keeps its name and ids in the other formats.
++        for database_format in ['dbc', 'kcd', 'sym']:
++            dumped = getattr(db, f'as_{database_format}_string')()
++            loaded = cantools.database.load_string(dumped, database_format)
++            self.assertEqual(ids(loaded.messages[0], 'Speed'), [[1, 2]])
++
++        # Different definitions stay separate signals.
++        message = load('Sig=Speed 8', 'Sig=Speed 16').messages[0]
++        self.assertEqual(ids(message, 'Speed'), [[1], [2]])
++
+     def test_multiplex_sym_dump(self):
+         db = cantools.database.load_file('tests/files/sym/test_multiplex_dump.sym')
+         dumped_db = cantools.database.load_string(db.as_sym_string())
+-- 
+2.43.0
+

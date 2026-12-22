@@ -1,0 +1,102 @@
+From e51c53cb071210e861ed968beead2e2f05eae1af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:35:07 +0000
+Subject: [PATCH] Add minimize_twist to sweep_polygon
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ tests/test_sweep.py | 23 +++++++++++++++++++++++
+ trimesh/creation.py | 21 ++++++++++++++++++++-
+ 2 files changed, 43 insertions(+), 1 deletion(-)
+
+diff --git a/tests/test_sweep.py b/tests/test_sweep.py
+index 05c18f33..e2751f57 100644
+--- a/tests/test_sweep.py
++++ b/tests/test_sweep.py
+@@ -122,6 +122,29 @@ def test_screw():
+     assert a.is_volume
+ 
+ 
++def test_no_twist():
++    # a minimum rotation from plane normal `a` to `b` can only move
++    # points along `a + b`, so anything else is roll about the path #2448
++    rect = Polygon([(-0.1, -0.03), (0.1, -0.03), (0.1, 0.03), (-0.1, 0.03)])
++    t = np.linspace(0.0, 2.0 * np.pi, 50)
++    path = np.column_stack((np.cos(t), np.sin(2 * t), np.sin(3 * t) + t))
++    ring = sweep_polygon(rect, path, minimize_twist=True).vertices.reshape((-1, 4, 3))
++    ring -= path[:, None]
++    normal = np.cross(ring[:, 1] - ring[:, 0], ring[:, 2] - ring[:, 1])
++    normal /= np.linalg.norm(normal, axis=1)[:, None]
++    assert np.allclose(
++        np.cross(np.diff(ring, axis=0), (normal[1:] + normal[:-1])[:, None]), 0
++    )
++
++    # a closed loop has the same volume in every plane
++    loop = np.column_stack((np.cos(t), np.sin(t), np.zeros(len(t))))
++    volume = [
++        sweep_polygon(rect, np.roll(loop, i, axis=1), minimize_twist=True).volume
++        for i in range(3)
++    ]
++    assert np.allclose(volume, volume[0])
++
++
+ if __name__ == "__main__":
+     test_simple_closed()
+     test_simple_extrude()
+diff --git a/trimesh/creation.py b/trimesh/creation.py
+index af2c1acd..c965dba7 100644
+--- a/trimesh/creation.py
++++ b/trimesh/creation.py
+@@ -261,6 +261,7 @@ def sweep_polygon(
+     cap: bool = True,
+     connect: bool = True,
+     kwargs: dict | None = None,
++    minimize_twist: bool = False,
+     **triangulation,
+ ) -> Trimesh:
+     """
+@@ -288,6 +289,10 @@ def sweep_polygon(
+       a single watertight mesh.
+     kwargs : dict
+       Passed to the mesh constructor.
++    minimize_twist
++      By default the profile keeps its orientation relative to the Z axis,
++      i.e. for a screw thread, which twists a path that is close to vertical.
++      If set use the minimum rotation between adjacent slices instead.
+     **triangulation
+       Passed to `triangulate_polygon`, i.e. `engine='triangle'`
+ 
+@@ -345,7 +350,7 @@ def sweep_polygon(
+ 
+     if closed and connect:
+         # if we have a closed loop average the first and last planes
+-        normal[0] = util.unitize(normal[[0, -1]].mean(axis=0))
++        normal[[0, -1]] = util.unitize(normal[[0, -1]].mean(axis=0))
+ 
+     # planes should have one unit normal and one vertex each
+     assert normal.shape == path.shape
+@@ -353,6 +358,20 @@ def sweep_polygon(
+     # get the spherical coordinates for the normal vectors
+     theta, phi = util.vector_to_spherical(normal).T
+ 
++    if minimize_twist:
++        # spherical coordinates roll about the path relative to the minimum
++        # rotation between adjacent normals so find that roll and cancel it
++        half, tilt = np.diff(theta) / 2.0, (phi[1:] + phi[:-1]) / 2.0
++        roll = 2.0 * np.arctan2(
++            np.sin(half) * np.cos(tilt), np.cos(half) * np.cos(np.diff(phi) / 2.0)
++        )
++        roll = np.append(0.0, np.cumsum(roll))
++        if closed and connect:
++            # spread the roll left over after a full loop so the ends still meet
++            extra = (roll[-1] + np.pi) % (2.0 * np.pi) - np.pi
++            roll -= np.linspace(0.0, extra, len(roll))
++        angles = angles + roll
++
+     # collect the trig values into numpy arrays we can compose into matrices
+     cos_theta, sin_theta = np.cos(theta), np.sin(theta)
+     cos_phi, sin_phi = np.cos(phi), np.sin(phi)
+-- 
+2.43.0
+
