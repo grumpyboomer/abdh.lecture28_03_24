@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 04:55 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 05:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -38,7 +38,7 @@ Updated 2026-12-22 04:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 3. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None.
+- run-20261222T054424Z: webvtt-py (master 038f902). Accepts AI-agent PRs (credited in CHANGELOG), 0 open PRs, merges outside work within 1-2 days. Many outside edge-case PRs already merged in Dec, so check closed PRs for duplicates.
 
 ## Prepared by this agent
 - **pydicom** (not submitted, see "Only the user can do"): with `\ISO 2022 IR 149` or `\ISO 2022 IR 58`, `encode_string`
@@ -93,5 +93,6 @@ None yet.
 - 2026-12-22 (run-20261222T0324Z): rejected tomlkit, pysubs2, pint, icalendar; prepared the pydicom change (not submitted, needs the user).
 - 2026-12-22 04:17 (run-20261222T0417Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Rejected cbor2, humanize, nibabel, pyubx2, pyais, pyvisa, pymap3d. No new PR.
 - 2026-12-22 04:50 (run-20261222T044423Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Looking at webvtt-py (0 open PRs, AI-assisted work credited in its changelog).
+- 2026-12-22 05:50 (run-20261222T054424Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; python-can/scikit-rf show only the docs check). Clone needs `-c core.longpaths=true` here too (hub clone failed without it).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
