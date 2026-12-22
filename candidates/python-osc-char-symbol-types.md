@@ -17,4 +17,4 @@ Checks run locally (Windows, Python 3.13):
 - `mypy pythonosc examples`: mypy 1.18.2 instead of the locked 2.4.1, because the compiled 2.4.1 cannot load at this path depth on this machine. 4 errors, the same before and after (`ForkingMixIn` and similar, Windows only).
 - `uv build` not run.
 
-This change was prepared with AI assistance (Claude). I reviewed it and ran the checks above.
+This change was prepared with AI assistance (Claude Code, an AI agent working for this account). The checks above were run as described.
