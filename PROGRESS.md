@@ -53,6 +53,8 @@ None.
 | mido, canopen, bincopy, intelhex | Few or no merges since September, or a large PR backlog |
 | pyshp, tinytag | Do not accept AI-assisted work |
 | tomlkit 0.15.3 | 3000 random round trips and 4000 random edit sequences (set, delete, append, insert, pop) found no bug |
+| pint 0.26.2 | 3000 random format/parse round trips (all format specs) and 3000 conversion checks found only harmless prefix-symbol collisions (nanomile = nmi) |
+| icalendar | CONTRIBUTING says maintainers cannot handle the PR volume and asks for peer reviews instead of new PRs |
 | pysubs2 1.9.1 | Maintainer closes AI-assisted edge-case PRs without a real use case (#114, #115). Seen, not reported: MicroDVD read with explicit `fps` keeps the `{1}{1}fps` line as a subtitle |
 
 ## Reviewer feedback
