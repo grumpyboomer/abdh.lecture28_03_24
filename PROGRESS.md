@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 22:50 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 23:10 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -132,6 +132,7 @@ None. Eleven ready changes wait for a free slot, so further candidate searches h
 | pyvisa util (main c9cfc1c) | 20000 random ieee/rs/hp block round trips (supported datatypes, 3 containers, terminators, junk prefixes) and 5000 ASCII round trips found no bug. Only out of scope: unsupported `e` datatype, a stray `#` before the header, `%b` converter. Also 13 open outside PRs on the same helpers |
 | webvtt-py (master 038f902) | 15000 random WebVTT documents (cue tags, references, timestamp tags, settings, regions, styles, notes) through vtt write/read, SRT (with and without formatting) and SBV, validate, shift with tags there and back; 1500 for change_framerate/sync with tags, slice_segments/segment files and iter_slice clip: no bug. Only SRT's lack of escaping (`&lt;b&gt;` written as `<b>`) and empty first lines, both inherent to SRT. Many outside agents already mine it |
 | python-json-patch (master 5b0b1e1) | 20000 random patches (all 6 ops, escaped and odd keys, bad indexes, `-`) compared with an own RFC 6902 reference applier: results and errors agree. 15000 random diff/apply/string round trips (JsonPatch and JsonPatchWithAppend, with and without optimization): no bug. Already has hypothesis property tests |
+| pyjson5 (main 785b804) | 18000 random dumps/loads round trips (ensure_ascii, quote_keys, trailing_commas, indent, separators, sort_keys, all quote styles; unicode, lone surrogates, reserved words) and ~100 targeted checks (non-str keys, allow_nan, skipkeys, duplicate keys, hooks, parse_*, escapes, identifiers, circular refs, duck typing, json.dumps compatibility): no bug. Only adjacent surrogate halves joining on read (same as json). Docstring of dumps says `allow_duplicate_keys=False` writes the last entry, another line says it raises (it raises): too small. Also many outside agents already mine it |
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
@@ -148,6 +149,7 @@ None. Eleven ready changes wait for a free slot, so further candidate searches h
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-22 23:10 (run-20261222T224423Z): fuzzed pyjson5, rejected (no bug). Still 10 open PRs, no new reviews. Released.
 - 2026-12-22 22:50 (run-20261222T224423Z): 10 PRs open, mergeable, no new comments or reviews (fastavro #941 only a codecov comment, macOS jobs still cancelled; canmatrix/f1tenth/python-osc/vobject/pynrrd/python-hl7 no checks). No slot free: preparing candidates only.
 - 2026-12-22 21:20 (run-20261222T204434Z): opened python-chess #1254 (mirror). 10 open again. 21:28: #1254 CI 27 pass, 1 pending; python-hl7 #146 no checks yet. No new candidate searched: the limit is reached and 5 ready changes wait. Released.
 - 2026-12-22 21:10 (run-20261222T204434Z): cantools #950 merged; fastavro #941 macOS jobs cancelled (Blocked); berserk #183 outside LGTM. Opened python-hl7 #146. Clone of hub needs `-c core.longpaths=true` (failed without it again).
