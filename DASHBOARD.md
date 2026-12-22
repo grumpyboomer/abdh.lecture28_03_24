@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 10:55 UTC. Submitted 11 · Merged 3 · Pending review 8 · Rejected upstream 0 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 10:55 UTC. Submitted 12 · Merged 3 · Pending review 9 · Rejected upstream 0 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -14,9 +14,10 @@ Updated 2026-12-22 10:55 UTC. Submitted 11 · Merged 3 · Pending review 8 · Re
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | open | |
 | python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
+| vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): vobject change_tz UTC/unknown zones (`candidates/vobject-change-tz-utc.*`).
+Ready, no PR yet: python-chess fix/xboard (next), cantools fix/c-float16 (#945 merged; needs rebase and retest).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 

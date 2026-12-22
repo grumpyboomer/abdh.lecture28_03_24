@@ -10,7 +10,7 @@ The existing `test_change_tz_utc_only` could not catch the first problem: aware 
 Tests: 7 new cases (5 UTC tzinfos, a parsed `TZID=Etc/UTC` event, unknown zone via `convert_events()` and via `main()`). Without the fix, 7 of them fail (the dateutil `tzutc()` case passes, as before). With it, `tests/test_change_tz.py` passes (11).
 
 Checks run (Windows, Python 3.13):
-- `pytest`: 1310 passed, 1 skipped; `tests/test_cli.py` passes with the venv's `Scripts` on `PATH` (without that, its 2 tests fail the same way on master because the console scripts are not found).
+- `pytest` (with the venv's `Scripts` on `PATH`, which `tests/test_cli.py` needs to find the console scripts): 1312 passed, 1 skipped. Rerun today on current master b89c891.
 - black 26.5.1 (`--target-version=py310`), isort 8.0.1, flake8 7.3.0 and pylint 4.1.4 on the changed files: clean.
 
 `branch-0.9` has the same `dt.tzinfo == utc_tz` comparison and the same `tz.gettz()` call; I have not tested there.
