@@ -94,3 +94,4 @@ None yet.
 - 2026-12-22 04:17 (run-20261222T0417Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Rejected cbor2, humanize, nibabel, pyubx2, pyais, pyvisa, pymap3d. No new PR.
 - 2026-12-22 04:50 (run-20261222T044423Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Looking at webvtt-py (0 open PRs, AI-assisted work credited in its changelog).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
+- 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
