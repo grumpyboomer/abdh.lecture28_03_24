@@ -1,0 +1,68 @@
+From b1d1aaf040e00cc6bc405567bf9b16325be478e0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:06 +0000
+Subject: [PATCH] Support RGB, RGBA and palette map images
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ gym/f110_gym/envs/laser_models.py        |  7 ++-----
+ gym/f110_gym/unittest/test_map_images.py | 26 ++++++++++++++++++++++++
+ 2 files changed, 28 insertions(+), 5 deletions(-)
+ create mode 100644 gym/f110_gym/unittest/test_map_images.py
+
+diff --git a/gym/f110_gym/envs/laser_models.py b/gym/f110_gym/envs/laser_models.py
+index 158060b..6b10912 100644
+--- a/gym/f110_gym/envs/laser_models.py
++++ b/gym/f110_gym/envs/laser_models.py
+@@ -391,13 +391,10 @@ class ScanSimulator2D(object):
+             Returns:
+                 flag (bool): if image reading and loading is successful
+         """
+-        # TODO: do we open the option to flip the images, and turn rgb into grayscale? or specify the exact requirements in documentation.
+-        # TODO: throw error if image specification isn't met
+-
+         # load map image
+         map_img_path = os.path.splitext(map_path)[0] + map_ext
+-        self.map_img = np.array(Image.open(map_img_path).transpose(Image.FLIP_TOP_BOTTOM))
+-        self.map_img = self.map_img.astype(np.float64)
++        with Image.open(map_img_path) as image:
++            self.map_img = np.array(image.convert("L").transpose(Image.FLIP_TOP_BOTTOM), dtype=np.float64)
+ 
+         # grayscale -> binary
+         self.map_img[self.map_img <= 128.] = 0.
+diff --git a/gym/f110_gym/unittest/test_map_images.py b/gym/f110_gym/unittest/test_map_images.py
+new file mode 100644
+index 0000000..bcddc37
+--- /dev/null
++++ b/gym/f110_gym/unittest/test_map_images.py
+@@ -0,0 +1,26 @@
++import tempfile
++import unittest
++from pathlib import Path
++
++import numpy as np
++from PIL import Image
++
++from f110_gym.envs.laser_models import ScanSimulator2D
++
++
++class MapImageTest(unittest.TestCase):
++    def test_color_modes_match_grayscale(self):
++        pixels = np.array([[0, 255, 255], [0, 0, 255]], dtype=np.uint8)
++        with tempfile.TemporaryDirectory() as folder:
++            path = Path(folder) / "track.yaml"
++            path.write_text("resolution: 0.5\norigin: [0, 0, 0]\n")
++            for mode in ("L", "RGB", "RGBA", "P"):
++                with self.subTest(mode=mode):
++                    image = Image.fromarray(pixels)
++                    image = image.quantize(colors=2) if mode == "P" else image.convert(mode)
++                    image.save(path.with_suffix(".png"))
++                    scanner = ScanSimulator2D(3, np.pi)
++                    scanner.set_map(str(path), ".png")
++                    np.testing.assert_array_equal(scanner.map_img, pixels[::-1])
++                    self.assertEqual(scanner.dt.shape, pixels.shape)
++                    self.assertAlmostEqual(scanner.dt[0, 2], 0.5)
+-- 
+2.43.0
+

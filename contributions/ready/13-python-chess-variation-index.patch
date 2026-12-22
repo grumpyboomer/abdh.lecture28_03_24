@@ -1,0 +1,52 @@
+From ef3222797d37aae451aa51f7225c7998e3198331 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:06 +0000
+Subject: [PATCH] Return False from has_variation() for missing indexes
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ chess/pgn.py      |  2 +-
+ tests/test_pgn.py | 13 +++++++++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/chess/pgn.py b/chess/pgn.py
+index 166f51e4..c23b1f1e 100644
+--- a/chess/pgn.py
++++ b/chess/pgn.py
+@@ -750,7 +750,7 @@ class GameNode(abc.ABC):
+     def __contains__(self, move: int | chess.Move | GameNode) -> bool:
+         try:
+             self[move]
+-        except KeyError:
++        except (IndexError, KeyError):
+             return False
+         else:
+             return True
+diff --git a/tests/test_pgn.py b/tests/test_pgn.py
+index 7dce8575..d6e68704 100644
+--- a/tests/test_pgn.py
++++ b/tests/test_pgn.py
+@@ -678,6 +678,19 @@ class PgnTestCase(unittest.TestCase):
+         self.assertTrue(alternative_node.is_end())
+         self.assertTrue(end_node.is_end())
+ 
++    def test_variation_index_membership(self):
++        game = chess.pgn.Game()
++        self.assertFalse(game.has_variation(0))
++        child = game.add_variation(chess.Move.from_uci("e2e4"))
++        self.assertIn(child, game)
++        self.assertIn(child.move, game)
++        self.assertIn(0, game)
++        self.assertIn(-1, game)
++        self.assertNotIn(1, game)
++        self.assertNotIn(-2, game)
++        with self.assertRaises(IndexError):
++            game.variation(1)
++
+     def test_promote_demote(self):
+         game = chess.pgn.Game()
+         a = game.add_variation(chess.Move(chess.A2, chess.A3))
+-- 
+2.43.0
+

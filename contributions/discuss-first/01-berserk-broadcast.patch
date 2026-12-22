@@ -1,0 +1,91 @@
+From 085b81d7e4ca39a3baa62ed4c1399779c1a24c25 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:06 +0000
+Subject: [PATCH] Send broadcast players in the format expected by Lichess
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ berserk/clients/broadcasts.py |  4 ++--
+ berserk/utils.py              | 10 +++++++++-
+ tests/test_utils.py           | 19 ++++++++++++++-----
+ 3 files changed, 25 insertions(+), 8 deletions(-)
+
+diff --git a/berserk/clients/broadcasts.py b/berserk/clients/broadcasts.py
+index dc413dc..21dcf49 100644
+--- a/berserk/clients/broadcasts.py
++++ b/berserk/clients/broadcasts.py
+@@ -51,7 +51,7 @@ class Broadcasts(BaseClient):
+             3 for normal, 4 for high, 5 for best
+         :param players: replace player names, ratings and titles.
+             One line per player, formatted as such:
+-            Original name; Replacement name; Optional rating; Optional title
++            Original name / Optional FIDE ID / Optional title / Optional rating / Replacement name
+         :return: created tournament info
+         """
+         path = "/broadcast/new"
+@@ -100,7 +100,7 @@ class Broadcasts(BaseClient):
+             3 for normal, 4 for high, 5 for best
+         :param players: replace player names, ratings and titles.
+             One line per player, formatted as such:
+-            Original name; Replacement name; Optional rating; Optional title
++            Original name / Optional FIDE ID / Optional title / Optional rating / Replacement name
+         :return: updated broadcast information
+         """
+         path = f"/broadcast/{broadcast_id}/edit"
+diff --git a/berserk/utils.py b/berserk/utils.py
+index 92b3069..aafa102 100644
+--- a/berserk/utils.py
++++ b/berserk/utils.py
+@@ -158,6 +158,14 @@ def to_str(players: List[BroadcastPlayer] | None) -> str:
+         return ""
+ 
+     def individual_str(p: BroadcastPlayer) -> str:
+-        return ";".join([str(v) for v in p.values()])
++        return " / ".join(
++            [
++                p["source_name"],
++                "",  # FIDE ID
++                p.get("title", ""),
++                str(p.get("rating", "")),
++                p["display_name"],
++            ]
++        )
+ 
+     return "\n".join([individual_str(p) for p in players])
+diff --git a/tests/test_utils.py b/tests/test_utils.py
+index 617045e..3476fff 100644
+--- a/tests/test_utils.py
++++ b/tests/test_utils.py
+@@ -59,14 +59,23 @@ def test_broadcast_to_str():
+         "title": "GM",
+     }
+ 
+-    assert utils.to_str([mc]) == "DrNykterstein;Magnus Carlsen;2863"
+-    assert utils.to_str([giri]) == "AnishGiri;Anish Giri;2764;GM"
+-    assert (
+-        utils.to_str([mc, giri])
+-        == "DrNykterstein;Magnus Carlsen;2863\nAnishGiri;Anish Giri;2764;GM"
++    assert utils.to_str([mc]) == "DrNykterstein /  /  / 2863 / Magnus Carlsen"
++    assert utils.to_str([giri]) == "AnishGiri /  / GM / 2764 / Anish Giri"
++    assert utils.to_str([mc, giri]) == (
++        "DrNykterstein /  /  / 2863 / Magnus Carlsen\nAnishGiri /  / GM / 2764 / Anish Giri"
+     )
+ 
+ 
++def test_broadcast_player_field_order():
++    player: BroadcastPlayer = {
++        "title": "IM",
++        "display_name": "New Name",
++        "source_name": "Original",
++    }
++    assert utils.to_str([player]) == "Original /  / IM /  / New Name"
++    assert utils.to_str([]) == utils.to_str(None) == ""
++
++
+ @pytest.fixture
+ def adapter_mapping():
+     return {
+-- 
+2.43.0
+

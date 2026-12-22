@@ -1,0 +1,45 @@
+From 3740de287e7e3c55d612a70d82335d073835d823 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:06 +0000
+Subject: [PATCH] Fix map paths in scan_sim tests
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ gym/f110_gym/unittest/scan_sim.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/gym/f110_gym/unittest/scan_sim.py b/gym/f110_gym/unittest/scan_sim.py
+index 7f203bf..2e6e1a8 100644
+--- a/gym/f110_gym/unittest/scan_sim.py
++++ b/gym/f110_gym/unittest/scan_sim.py
+@@ -321,7 +321,7 @@ class ScanTests(unittest.TestCase):
+     def test_map_berlin(self):
+         scan_sim = ScanSimulator2D(self.num_beams, self.fov)
+         new_berlin = np.empty((self.num_test, self.num_beams))
+-        map_path = '../../../maps/berlin.yaml'
++        map_path = '../envs/maps/berlin.yaml'
+         map_ext = '.png'
+         scan_sim.set_map(map_path, map_ext)
+         # scan gen loop
+@@ -344,7 +344,7 @@ class ScanTests(unittest.TestCase):
+     def test_map_skirk(self):
+         scan_sim = ScanSimulator2D(self.num_beams, self.fov)
+         new_skirk = np.empty((self.num_test, self.num_beams))
+-        map_path = '../../../maps/skirk.yaml'
++        map_path = '../envs/maps/skirk.yaml'
+         map_ext = '.png'
+         scan_sim.set_map(map_path, map_ext)
+         print('map set')
+@@ -368,7 +368,7 @@ class ScanTests(unittest.TestCase):
+     def test_fps(self):
+         # scan fps should be greater than 500
+         scan_sim = ScanSimulator2D(self.num_beams, self.fov)
+-        map_path = '../../../maps/skirk.yaml'
++        map_path = '../envs/maps/skirk.yaml'
+         map_ext = '.png'
+         scan_sim.set_map(map_path, map_ext)
+         
+-- 
+2.43.0
+

@@ -1,0 +1,70 @@
+From 5187ce98afa3f010c92e803ce179c039418338e6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:07 +0000
+Subject: [PATCH] Trace scan beams at the nearest precomputed angle
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ gym/f110_gym/envs/laser_models.py        |  6 +++---
+ gym/f110_gym/unittest/test_angle_grid.py | 24 ++++++++++++++++++++++++
+ 2 files changed, 27 insertions(+), 3 deletions(-)
+ create mode 100644 gym/f110_gym/unittest/test_angle_grid.py
+
+diff --git a/gym/f110_gym/envs/laser_models.py b/gym/f110_gym/envs/laser_models.py
+index 158060b..2e59c30 100644
+--- a/gym/f110_gym/envs/laser_models.py
++++ b/gym/f110_gym/envs/laser_models.py
+@@ -120,8 +120,8 @@ def trace_ray(x, y, theta_index, sines, cosines, eps, orig_x, orig_y, orig_c, or
+             total_distance (float): the distance to first obstacle on the current scan beam
+     """
+     
+-    # int casting, and index precal trigs
+-    theta_index_ = int(theta_index)
++    # nearest precomputed angle, wrapping around at 2pi
++    theta_index_ = int(theta_index + 0.5) % sines.shape[0]
+     s = sines[theta_index_]
+     c = cosines[theta_index_]
+ 
+@@ -376,7 +376,7 @@ class ScanSimulator2D(object):
+         self.dt = None
+         
+         # precomputing corresponding cosines and sines of the angle array
+-        theta_arr = np.linspace(0.0, 2*np.pi, num=theta_dis)
++        theta_arr = np.linspace(0.0, 2*np.pi, num=theta_dis, endpoint=False)
+         self.sines = np.sin(theta_arr)
+         self.cosines = np.cos(theta_arr)
+     
+diff --git a/gym/f110_gym/unittest/test_angle_grid.py b/gym/f110_gym/unittest/test_angle_grid.py
+new file mode 100644
+index 0000000..4236097
+--- /dev/null
++++ b/gym/f110_gym/unittest/test_angle_grid.py
+@@ -0,0 +1,24 @@
++import unittest
++
++import numpy as np
++
++from f110_gym.envs.laser_models import ScanSimulator2D, trace_ray
++
++
++class AngularGridTest(unittest.TestCase):
++    def test_directions_cover_one_turn_without_repeating_zero(self):
++        scanner = ScanSimulator2D(3, np.pi, theta_dis=8)
++        angles = np.arange(8) * np.pi / 4
++        np.testing.assert_allclose(scanner.sines, np.sin(angles), atol=1e-14)
++        np.testing.assert_allclose(scanner.cosines, np.cos(angles), atol=1e-14)
++
++    def test_beam_uses_nearest_direction(self):
++        # Corridor along y with a wall to the right, two cells from the sensor.
++        scanner = ScanSimulator2D(3, np.pi, theta_dis=4)
++        dt = np.full((21, 5), 1.)
++        dt[:, 3:] = 0.
++        for theta_index, expected in [(0., 2.), (0.4, 2.), (3.6, 2.), (0.6, 5.), (3.4, 5.)]:
++            with self.subTest(theta_index=theta_index):
++                distance = trace_ray(1.5, 10.5, theta_index, scanner.sines, scanner.cosines, 1e-4,
++                                     0., 0., 1., 0., 21, 5, 1., dt, 5.)
++                self.assertAlmostEqual(distance, expected)
+-- 
+2.43.0
+

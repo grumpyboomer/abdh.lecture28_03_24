@@ -1,0 +1,66 @@
+From 120990cd5351f4387e74d05a23fa568ecf41bc36 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:15:06 +0000
+Subject: [PATCH] Respect UTC offsets when parsing timestamps
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ CHANGELOG.rst       |  1 +
+ berserk/utils.py    |  4 +++-
+ tests/test_utils.py | 12 ++++++++++++
+ 3 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/CHANGELOG.rst b/CHANGELOG.rst
+index bd9ea89..d9962d3 100644
+--- a/CHANGELOG.rst
++++ b/CHANGELOG.rst
+@@ -21,6 +21,7 @@ To be released
+   ``client.studies.get_by_user`` to get the metadata of all studies
+   of a given user.
+ * Added ``bots.handle_draw_offer`` and ``bots.handle_takeback_offer`` to handle draw and takeback offers
++* Fixed parsing of timestamps with a UTC offset: they are now converted to UTC instead of keeping the local time.
+ * Added ``client.external_engine.analyse``, ``client.external_engine.acquire_request``, ``client.external_engine.answer_request`` to handle analysis with an external engine
+ 
+ 
+diff --git a/berserk/utils.py b/berserk/utils.py
+index 92b3069..9ed6ec5 100644
+--- a/berserk/utils.py
++++ b/berserk/utils.py
+@@ -44,7 +44,9 @@ def datetime_from_str(dt_str: str) -> datetime:
+     8601.
+     """
+     dt = dateutil.parser.isoparse(dt_str)
+-    return dt.replace(tzinfo=timezone.utc)
++    if dt.tzinfo is None:
++        return dt.replace(tzinfo=timezone.utc)
++    return dt.astimezone(timezone.utc)
+ 
+ 
+ def datetime_from_str_or_millis(millis_or_str: str | int) -> datetime:
+diff --git a/tests/test_utils.py b/tests/test_utils.py
+index 617045e..50a7cd7 100644
+--- a/tests/test_utils.py
++++ b/tests/test_utils.py
+@@ -36,6 +36,18 @@ def test_datetime_from_str2():
+     )
+ 
+ 
++@pytest.mark.parametrize(
++    "text, expected",
++    [
++        ("2026-01-01T01:30:00+02:00", "2025-12-31T23:30:00+00:00"),
++        ("2025-12-31T22:30:00.125-03:30", "2026-01-01T02:00:00.125000+00:00"),
++        ("2026-01-01T01:30:00", "2026-01-01T01:30:00+00:00"),
++    ],
++)
++def test_datetime_from_str_utc(text, expected):
++    assert utils.datetime_from_str_or_millis(text).isoformat() == expected
++
++
+ def test_inner():
+     convert = utils.inner(lambda v: 2 * v, "x", "y")
+     result = convert({"x": 42})
+-- 
+2.43.0
+
