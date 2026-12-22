@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 07:45 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 07:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -109,5 +109,6 @@ None yet.
 - 2026-12-22 07:15 (run-20261222T054424Z): rejected webvtt-py and python-json-patch after fuzzing; opened pyulog #138 (CI green).
 - 2026-12-22 06:50 (run-20261222T064425Z): 9 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth wait for approval).
 - 2026-12-22 07:45 UTC (run-20261222T064425Z): fuzzed wfdb-python writers (clean), found the `read_wav` bug, opened wfdb-python #1012.
+- 2026-12-22 07:50 (run-20261222T074424Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
