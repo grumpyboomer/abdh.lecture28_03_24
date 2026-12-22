@@ -1,18 +1,41 @@
 # Dashboard
 
-Updated 2026-12-22. Submitted 0 · Merged 0 · Pending review 0 · Rejected upstream 0 · Ready 19 · Discuss first 6
+Updated 2026-12-22 02:58 UTC. Submitted 7 · Merged 0 · Pending review 7 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6
 
-| Project | First PR | Status | Waiting behind it |
-|---|---|---|---|
-| python-chess | Crazyhouse pockets | ready | xboard, mirror, exporter, polyglot, variation-index |
-| berserk | empty PGN stream items | ready | game-phases, offsets |
-| f1tenth_gym | LiDAR origin | ready | env-snapshots, body-size, map-images, scan-tests |
-| python-can | SqliteWriter.stop() | ready | |
-| scikit-rf | MDIF, 3 or more ports | ready | |
-| cantools | SYM multiplexer ids | ready | c-float16 |
-| pymodbus | readonly coils | ready | |
+| Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
+|---|---|---|---|---|
+| python-can | [#2243](https://github.com/hardbyte/python-can/pull/2243) | SqliteWriter.stop() loses messages | open | |
+| scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | open | |
+| cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | open | fix/c-float16 |
+| pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open | |
+| python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | open | fix/xboard, mirror, exporter, polyglot, variation-index |
+| berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
+| f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
 Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
 collisions, trimesh sweep twist.
 
 Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on PR #2's branch.
+
+## Commits on the forks
+| Repository | Branch | Commit |
+|---|---|---|
+| berserk | fix/game-phases | 045d9d5a92 |
+| berserk | fix/offsets | 4907832e76 |
+| berserk | fix/pgn-stream | e0c150f324 |
+| cantools | fix/c-float16 | c19610b39e |
+| cantools | fix/sym-mux-ids | e36767b2ee |
+| f1tenth_gym | fix/body-size | adfce4baae |
+| f1tenth_gym | fix/env-snapshots | fafc79bd48 |
+| f1tenth_gym | fix/lidar-origin | 3800d3e277 |
+| f1tenth_gym | fix/map-images | aea0fec648 |
+| f1tenth_gym | fix/scan-tests | 74c174c7a6 |
+| pymodbus | fix/readonly-coils | 1e3dd29df5 |
+| python-can | fix/sqlite-stop | e622868004 |
+| python-chess | fix/exporter | 1a5290dbeb |
+| python-chess | fix/mirror | 2c8597d7ea |
+| python-chess | fix/pockets | d14263cb39 |
+| python-chess | fix/polyglot | 4e7e77650c |
+| python-chess | fix/variation-index | 14b6f6c300 |
+| python-chess | fix/xboard | 2d40910e37 |
+| scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
