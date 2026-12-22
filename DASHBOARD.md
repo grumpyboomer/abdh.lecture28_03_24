@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 21:50 UTC. Submitted 19 · Merged 8 · Pending review 10 · Closed 1 · Ready, waiting 10 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 22:20 UTC. Submitted 19 · Merged 8 · Pending review 10 · Closed 1 · Ready, waiting 11 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Updated 2026-12-22 21:50 UTC. Submitted 19 · Merged 8 · Pending review 10 · C
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | |
 | python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | open 2026-12-22 21:20 | exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | **merged** 2026-12-22 21:01 | |
-| berserk | division PR (see below) | `division` parameter for game exports (#79) | open 2026-12-22 21:50 | |
+| berserk | [#184](https://github.com/lichess-org/berserk/pull/184) | `division` parameter for game exports (#79) | open 2026-12-22 21:50 | |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | **merged** 2026-12-22 17:12 (approved by tompollard) | |
@@ -24,9 +24,9 @@ Updated 2026-12-22 21:50 UTC. Submitted 19 · Merged 8 · Pending review 10 · C
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): npTDMS fix/object-arrays (next: silent data corruption), then its fix/mixed-number-lists (both wait for the user's independent check); python-chess exporter, polyglot, variation-index (rebased on main 5206cda, wait for #1254).
+Ready, no PR yet (limit of 10), in this order: 1. npTDMS fix/object-arrays, 2. OpenPIV fix/float-mask, 3. f90nml fix/sorted-indices, 4. avwx-engine fix/clouds-unknown-height, 5. python-metar fix/missing-wind-direction. Second PRs, each only after the first one of the same project is answered: npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254.
 
-Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
+Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
 Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
 collisions, trimesh sweep twist.
@@ -63,6 +63,12 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-hl7 | fix/truncation-escape | 37eb3ee |
 | npTDMS | fix/object-arrays | 425c467 (on master e236ab7) |
 | npTDMS | fix/mixed-number-lists | a088ecbcdd (on master e236ab7) |
+| OpenPIV | fix/float-mask | 2c0bbbf (on master abd7c9c) |
+| f90nml | fix/sorted-indices | 73cbfe0 (on main c96cbeb) |
+| f90nml | fix/backslash-quote | 33e70cb (on main c96cbeb) |
+| avwx-engine | fix/clouds-unknown-height | d7bf1ce (on main 3d86a31) |
+| avwx-engine | fix/pirep-previous-day | 9f214f8 (on main 3d86a31) |
+| python-metar | fix/missing-wind-direction | 3bcec34 (on main 979df48) |
 | wfdb-python | fix/read-wav-samples | 2de2145 |
 | python-osc | fix/char-symbol-types | acbb635c32 |
 | vobject | fix/change-tz-utc-and-unknown-zone | 70c779fafe |

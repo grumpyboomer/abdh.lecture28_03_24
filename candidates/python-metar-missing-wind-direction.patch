@@ -1,0 +1,71 @@
+From 3bcec34444d6424a7c12e62b080d02bbec4ad9d3 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:03:00 +0300
+Subject: [PATCH] Do not call a missing wind direction variable
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ metar/Metar.py     | 7 ++++++-
+ test/test_metar.py | 7 +++++++
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/metar/Metar.py b/metar/Metar.py
+index 9d720a8..71ddb63 100644
+--- a/metar/Metar.py
++++ b/metar/Metar.py
+@@ -379,6 +379,7 @@ class Metar(object):
+         self.time = None  # observation time [datetime]
+         self.cycle = None  # observation cycle (0-23) [int]
+         self.wind_dir = None  # wind direction [direction]
++        self._wind_dir_missing = False  # wind direction reported as missing
+         self.wind_speed = None  # wind speed [speed]
+         self.wind_gust = None  # wind gust speed [speed]
+         self.wind_dir_from = None  # beginning of range for win dir [direction]
+@@ -629,6 +630,7 @@ class Metar(object):
+         wind_dir = d["dir"].replace("O", "0")
+         if wind_dir != "VRB" and wind_dir != "///" and wind_dir != "MMM":
+             self.wind_dir = direction(wind_dir)
++        self._wind_dir_missing = wind_dir in ("///", "MMM")
+         wind_speed = d["speed"].replace("O", "0")
+         units = d["units"]
+         # Ambiguous METAR when no wind speed units are provided
+@@ -1216,7 +1218,10 @@ class Metar(object):
+         else:
+             wind_speed = self.wind_speed.string(units)
+             if not self.wind_dir:
+-                text = "variable at %s" % wind_speed
++                if self._wind_dir_missing:
++                    text = "missing direction at %s" % wind_speed
++                else:
++                    text = "variable at %s" % wind_speed
+             elif self.wind_dir_from:
+                 text = "%s to %s at %s" % (
+                     self.wind_dir_from.compass(),
+diff --git a/test/test_metar.py b/test/test_metar.py
+index 4e40df7..34706e2 100644
+--- a/test/test_metar.py
++++ b/test/test_metar.py
+@@ -420,6 +420,11 @@ def test_141_parseWind_nonstd():
+     assert report("VRBOOK").wind() == "calm"
+ 
+     assert report("///00KT").wind() == "calm"
++    assert report("///05KT").wind() == "missing direction at 5 knots"
++    assert (
++        report("///15G25KT").wind()
++        == "missing direction at 15 knots, gusting to 25 knots"
++    )
+     assert report("/////KT").wind() == "missing"
+     assert report("000//KT").wind() == "missing"
+     assert report("/////").wind() == "missing"
+@@ -430,6 +435,8 @@ def test_141_parseWind_nonstd():
+     assert report("09010G7KT").wind_gust.value() == 7
+ 
+     assert report("MMM00KT").wind() == "calm"
++    assert report("MMM05KT").wind() == "missing direction at 5 knots"
++    assert report("VRB05KT").wind() == "variable at 5 knots"
+     assert report("MMMMMKT").wind() == "missing"
+     assert report("000MMKT").wind() == "missing"
+     assert report("MMMMM").wind() == "missing"
+-- 
+2.45.1.windows.1
+

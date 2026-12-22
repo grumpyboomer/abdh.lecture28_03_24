@@ -1,0 +1,71 @@
+From 73cbfe0d6cfdfb05a20b6ddf162c079563309a25 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:54:47 +0300
+Subject: [PATCH] Namelist: Keep array indices in sorted output
+
+Sorting built a new Namelist from the items of the group, which does not
+have the start indices, positional rows and slices of the original.  An
+array such as b(3:5) was therefore written as b, and its values were
+assigned to other elements when the file was read.
+
+Only the order of the items is now changed.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ f90nml/namelist.py   |  5 +++--
+ tests/test_f90nml.py | 19 +++++++++++++++++++
+ 2 files changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/f90nml/namelist.py b/f90nml/namelist.py
+index df0cf70..582d03c 100644
+--- a/f90nml/namelist.py
++++ b/f90nml/namelist.py
+@@ -781,12 +781,13 @@ class Namelist(OrderedDict):
+         if self.uppercase:
+             grp_name = grp_name.upper()
+ 
++        grp_items = grp_vars.items()
+         if sort:
+-            grp_vars = Namelist(sorted(grp_vars.items(), key=lambda t: t[0]))
++            grp_items = sorted(grp_items, key=lambda t: t[0])
+ 
+         print('&{0}'.format(grp_name), file=nml_file)
+ 
+-        for v_name, v_val in grp_vars.items():
++        for v_name, v_val in grp_items:
+ 
+             v_start = grp_vars.start_index.get(v_name, None)
+             positional = v_name.lower() in grp_vars.positional
+diff --git a/tests/test_f90nml.py b/tests/test_f90nml.py
+index 67c88cd..5e90566 100644
+--- a/tests/test_f90nml.py
++++ b/tests/test_f90nml.py
+@@ -1633,6 +1633,25 @@ class Test(unittest.TestCase):
+         test_nml = f90nml.read('types.nml')
+         self.assert_write(test_nml, 'types_sorted.nml', sort=True)
+ 
++    def test_sorted_output_keeps_indices(self):
++        test_nml = f90nml.reads(
++            '&g\n'
++            '    t(2)%x = 7\n'
++            '    b(3:5) = 1, 2, 3\n'
++            '    a = 0\n'
++            '/\n'
++        )
++        out = StringIO()
++        f90nml.write(test_nml, out, sort=True)
++        self.assertEqual(
++            out.getvalue(),
++            '&g\n'
++            '    a = 0\n'
++            '    b(3:5) = 1, 2, 3\n'
++            '    t(2)%x = 7\n'
++            '/\n'
++        )
++
+     def test_extern_cmt(self):
+         test_nml = f90nml.read('extern_cmt.nml')
+         self.assertEqual(self.extern_cmt_nml, test_nml)
+-- 
+2.45.1.windows.1
+
