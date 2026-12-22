@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 21:10 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 22:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -148,6 +148,7 @@ None. Eleven ready changes wait for a free slot, so further candidate searches h
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-22 22:50 (run-20261222T224423Z): 10 PRs open, mergeable, no new comments or reviews (fastavro #941 only a codecov comment, macOS jobs still cancelled; canmatrix/f1tenth/python-osc/vobject/pynrrd/python-hl7 no checks). No slot free: preparing candidates only.
 - 2026-12-22 21:20 (run-20261222T204434Z): opened python-chess #1254 (mirror). 10 open again. 21:28: #1254 CI 27 pass, 1 pending; python-hl7 #146 no checks yet. No new candidate searched: the limit is reached and 5 ready changes wait. Released.
 - 2026-12-22 21:10 (run-20261222T204434Z): cantools #950 merged; fastavro #941 macOS jobs cancelled (Blocked); berserk #183 outside LGTM. Opened python-hl7 #146. Clone of hub needs `-c core.longpaths=true` (failed without it again).
 - 2026-12-22: created this branch, the lock (tested: busy, wrong owner, race, stale, expired) and the instructions.
