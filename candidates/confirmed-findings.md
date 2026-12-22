@@ -1,6 +1,92 @@
-# Unverified findings (2026-12-22)
+# Findings, independently confirmed (2026-12-23)
 
-From three search agents. **Nobody has re-tested these.** Do not submit any before an independent check: reproduce it, check the standard and the docs, search for duplicates.
+Ten findings from three search agents. A fourth agent reproduced all of them on its own and searched again for duplicates. Its notes come first: **follow them in the fix and the PR text**. Before opening a PR: apply the fix on current upstream, write a test that fails without it, run the project's checks.
+
+# Notes of the independent check
+
+## marshallward/f90nml: write(..., sort=True) drops array start indices, so values are written to the wrong elements: confirmed
+
+Own script at c96cbeb. sort=False wrote b(3:5), t(2)%x, m(0:1,3), c(:). sort=True wrote b = 1, 2, 3; t(1)%x = 7; m(:,1) = 1, 2; c = 1, 2. In a repeated group, b(2) = 5 became b = 5. Positional rows raised ValueError 'Type <class list> of [1, True, x] cannot be converted'. The cause is as stated: a new Namelist is built from items only, and start_index, positional and sliced_attrs are then read from it. Nothing in the write() docstring ('alphabetically sort the Namelist keys') or in test_sorted_output suggests the index loss is deliberate. Duplicate searches for sort, sorted and 'start_index write' found only #50 (the original feature). Diffs of open PRs 197 and 198 contain no change mentioning sort; 117 (column alignment, 2020) has 16 matching lines for my combined sort/_f90str/repr pattern, which I did not read, so glance at it.
+
+**The fix:** None found. With the fix, sort=True gives the same assignments in alphabetical order, including multidimensional, positional, sliced and repeated-group cases. 164 tests in test_f90nml.py pass with both f90nml fixes applied (the finding says 160; use the number from your own run).
+
+Do not claim that sort=False always preserves indices. I found a separate parser bug: '&g b=1 u%k(4:5)=8,9 /' is written as 'u%k = 8, 9' even with sort=False, while the same line placed first keeps u%k(4:5). It is unrelated to this fix. Keep u%k(4:5) out of the example.
+
+## marshallward/f90nml: Strings with a backslash before a quote, or ending in a backslash, are written corrupted (e.g. 'C:\data\'): confirmed
+
+Own fuzz: 20,000 random strings over backslash, both quotes, a, b, space, comma, slash, ! and & (strings with outer spaces skipped), written and read back. Before the fix 2382 failed, the shortest being a single backslash (ValueError on re-reading). Reading the valid file s='C:\d\' and writing it gives s = 'C:\d\'' (unterminated). After the fix 0 failed. Read issue #22: the maintainer confirmed that backslashes must appear singly and chose to leave other escape sequences as they are, so the fix fits that decision. Searches for 'backslash' and 'quote string' found only #22 (closed, not this case). Open PRs 197 and 198 do not touch _f90str.
+
+**The fix:** None found. The single-pass regex leaves \n and \t as before by reasoning (I did not fuzz those characters). 164 tests in test_f90nml.py pass with both fixes. It needs 'import re' in namelist.py, as shown.
+
+## avwx-rest/avwx-engine: Clouds are translated and spoken as "Sky clear" when the only layer has no height (VV///, OVC///, BKN///): confirmed
+
+Own script at 3d86a31 (1.9.12). VV///, OVC///, BKN///CB, SCT///, and bare VV and OVC all give translations.clouds, summary and speech 'Sky clear', while data.clouds holds the layer; the VV/// case has flight rules LIFR. SKC, CLR, NSC, NCD and CAVOK are parsed to an empty list, so they are unaffected by the fix. The existing test only asserts clouds([]) == 'Sky clear', so the wrong text for a non-empty list is not a tested behaviour. Searches for 'sky clear', VV and clouds found only #89 (closed; by title zero ceiling and similar). A keyword search of the diffs of #91 and #94 found only test data containing 'Sky clear'. I did not check the WMO or New Zealand citations; the New Zealand one was only seen in a search summary, so leave it out of the PR.
+
+**The fix:** The fix works: SKC, CLR, NSC, NCD and CAVOK still say 'Sky clear', and 1046 tests in tests/parsing and tests/current pass (with both avwx fixes).
+
+One cosmetic regression: a TAF BECMG line whose only content is OVC/// is now spoken as 'At 9 zulu becoming . At 12 zulu ...' (before: 'becoming Sky clear.'). An empty string also hides that the sky is obscured in fog. A better version would give text for the case where no layer has a height, for example 'Overcast layer at unknown height'. That can be done only when ret is empty, which keeps the existing [BKN, FEW020] test.
+
+Still 'Sky clear' after the fix: //////, //////CB and ///015, because the parser drops them. State this in the PR.
+
+## avwx-rest/avwx-engine: PIREP times from the previous UTC day are dated up to 24 hours in the future: confirmed
+
+Own script with the clock fixed at 2026-03-01 00:10Z: TM 2350 gives 2026-03-01 23:50Z, 23 h 40 min ahead. At 12:10Z, TM 1330 gives 13:30 the same day. The parse_date docstring says 'assumes hhmm format with current or previous day', but with time_only the code always uses target.day. issued defaults to None in from_report and parse. Searches for pirep, midnight, timestamp and date found no report. Open PR #94 calls make_timestamp(time_only=True) and applies its own day correction for METAR trends, not for PIREPs; that supports the diagnosis.
+
+**The fix:** The fix works. At 00:10Z, TM 2350 becomes 28 Feb and TM 0005 stays on the same day; at 12:10Z, TM 1215 stays and TM 1330 becomes the previous day. tests/current/test_pirep.py and test_airsigmet.py pass (204) with the clock fixed at 00:10, 12:00 and 23:50, both before and after the fix.
+
+Limits to state: with an explicit issued date, TM 2350 and issued=1 March still gives 1 March (deliberate). The opposite case is not handled: with the local clock at 23:58 and TM 0002, the time is dated almost 24 h in the past, as before. The 1 hour allowance is a judgement call. The import names in the patch must not clash with the existing 'from datetime import date' in pirep.py.
+
+## python-metar/python-metar: wind() and string() say "variable" when the wind direction is reported as missing (///05KT): confirmed
+
+Own script at 979df48: ///05KT and MMM05KT give 'variable at 5 knots', ///15G25KT gives 'variable at 15 knots, gusting to 25 knots', and string() shows the same text. _handleWind treats VRB, /// and MMM alike and wind() cannot tell them apart. The existing tests that expect 'variable at' use only VRB; the only /// tests expect 'calm' (///00KT) or 'missing' (/////KT), so no test fixes this text for a missing direction. Searches for 'variable at', 'wind direction' and 'missing wind' found #163 (open; by title about VRB and wind_dir.compass), not this. None of the 8 open PR diffs touches wind_dir or 'variable at'. I did not verify the WMO-No. 782 page; the distinction from VRB is also clear from the library's own regular expression.
+
+**The fix:** No break found: 110 tests pass (with both python-metar fixes), VRB, calm and missing are unchanged, and MMM05KT now also says 'unknown direction'. The wording is a free choice. The library already uses 'missing', so 'missing direction at 5 knots' could fit better. The finding should also mention MMM.
+
+## python-metar/python-metar: visibility("SM") prints "0 miles" for 800 m and "1 miles" for 2400 m: confirmed
+
+Own script at 979df48: 0400 and 0800 give '0 miles', 1400 and 2400 give '1 miles', and runway visual range 600 m gives '0 miles', while string('KM') keeps one decimal. visibility() documents SM and M as selectable units. The behaviour is certain; whether it is a defect is a judgement. The '%.0f' could be deliberate rounding, though no test or README line fixes it for converted values (the README has only '2 miles', a value reported in miles). '0 miles' for 800 m is misleading. No duplicate: #222 (open) is about mixed fractions and #74 is unrelated by title.
+
+**The fix:** 110 tests pass and values reported in miles are unchanged (3 miles, 1 1/2 miles, less than 1/4 miles).
+
+Side effects to state: 0000 gives '0.0 miles', 9999 gives 'greater than 6.2 miles', 5000 gives '3.1 miles' instead of '3 miles', and US runway visual range in feet also changes when miles are requested (P6000FT: 'greater than 1.1 miles' instead of 'greater than 1 miles').
+
+It is the weakest finding and touches the same function as open PR #222. Send it only after the wind fix, or skip it.
+
+## OpenPIV/openpiv-python: replace_outliers(method='distance') never replaces anything with the default kernel_size=1, and is unweighted with kernel_size=2, because the kernel is an integer array: confirmed
+
+Own script at abd7c9c: localmean and disk give 4.0 3.0, distance gives nan nan. With kernel_size=1 on a 40x40 field with 15% NaN, all 239 NaN values remained after 10 iterations; the 3D case with kernel_size=1 also stays NaN. With kernel_size=2, direct and diagonal neighbours both contribute 0.125, and the neighbour at distance 2 contributes 0. The docstring promises weights that depend on distance, so this is not deliberate by the documentation; I did not read the git history of the line. Existing tests of distance in test_lib.py use kernel_size=2. Searches for replace_nans, distance and kernel found no report, and none of the 4 open PR diffs touches this code (#384 matches only in its own new files).
+
+**The fix:** The fix works: 4.0 3.0; 3D filled; weights for kernel_size=2 become 0.112 (direct), 0.087 (diagonal) and 0.051 (distance 2). openpiv/test: 308 passed, 4 skipped, and the same single package metadata failure before and after.
+
+Be honest about the effect: with kernel_size=2, the setting PIVSettings users get, results change slightly for everyone using 'distance' and are not automatically better. On my smooth test field with 15% NaN the RMS error went from 0.0372 to 0.0403, because distance-2 neighbours now count. Do not claim better accuracy; claim that it matches the documentation and that kernel_size=1 works. The weights still do not follow the docstring formula 1-(d/d_max)^2; keep that note.
+
+## OpenPIV/openpiv-python: A 0/1 float image mask masks every vector of the field (spline ringing in map_coordinates), in prepare_mask_on_grid and windef.piv static_mask: confirmed
+
+Own script at abd7c9c, 512x512 mask with a 100x100 block. Window 32/16: bool, uint8 and int give 36, float64 gives 961 of 961, float32 gives 132. Window 64/32: 9 against 225 (float64) and 33 (float32). Window 33/16: bool gives 25 where the nearest-pixel reference gives 36. windef.piv on the bundled test1 images: bool static_mask masks 144 of 2790 vectors; the same mask as float masks 2790 of 2790 and u is 0 everywhere, without a warning. The prepare_mask_on_grid docstring says '1 or True is to be masked'. Searches for static_mask, 'mask vectors' and map_coordinates found only #243 (the feature itself), and no open PR changes these lines.
+
+**The fix:** No break found: with order=0 all of bool, uint8, int, float32, float64 and uint8 0/255 masks equal the nearest-pixel count for the three window sizes, windef gives 144 for bool and float, and openpiv/test is unchanged (308 passed, 1 metadata failure).
+
+Text correction: float32 masks do not mask everything, only too many vectors (132 instead of 36), so say 'float64 masks every vector, float32 too many'. For half-pixel window centres, bool mask results change slightly (25 to 36 in my case), which is a visible change for existing users and should be stated. As the finding says, the PIVSettings comment asks for a boolean matrix, so lead with prepare_mask_on_grid.
+
+## mapillary/mapillary_tools: GPS times in uploaded CAMM track drift away from the video: every sample duration is truncated, and the errors add up (8 s after 30 min at 10 Hz): confirmed
+
+Own script at b02fc3c, writing with camm_sample_generator2 and reading with extract_camm_info. Maximum error over 30 minutes: timescale 1000: 1 Hz 0.0 s, 5 Hz 3.44 s, 10 Hz 8.34 s, 18.17 Hz 1.17 s, irregular intervals of 0.05 to 0.15 s 8.9 s. Timescale 600: the same. Timescale 30000: at most 0.30 s. Timescale 90000: at most 0.10 s. The cause is as stated: int() truncates each difference and the reader sums the durations. No sign that it is deliberate; the comment in _media_timescale aims at 1 ms precision. uploader.py uses this function by default. Searches for camm, drift, timedelta and timescale found related timestamp work (#847, #889, #904, #928, #929) but, by title, not this; open PRs #982 and #983 are unrelated by title.
+
+**The fix:** The fix works: maximum error 0.0005 s at timescales 600 and 1000, and 0.0 at 30000 and 90000. 548 tests pass, 2 skipped (tests/unit -k 'camm or upload or mp4 or point_times or geotag', with both fixes), including the 32-bit boundary tests. I did not run the full suite.
+
+check_point_times still uses the unrounded difference, so a gap within one tick of 2**32 could pass 'process' and fail in 'upload'. This is practically irrelevant, but its comment 'The same as UINT32_MAX < int(duration)' becomes untrue and should be adjusted.
+
+The size of the error depends strongly on the sampling rate and timescale: untouched GoPro files at 90000 lose only about 0.1 s in 30 minutes. Say so, and do not mention #681.
+
+## mapillary/mapillary_tools: With IMU data enabled, GPS and IMU times in the uploaded CAMM track are shifted by the time of the first GPS point: confirmed
+
+Own script at b02fc3c, timescale 90000, accelerometer data from 0 s. First GPS point at 0 s: no shift. At 1 s: GPS 1..4 reads back 2..5 and accl starts at 1.0. At 3 s: GPS 3..6 reads back 6..9 and accl starts at 3.0. GPS-only tracks starting at 2.5 s are correct. The cause is as stated: the edit list is built from GPS points only, while the samples written include IMU data. Searches for 'edit list' and IMU found only the feature PRs #692 and #694 and unrelated parser work, by title. It only happens with MAPILLARY__EXPERIMENTAL_ENABLE_IMU, which is NO by default in constants.py.
+
+**The fix:** The fix works: GPS and accl times equal the input for a first GPS point at 0, 1 and 3 s, and GPS-only output is unchanged. 548 selected unit tests pass together with the drift fix. The type annotation of _create_edit_list_from_points must be widened (I did not run mypy either).
+
+Two precise wording points: the shift equals the difference between the first GPS time and the first sample time, not the first GPS time in general; and a GPS-less, IMU-only track that starts after 0 s now gets an empty edit, where before it had none (this follows from the code, I did not run it). Low impact because the option is experimental; best as a second commit in the drift PR.
+
+# Original findings
 
 ## marshallward/f90nml at c96cbeb476c3c71c707ebf0ce33b957c1be69677
 Policy: No AI rule found. There is no PR template, AGENTS.md or organisation .github repository. docs/source/contributing.rst asks for PRs to main, multi-line standalone commit messages without issue numbers or usernames, passing tests, PEP8 (pycodestyle f90nml) and preferably a test case. I did not run pycodestyle or write test cases.
