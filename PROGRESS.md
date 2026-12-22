@@ -97,6 +97,7 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
 |---|---|
+| berserk fix/offsets | Dropped: Lichess never sends timestamps with an offset, so it fixes nothing real |
 | pymodbus readonly coils | Maintainer: coils have no readonly or undefined state in the standard. `SimData.readonly` is documented for registers |
 | numpy-stl, pycalphad | AI policy: no changes found, written and submitted by an agent; they want to deal with people |
 | trimesh | Wants human-read lines, PR text under 50 words, one PR at a time; 15 outside fixes already waiting |
@@ -130,6 +131,7 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
+- berserk #183: **merged** by kraktus 2026-12-22 21:01 UTC (no comment). Opened the next one (`division`, fix/game-phases, rebased on 09a7d0c; 67 passed, ruff and pyright clean).
 - cantools #950: **merged** by andlaus 2026-12-22 18:11 UTC ("all good now. merging, thanks!").
 - berserk #183: itzzdev09 (not a maintainer) commented LGTM 20:05 UTC after checking keep-alive cases. No action needed.
 - wfdb-python #1012: **merged** 17:12 UTC by tompollard after approval. Earlier: tompollard (16:42 UTC) confirmed the values with a real `wav2mit` build and asked for `read_record` in `test_samples` and a changelog sentence about 16-bit files. Done in 2de2145 (branch head), reply posted 17:20 UTC. test_convert 85 passed, 87 merged with main; ruff clean. Wait for the answer.
@@ -178,5 +180,6 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 - 2026-12-22 17:20 (desktop-20261222e, user's session): answered the wfdb #1012 review. A bug hunt in f90nml, utm, python-metar, avwx-engine, OpenPIV and mapillary_tools is finished: `candidates/unverified-findings.md`. The user postponed the independent check of these findings and of the two npTDMS fixes: submit none of them before that check. python-hl7 may go first if a slot opens.
 - 2026-12-22 17:50 (run-20261222T174432Z): wfdb-python #1012 merged 17:12 UTC (approved by tompollard). Other 9 open, mergeable, no new comments or reviews (cantools #950 macOS jobs still failed/cancelled). Slot free: re-checking python-hl7 fix/truncation-escape.
 - 2026-12-22 18:10 (run-20261222T174432Z): python-hl7 upstream main still ba1c5cb, no duplicate. **Not opened**: the fix hard-codes `#` for `\P\`, but v2.7 means the 5th character declared in MSH-2 (`^~\&%` -> `%`). Started a `_truncation_character(container)` helper in util.py reading `container[0][2][0][4]` with `#` fallback, plus test `test_unescape_declared_truncation_character`; it still fails (`'A#B' != 'A%B'` via `msg["PID.3"]`): the accessor probably calls unescape with a non-Message container (check containers.py ~line 790-830). Not pushed; fork branch unchanged (6a522b2). Run stopped by usage limit.
+- 2026-12-22 21:50 (desktop-20261223a, user's session): berserk #183 merged, next berserk PR opened. The independent check of `candidates/unverified-findings.md` and the npTDMS fixes is running in that session.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.

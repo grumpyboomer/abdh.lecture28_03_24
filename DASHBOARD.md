@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 21:10 UTC. Submitted 18 · Merged 7 · Pending review 10 · Closed 1 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 21:50 UTC. Submitted 19 · Merged 8 · Pending review 10 · Closed 1 · Ready, waiting 10 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -12,7 +12,8 @@ Updated 2026-12-22 21:10 UTC. Submitted 18 · Merged 7 · Pending review 10 · C
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | |
 | python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | open 2026-12-22 21:20 | exporter, polyglot, variation-index |
-| berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green, outside LGTM | fix/game-phases, offsets |
+| berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | **merged** 2026-12-22 21:01 | |
+| berserk | division PR (see below) | `division` parameter for game exports (#79) | open 2026-12-22 21:50 | |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | **merged** 2026-12-22 17:12 (approved by tompollard) | |
