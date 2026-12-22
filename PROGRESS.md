@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 09:35 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 10:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -29,7 +29,7 @@ Updated 2026-12-22 09:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 - wfdb-python #1012: its checks wait for a maintainer's approval (first contribution).
 
 ## Next actions
-1. Check the 9 PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
+1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
 2. pyulog #138: CI green. wfdb-python #1012: check CI. Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
@@ -40,7 +40,7 @@ Updated 2026-12-22 09:35 UTC. Read `agent/INSTRUCTIONS.md` first.
    Lesson from run-20261222T054424Z: libraries with their own hypothesis property tests (webvtt-py, python-json-patch) gave
    nothing in 35000+ random cases; the bug in pyulog was in a less-used path (the writer) checked with hand-built inputs.
    Look first at writers/exporters and rarely used types of domain-format libraries.
-4. When one of the 10 PRs closes, open python-osc first (`candidates/python-osc-char-symbol-types.*`), then vobject (`candidates/vobject-change-tz-utc.*`).
+4. When one of the 10 PRs closes, open vobject first (`candidates/vobject-change-tz-utc.*`), then the next python-chess change (python-chess #1250 was merged; fork branches fix/xboard, mirror, exporter, polyglot, variation-index; texts in `contributions/` on PR #1's branch; rebase on upstream master and retest first).
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
@@ -50,7 +50,7 @@ None.
 - **vobject, change_tz UTC and unknown zones** (not submitted: 10 PRs open). Fork branch `grumpyboomer/vobject:fix/change-tz-utc-and-unknown-zone`, commit 70c779fafe, upstream master b89c891. `change_tz(utc_only=True)` compared tzinfo to dateutil `tzutc()` with `==`, so `timezone.utc`, `pytz.utc`, `ZoneInfo("Etc/UTC")` (also from `TZID=Etc/UTC` files) were skipped; fix uses `icalendar.tzinfo_eq` (the serializer's Z test). `tz.gettz()` of a misspelled zone gives None and `astimezone(None)` converted to local time; now ValueError / CLI exit. 7 new tests fail without the fix, pass with it (tzutc case passes both). pytest 1310 passed, 1 skipped, test_cli 2 failed only without venv Scripts on PATH (pass with it). black 26.5.1 (pure-Python, with pytokens py3-none-any wheel: compiled wheels cannot load at this path depth), isort 8.0.1, flake8 7.3.0, pylint 4.1.4 clean on changed files. CHANGELOG entry added. Duplicates searched (change_tz, only-utc, utc_only, gettz): none. CONTRIBUTING: PRs against master, mention if 0.9 needs it (text does); no AI policy. 8 open PRs upstream, none on change_tz. Text: `candidates/vobject-change-tz-utc.*`. Before opening: check master again, rerun tests.
   - Seen, not reported: hcalendar export has smaller problems; the maintainer's open issue #102 reviews hcalendar as a whole, so leave it (details went to the user only). ics_diff drops right-only trailing components: already open PR #7. `stringToDurations("P1D,P2D")` raises TypeError instead of ParseError (malformed input only).
   - Fuzzed without result: 5000 vCard 2.1/3.0/4.0 round trips (FN, N, ADR, NOTE, ORG, TITLE, X- property and parameter with escapes, unicode, tabs, newlines); 20000 DURATION round trips; TRIGGER and FREEBUSY round trips.
-- **python-osc, char and symbol types** (not submitted: 10 PRs open). Fork branch `grumpyboomer/python-osc:fix/char-symbol-types`, commit acbb635c32, upstream master 4309e1d. `OscMessage` skipped the `c`/`S` type tags without moving past their data, so later arguments were misread (`/a ,cSi` 'x' "sym" 42 parsed as `[120]`). Fix: `osc_types.get_char`, `S` read as string. The 2 new tests fail without the fix, pass with it. pytest 208 passed; ruff 0.17.8 format/check clean; mypy 1.18.2 (pure Python; compiled 2.4.1 and librt cannot load at this path depth) 4 errors before and after. No duplicate in issues/PRs (searched char, symbol, type tag, unhandled). CONTRIBUTING: ruff, mypy, pytest, changelog entry; no AI policy. Open PRs upstream: #205 dispatcher, #206 UDP client, neither touches parsing. Text: `candidates/python-osc-char-symbol-types.*`. Before opening: check upstream master again, rerun tests.
+- **python-osc #207, char and symbol types** (opened 2026-12-22 10:00 UTC, base `main` 4309e1d, unchanged since testing; rerun then: pytest 208 passed, ruff format/check clean, both new tests fail without the source change). Fork branch `grumpyboomer/python-osc:fix/char-symbol-types`, commit acbb635c32, upstream master 4309e1d. `OscMessage` skipped the `c`/`S` type tags without moving past their data, so later arguments were misread (`/a ,cSi` 'x' "sym" 42 parsed as `[120]`). Fix: `osc_types.get_char`, `S` read as string. The 2 new tests fail without the fix, pass with it. pytest 208 passed; ruff 0.17.8 format/check clean; mypy 1.18.2 (pure Python; compiled 2.4.1 and librt cannot load at this path depth) 4 errors before and after. No duplicate in issues/PRs (searched char, symbol, type tag, unhandled). CONTRIBUTING: ruff, mypy, pytest, changelog entry; no AI policy. Open PRs upstream: #205 dispatcher, #206 UDP client, neither touches parsing. Text: `candidates/python-osc-char-symbol-types.*`. Before opening: check upstream master again, rerun tests.
   - Seen, not reported: `write_blob` refuses an empty blob though the spec and `get_blob` allow size 0; `write_string` accepts embedded NULs (parse then misaligns); the builder cannot write `t`, `c`, `S`.
 - **wfdb-python #1012** (base `main`, upstream d69cd02, commit 8907de6837): `read_wav` divided 16-bit samples by `2 * adc_res` (32), and read 8-bit files as 16-bit pairs. Now returns samples as stored, as C `wav2mit` does (its header reads the file as format 16/80 from byte 44). 3 new tests fail without the fix, pass with it. test_convert: 83 passed, 1 skipped, 1 failed (soundfile DLL cannot load at this path depth, same on main). Offline suite: 2610 passed vs 2607 on main, the same 67 failed and 1 error both times (same DLL). ruff 0.17.6 clean. Docs not built (no docstring changed). CI (Test, Build, Style Check) waits for a maintainer's approval (first contribution). Text: `candidates/wfdb-python-read-wav-samples.*`.
   - Seen, not reported: `read_wav` returns `fs` as a per-channel list and `units`/`sig_name` as None, so its Record cannot be written with `wrheader`. Writer (`wfdb_to_wav`) puts max(adc_res) in bits per sample, as C `mit2wav` does, so a format-80-only record gives a file that both `read_wav` and `wav2mit` reject. Wait for the answer to #1012.
@@ -100,7 +100,7 @@ None.
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
-None yet.
+- python-chess #1250: merged by niklasf on 2026-12-22 09:30 UTC ("Thanks!").
 
 ## Log
 - 2026-12-22: created this branch, the lock (tested: busy, wrong owner, race, stale, expired) and the instructions.
@@ -119,5 +119,6 @@ None yet.
 - 2026-12-22 08:15 (run-20261222T074424Z): prepared python-osc char/symbol fix (fork branch pushed, no PR: limit).
 - 2026-12-22 08:50 (run-20261222T084427Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
 - 2026-12-22 09:35 (run-20261222T084427Z): prepared vobject change_tz fix (fork branch pushed, no PR: limit).
+- 2026-12-22 10:00 (run-20261222T094424Z): python-chess #1250 merged. Other 9 unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval). Opened python-osc #207 (10 open again).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.

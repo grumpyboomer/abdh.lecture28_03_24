@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 09:35 UTC. Submitted 10 · Merged 0 · Pending review 10 · Rejected upstream 0 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 10:05 UTC. Submitted 11 · Merged 1 · Pending review 10 · Rejected upstream 0 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -8,14 +8,15 @@ Updated 2026-12-22 09:35 UTC. Submitted 10 · Merged 0 · Pending review 10 · R
 | scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | open | |
 | cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | open | fix/c-float16 |
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open | |
-| python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | open | fix/xboard, mirror, exporter, polyglot, variation-index |
+| python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | fix/xboard, mirror, exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | open | |
+| python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): python-osc char/symbol types (`candidates/python-osc-char-symbol-types.*`); vobject change_tz UTC/unknown zones (`candidates/vobject-change-tz-utc.*`).
+Ready, no PR yet (limit of 10): vobject change_tz UTC/unknown zones (`candidates/vobject-change-tz-utc.*`).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
