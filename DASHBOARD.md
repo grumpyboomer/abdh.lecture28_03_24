@@ -6,7 +6,7 @@ Updated 2026-12-22 10:55 UTC. Submitted 13 · Merged 3 · Pending review 10 · R
 |---|---|---|---|---|
 | python-can | [#2243](https://github.com/hardbyte/python-can/pull/2243) | SqliteWriter.stop() loses messages | **merged** 2026-12-22 | |
 | scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | open | |
-| cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | fix/c-float16 |
+| cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | fix/c-float16 (ready) |
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | open | mirror, exporter, polyglot, variation-index |
@@ -18,7 +18,7 @@ Updated 2026-12-22 10:55 UTC. Submitted 13 · Merged 3 · Pending review 10 · R
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): cantools fix/c-float16 (#945 merged; needs rebase and retest).
+Ready, no PR yet (limit of 10): cantools fix/c-float16 (rebased and retested, `candidates/cantools-c-float16.*`).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
@@ -33,7 +33,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | berserk | fix/game-phases | 045d9d5a92 |
 | berserk | fix/offsets | 4907832e76 |
 | berserk | fix/pgn-stream | e0c150f324 |
-| cantools | fix/c-float16 | c19610b39e |
+| cantools | fix/c-float16 | dc890b6b60 (rebased on master 705bdc1) |
 | cantools | fix/sym-mux-ids | e36767b2ee |
 | f1tenth_gym | fix/body-size | adfce4baae |
 | f1tenth_gym | fix/env-snapshots | fafc79bd48 |
