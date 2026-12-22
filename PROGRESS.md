@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 04:35 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 04:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -32,10 +32,13 @@ Updated 2026-12-22 04:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 2. Ask nothing more of pydicom until the user decides on the prepared change. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. At most 2 more PRs (limit: 10 open).
+   Lesson from run-20261222T0417Z: popular pure-Python libraries (humanize, nibabel, pyvisa, pyais) now have dozens of
+   open edge-case PRs from others. Check the open-PR list **before** cloning, and prefer projects with fewer than ~8 open
+   outside PRs that still merged outside work in the last two months. Before any clone, run the AI-policy check.
 3. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- pyvisa (main c9cfc1c): randomized round trips of `pyvisa.util` block and ASCII helpers. Many outside PRs already touch these (#995-#1013).
+None.
 
 ## Prepared by this agent
 - **pydicom** (not submitted, see "Only the user can do"): with `\ISO 2022 IR 149` or `\ISO 2022 IR 58`, `encode_string`
@@ -75,6 +78,8 @@ Updated 2026-12-22 04:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 | humanize, nibabel | About 30 and 40 open outside bug-fix PRs, mostly edge cases; high duplicate risk and long queues |
 | pyubx2 (and other semuconsulting projects) | CONTRIBUTING: no automated PRs from LLM agents; asks for full transcripts |
 | pyais | 7 outside PRs from Dec 13-18 still unanswered; the maintainer runs his own AI bug hunts (#230); round trips already in #244 |
+| pyvisa util (main c9cfc1c) | 20000 random ieee/rs/hp block round trips (supported datatypes, 3 containers, terminators, junk prefixes) and 5000 ASCII round trips found no bug. Only out of scope: unsupported `e` datatype, a stray `#` before the header, `%b` converter. Also 13 open outside PRs on the same helpers |
+| pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
 None yet.
@@ -86,5 +91,5 @@ None yet.
 - 2026-12-22: opened canmatrix #980. All CI that has run is green, except the pymodbus macOS jobs (see Blocked).
 - 2026-12-22 03:30 (run-20261222T0324Z): all 8 PRs open, mergeable, no comments or reviews. CI unchanged: green except pymodbus macOS (cancelled) and canmatrix/f1tenth (no checks run yet).
 - 2026-12-22 (run-20261222T0324Z): rejected tomlkit, pysubs2, pint, icalendar; prepared the pydicom change (not submitted, needs the user).
-- 2026-12-22 04:17 (run-20261222T0417Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Rejected cbor2, humanize, nibabel, pyubx2, pyais.
+- 2026-12-22 04:17 (run-20261222T0417Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Rejected cbor2, humanize, nibabel, pyubx2, pyais, pyvisa, pymap3d. No new PR.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
