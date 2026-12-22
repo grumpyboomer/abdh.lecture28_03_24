@@ -31,7 +31,9 @@ or personal details, and never describe an unfixed security hole here.
   policy; confirm the base branch. If upstream changed the touched files since testing, test again.
 - Reproduce the bug on current upstream first. The regression test must fail without the fix, for the right reason.
   Run the surrounding tests, formatter, linter and type checker that the project uses.
-- Report only checks that were really run, with failures and skips. Keep the AI assistance disclosure in every text.
+- Report only checks that were really run, with failures and skips. Keep the AI assistance disclosure in every text, and
+  never write that a person reviewed or checked something unless the user said so. End with: "This change was found, written and tested with
+  AI assistance (Claude Code), and so was this description."
   python-can and scikit-rf have PR templates: fill them in truthfully.
 - No trivial, cosmetic or artificially split changes. Skip projects that refuse AI-assisted work, and issues that
   someone else has claimed.

@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 16:35 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 17:00 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -24,8 +24,6 @@ Updated 2026-12-22 16:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
 - cantools #950: 3 macOS jobs (codegen 3.15, test 3.11, test 3.15) cancelled after 15 minutes, same runner shortage as pymodbus; all Linux/Windows jobs pass. Only a maintainer can rerun them. Do not comment just for this.
-- pymodbus #3203: 4 macOS jobs were cancelled after 15 minutes with no step run (no runner available). Not caused by the
-  change; Linux and Windows pass. Only a maintainer can rerun them. Do not comment just for this.
 - f1tenth #177: its checks wait for a maintainer's approval.
 - python-osc #207: no checks started 15 minutes after opening (first contribution, probably waiting for approval).
 - vobject #279: no checks started yet (first contribution, probably waiting for approval).
@@ -33,9 +31,9 @@ Updated 2026-12-22 16:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 - wfdb-python #1012: its checks wait for a maintainer's approval (first contribution).
 
 ## Next actions
-1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for answers: cantools #950 (review changes pushed 0c8df9c21b), pymodbus #3203 (question asked, see Reviewer feedback).
+1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for an answer: cantools #950 (review changes pushed 0c8df9c21b). pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. Check CI on vobject #279, wfdb-python #1012 and pynrrd #186 when approved. Wait for reviews.
-3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: fastavro fix/json-map-empty-records, then python-hl7 fix/truncation-escape, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
+3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: npTDMS fix/object-arrays, then python-hl7 fix/truncation-escape, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. No more PRs until one of the 10 open ones is closed or merged (limit: 10 open; 10 are open). Until then, prepare candidates only.
    Lesson from run-20261222T0417Z: popular pure-Python libraries (humanize, nibabel, pyvisa, pyais) now have dozens of
@@ -48,9 +46,13 @@ Updated 2026-12-22 16:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None. Four ready changes wait for a free slot (pynrrd, fastavro, python-hl7, python-chess), so further candidate searches have low value until a PR closes.
+None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-chess 4), so further candidate searches have low value until PRs close.
 
 ## Prepared by this agent
+- **npTDMS fix/object-arrays** (not submitted: 10 PRs open; new project; **next**). Fork branch `grumpyboomer/npTDMS:fix/object-arrays`, commit 425c467, upstream master e236ab7. Numeric arrays of dtype object (common from pandas), `[0.5, None]` and lists of TdmsTimestamp were written as the array's pointers: arbitrary numbers in the file, no error. pytest 777 passed (768 before + 9 new, all 9 fail without the fix), pycodestyle clean, 20000 random object arrays read back correctly. No CONTRIBUTING, template or AI policy. Duplicates searched (object dtype, object array, pandas object, garbage, infer dtype): none. 4 open PRs upstream. Text: `candidates/nptdms-object-arrays.*`. Tests need `pip install -e . pandas h5py scipy pyarrow thermocouples_reference pytest-benchmark`.
+- **npTDMS fix/mixed-number-lists** (after the one above is answered). Commit a088ecbcdd on e236ab7. `[0, 0.1, 0.2]` was written as int8 `[0, 0, 0]`: only the first value was looked at. pytest 773 passed; 5 new cases fail without the fix. It touches the same functions as fix/object-arrays and open PR #394: rebase and retest. Do **not** simplify it to "return None for mixed lists": `[1, None]` would then write pointers. Text: `candidates/nptdms-mixed-number-lists.*`.
+  - Seen, not reported: about 1% of microsecond timestamps read back 1 us early (float fraction, then truncation in `as_datetime64`). A test asserts the truncation, so it is the maintainer's choice; low value.
+- **fastavro #941** (opened 2026-12-22 16:25 UTC, base master 39f0391, unchanged since testing; rerun then: 645 passed, 13 skipped, 1 failed only because pandas was missing; 6000 random nested schemas: 439 read errors before, 0 after). Details in the entry below.
 - **python-hl7 fix/truncation-escape** (not submitted: 10 PRs open; new project). Fork branch `grumpyboomer/python-hl7:fix/truncation-escape`, commit 6a522b2691, upstream main ba1c5cb. `unescape()` dropped HL7 v2.7's `\P\` (truncation character) and logged an error: `A\P\B` read as `AB`. Fix: map `P` to `#` (overridable with app_map, like H/N). New test fails without the fix (`'' != '#'`). unittest 225 OK (Python 3.13 only, tox not run); sphinx 9.0.4 doctest 132, 0 failures; ruff 0.17.6 (locked) check/format clean on hl7 tests (as the Makefile runs it; `ruff check .` reports 2 old issues in docs/conf.py). AGENTS.md: conventional-commit title, no changelog edit, synthetic data only; no AI ban found (an AI-prepared comment on issue #64 has no reply yet). Duplicates searched (truncation, P escape, unescape): none; open #144 is escape() above U+00FF. 4 open PRs upstream. Text: `candidates/python-hl7-truncation-escape.*`. Before opening: check main again, rerun tests.
   - Fuzzed without result: 40000 escape/unescape and assign/str/parse/extract round trips with random separators; 5000 Batch/File str/parse round trips with headers. Seen, not reported: parse() strips trailing whitespace of the last segment (deliberate); parse_batch/parse_file split lines with `splitlines()` and strip spaces/tabs around each piece, so a raw LF inside a field loses adjacent spaces there but not with parse() (raw LF is non-standard; weak).
 - **Independent review of the 10 open PRs** (2026-12-22, 3 reviewers and a sceptic that reproduced each finding; user's session). Sound: scikit-rf #1550, pymodbus #3203, python-osc #207. Fixed with a second commit and an updated text:
@@ -95,6 +97,13 @@ None. Four ready changes wait for a free slot (pynrrd, fastavro, python-hl7, pyt
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
 |---|---|
+| pymodbus readonly coils | Maintainer: coils have no readonly or undefined state in the standard. `SimData.readonly` is documented for registers |
+| numpy-stl, pycalphad | AI policy: no changes found, written and submitted by an agent; they want to deal with people |
+| trimesh | Wants human-read lines, PR text under 50 words, one PR at a time; 15 outside fixes already waiting |
+| pyedflib | No wheel for Python 3.13 on Windows and no compiler, so nothing can be tested |
+| laspy, lasio, meshio, rispy, bibtexparser, geojson, pyregion, plyfile, asn1tools | No outside PR merged since 20 October, or a large backlog |
+| python-can log formats (main d2e34a8) | 400 random logs each through asc, blf, log, csv, db, trc, mf4, classic and FD: only documented limits of the formats, and mf4 returns messages with equal timestamps in another order |
+| scikit-rf Touchstone writer (master af79efdb) | 3000 random networks (1 to 6 ports, versions 1.0/2.0/2.1, S/Y/Z/G/H, all z0 kinds): network data correct. Only noise data with `write_z0=True` and z0 that is complex or varies with frequency changes its reference; which reference is meant is unclear, and others are working on that code (#1541) |
 | berserk 09, streamed text handler | No public method returns streamed text |
 | f1tenth 17, collinear rays | No beam changed in 4.3 million |
 | scikit-rf `Network.inv`, complex impedances | Already in open PR #1547 |
@@ -122,7 +131,7 @@ None. Four ready changes wait for a free slot (pynrrd, fastavro, python-hl7, pyt
 
 ## Reviewer feedback
 - cantools #950: andlaus (14:48 UTC) asked for integer-only float16 helpers, names `pack_float16`/`unpack_float16` without template parameters, `length in (16, 32)` in `type_name`, and more C tests. Done in 0c8df9c21b (run-20261222T154430Z), reply posted. Checks: C tests 39 pass at -O0/-O3 (zig cc, -Werror); pytest 646 passed, 23 skipped, 3 cache tests fail before and after; ruff clean; all 2^32 floats match `(_Float16)`; no `__aeabi_f*` on Cortex-M0. Wait for the answer.
-- pymodbus #3203: janiversen requested changes 14:55 UTC ("The idea is wrong, a register is either readonly or readwrite, NOT a coil"; inline: SimData must not be used in SimRuntime; asks where the standard allows mixed coils in a register). Checked on dev db0b44b: in separate blocks `__create_block_bits()` packs 16 coils per register and never uses `build_flags()`, so even an all-readonly coil block is writable (write_coil accepted). Replied 16:30 UTC: not from the standard; showed the reproducer; offered to move the fix into `__create_block_bits()`/flags (one coil per register, as he describes) or close. **Push nothing until he answers.** If he says no or wants to fix it himself: close the PR and record it.
+- pymodbus #3203: **closed by us** 2026-12-22 16:20 UTC. janiversen: coils in general have no readonly or undefined state; he sees nothing wrong. We agreed, and mentioned once that `readonly=True` on a BITS entry is silently ignored with separate blocks. Lesson: check the protocol standard and the documented meaning of an option before calling its behaviour a bug.
 - scikit-rf #1550: approved and merged by jhillairet 2026-12-22 14:22 UTC (no comment).
 - python-chess #1250: merged by niklasf on 2026-12-22 09:30 UTC ("Thanks!").
 - cantools #945: merged by andlaus 2026-12-22 10:10 UTC ("looks good. merging, thanks!").
@@ -160,5 +169,6 @@ None. Four ready changes wait for a free slot (pynrrd, fastavro, python-hl7, pyt
 - 2026-12-22 14:55 (run-20261222T144430Z): scikit-rf #1550 merged. Other 9 unchanged (open, mergeable, no comments or reviews; cantools/pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Opened pynrrd #186 (10 open again). No new candidate searched: three ready changes already wait for a slot. Released.
 - 2026-12-22 16:20 (run-20261222T154430Z): 10 PRs open. cantools #950 review answered (new commit 0c8df9c21b). pymodbus #3203: changes requested. Others unchanged.
 - 2026-12-22 16:35 (run-20261222T154430Z): replied on pymodbus #3203 (no code change). No new candidate searched: four ready changes wait for a slot. Zig: set ZIG_GLOBAL_CACHE_DIR/ZIG_LOCAL_CACHE_DIR inside the run folder (default cache is in the user's AppData\Local\zig). Released.
+- 2026-12-22 17:00 (desktop-20261222d, user's session): closed pymodbus #3203, opened fastavro #941, prepared two npTDMS fixes, tested python-can and scikit-rf writers. 10 open. cantools #950: macOS jobs cancelled again (no runner), rest green.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.

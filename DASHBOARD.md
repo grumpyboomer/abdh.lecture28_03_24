@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 16:35 UTC. Submitted 15 · Merged 5 · Pending review 10 · Rejected upstream 0 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 17:00 UTC. Submitted 16 · Merged 5 · Pending review 10 · Closed 1 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -8,7 +8,7 @@ Updated 2026-12-22 16:35 UTC. Submitted 15 · Merged 5 · Pending review 10 · R
 | scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | **merged** 2026-12-22 | |
 | cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | |
 | cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | open, review changes made 2026-12-22 16:15, waiting | |
-| pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open, changes requested; question answered 16:30, waiting | |
+| pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | **closed** 2026-12-22: the maintainer explained that coils have no readonly state | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | mirror, exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
@@ -18,9 +18,10 @@ Updated 2026-12-22 16:35 UTC. Submitted 15 · Merged 5 · Pending review 10 · R
 | python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
 | pynrrd | [#186](https://github.com/mhe/pynrrd/pull/186) | key/value escapes (backslash, newline) | open | |
+| fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): fastavro fix/json-map-empty-records (next); python-hl7 fix/truncation-escape; python-chess fix/mirror, exporter, polyglot, variation-index (all rebased on main 5206cda and retested).
+Ready, no PR yet (limit of 10): npTDMS fix/object-arrays (next: silent data corruption), then its fix/mixed-number-lists; python-hl7 fix/truncation-escape; python-chess fix/mirror, exporter, polyglot, variation-index (all rebased on main 5206cda and retested).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
@@ -57,6 +58,8 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pyulog | fix/write-ulog-raw-bytes | 77fbfdcb41 |
 | fastavro | fix/json-map-empty-records | 24207d4d00 |
 | python-hl7 | fix/truncation-escape | 6a522b2691 |
+| npTDMS | fix/object-arrays | 425c467 (on master e236ab7) |
+| npTDMS | fix/mixed-number-lists | a088ecbcdd (on master e236ab7) |
 | wfdb-python | fix/read-wav-samples | 8907de6837 |
 | python-osc | fix/char-symbol-types | acbb635c32 |
 | vobject | fix/change-tz-utc-and-unknown-zone | 70c779fafe |
