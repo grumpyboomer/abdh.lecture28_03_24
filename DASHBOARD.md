@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 21:10 UTC. Submitted 17 · Merged 7 · Pending review 9 · Closed 1 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 21:10 UTC. Submitted 18 · Merged 7 · Pending review 10 · Closed 1 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -10,7 +10,8 @@ Updated 2026-12-22 21:10 UTC. Submitted 17 · Merged 7 · Pending review 9 · Cl
 | cantools | [#950](https://github.com/cantools/cantools/pull/950) | C code for float16 signals | **merged** 2026-12-22 18:11 | |
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | **closed** 2026-12-22: the maintainer explained that coils have no readonly state | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
-| python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | mirror, exporter, polyglot, variation-index |
+| python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | |
+| python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | open 2026-12-22 21:20 | exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green, outside LGTM | fix/game-phases, offsets |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
@@ -22,7 +23,7 @@ Updated 2026-12-22 21:10 UTC. Submitted 17 · Merged 7 · Pending review 9 · Cl
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): npTDMS fix/object-arrays (next: silent data corruption), then its fix/mixed-number-lists (both wait for the user's independent check); python-chess fix/mirror, exporter, polyglot, variation-index (all rebased on main 5206cda and retested).
+Ready, no PR yet (limit of 10): npTDMS fix/object-arrays (next: silent data corruption), then its fix/mixed-number-lists (both wait for the user's independent check); python-chess exporter, polyglot, variation-index (rebased on main 5206cda, wait for #1254).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 

@@ -1,0 +1,82 @@
+From 08a106914a7366b84e412e25e8db55aade21ff90 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 05:40:50 +0300
+Subject: [PATCH] Swap checks and pockets in apply_mirror()
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ chess/variant.py      | 16 ++++++----------
+ tests/test_variant.py | 16 ++++++++++++++--
+ 2 files changed, 20 insertions(+), 12 deletions(-)
+
+diff --git a/chess/variant.py b/chess/variant.py
+index 55ed0f7..7fe5b47 100644
+--- a/chess/variant.py
++++ b/chess/variant.py
+@@ -895,11 +895,9 @@ class ThreeCheckBoard(chess.Board):
+         else:
+             return self.copy(stack=False)
+ 
+-    def mirror(self) -> Self:
+-        board = super().mirror()
+-        board.remaining_checks[chess.WHITE] = self.remaining_checks[chess.BLACK]
+-        board.remaining_checks[chess.BLACK] = self.remaining_checks[chess.WHITE]
+-        return board
++    def apply_mirror(self) -> None:
++        super().apply_mirror()
++        self.remaining_checks[chess.WHITE], self.remaining_checks[chess.BLACK] = self.remaining_checks[chess.BLACK], self.remaining_checks[chess.WHITE]
+ 
+ 
+ class _CrazyhouseBoardState:
+@@ -1176,11 +1174,9 @@ class CrazyhouseBoard(chess.Board):
+         else:
+             return self.copy(stack=False)
+ 
+-    def mirror(self) -> Self:
+-        board = super().mirror()
+-        board.pockets[chess.WHITE] = self.pockets[chess.BLACK].copy()
+-        board.pockets[chess.BLACK] = self.pockets[chess.WHITE].copy()
+-        return board
++    def apply_mirror(self) -> None:
++        super().apply_mirror()
++        self.pockets[chess.WHITE], self.pockets[chess.BLACK] = self.pockets[chess.BLACK], self.pockets[chess.WHITE]
+ 
+     def status(self) -> chess.Status:
+         status = super().status()
+diff --git a/tests/test_variant.py b/tests/test_variant.py
+index 60ce935..9502b2e 100644
+--- a/tests/test_variant.py
++++ b/tests/test_variant.py
+@@ -547,7 +547,13 @@ class ThreeCheckTestCase(unittest.TestCase):
+     def test_mirror_checks(self):
+         fen = "3R4/1p3rpk/p4p1p/2B1n3/8/2P1PP2/bPN4P/6K1 w - - 5 29 +2+0"
+         board = chess.variant.ThreeCheckBoard(fen)
+-        self.assertEqual(board, board.mirror().mirror())
++        mirrored = board.mirror()
++        self.assertEqual(board, mirrored.mirror())
++        white, black = board.remaining_checks[chess.WHITE], board.remaining_checks[chess.BLACK]
++        board.apply_mirror()
++        self.assertEqual(board, mirrored)
++        self.assertEqual(board.remaining_checks[chess.WHITE], black)
++        self.assertEqual(board.remaining_checks[chess.BLACK], white)
+ 
+     def test_lichess_fen(self):
+         board = chess.variant.ThreeCheckBoard("8/8/1K2p3/3qP2k/8/8/8/8 b - - 3 57 +1+2")
+@@ -743,7 +749,13 @@ class CrazyhouseTestCase(unittest.TestCase):
+     def test_mirror_pockets(self):
+         fen = "r1b1k2r/p1pq1ppp/1bBbnp2/8/6N1/5P2/PPP2PPP/R4RK1/PQPPNn w kq - 30 16"
+         board = chess.variant.CrazyhouseBoard(fen)
+-        self.assertEqual(board, board.mirror().mirror())
++        mirrored = board.mirror()
++        self.assertEqual(board, mirrored.mirror())
++        white, black = str(board.pockets[chess.WHITE]), str(board.pockets[chess.BLACK])
++        board.apply_mirror()
++        self.assertEqual(board, mirrored)
++        self.assertEqual(str(board.pockets[chess.WHITE]), black)
++        self.assertEqual(str(board.pockets[chess.BLACK]), white)
+ 
+     def test_root_pockets(self):
+         board = chess.variant.CrazyhouseBoard("r2B1rk1/ppp2ppp/3p4/4p3/2B5/2NP1R1P/PPPn2K1/8/QPBQPRNNbp w - - 40 21")
+-- 
+2.45.1.windows.1
+
