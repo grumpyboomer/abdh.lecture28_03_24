@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 11:55 UTC. Submitted 14 · Merged 4 · Pending review 10 · Rejected upstream 0 · Ready, waiting 11 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 12:15 UTC. Submitted 14 · Merged 4 · Pending review 10 · Rejected upstream 0 · Ready, waiting 11 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Updated 2026-12-22 11:55 UTC. Submitted 14 · Merged 4 · Pending review 10 · R
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): python-chess fix/mirror, exporter, polyglot, variation-index (need rebase and retest).
+Ready, no PR yet (limit of 10): python-chess fix/mirror (rebased on main 5206cda and retested); exporter, polyglot, variation-index (need rebase and retest).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
@@ -44,7 +44,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pymodbus | fix/readonly-coils | 1e3dd29df5 |
 | python-can | fix/sqlite-stop | e622868004 |
 | python-chess | fix/exporter | 1a5290dbeb |
-| python-chess | fix/mirror | 2c8597d7ea |
+| python-chess | fix/mirror | 08a106914a (rebased on main 5206cda) |
 | python-chess | fix/pockets | d14263cb39 |
 | python-chess | fix/polyglot | 4e7e77650c |
 | python-chess | fix/variation-index | 14b6f6c300 |

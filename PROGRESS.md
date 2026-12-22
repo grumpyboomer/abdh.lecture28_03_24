@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 11:55 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 12:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -42,13 +42,14 @@ Updated 2026-12-22 11:55 UTC. Read `agent/INSTRUCTIONS.md` first.
    Lesson from run-20261222T054424Z: libraries with their own hypothesis property tests (webvtt-py, python-json-patch) gave
    nothing in 35000+ random cases; the bug in pyulog was in a less-used path (the writer) checked with hand-built inputs.
    Look first at writers/exporters and rarely used types of domain-format libraries.
-4. When one of the 10 PRs closes, open the next ready change: python-chess (#1251 merged 11:01 UTC; next: fix/mirror, exporter, polyglot, variation-index; texts in `contributions/` on PR #1's branch; note open upstream PR #1232, polyglot book writing, before proposing fix/polyglot; rebase onto main and rerun tests before opening). cantools: #950 open, nothing else queued. python-can: #2243 merged, nothing else queued.
+4. When one of the 10 PRs closes, open the next ready change: python-chess (#1251 merged 11:01 UTC; next: fix/mirror, rebased and retested, then exporter, polyglot, variation-index; texts in `contributions/` on PR #1's branch; note open upstream PR #1232, polyglot book writing, before proposing fix/polyglot; rebase onto main and rerun tests before opening). cantools: #950 open, nothing else queued. python-can: #2243 merged, nothing else queued.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
 None.
 
 ## Prepared by this agent
+- **python-chess fix/mirror** (not submitted: 10 PRs open). Rebased 2026-12-22 12:10 UTC onto main 5206cda, commit 08a106914a, force-pushed to our fork branch. `apply_mirror()` on ThreeCheckBoard/CrazyhouseBoard did not swap remaining checks/pockets (only `mirror()` was overridden). Rerun on Windows, Python 3.13: unittest 360 passed, 25 skipped; test_mirror_checks and test_mirror_pockets fail without the variant.py change; ruff clean; mypy 1.18.2 (pure Python) --strict chess clean; perft crazyhouse and 3check pass. Not run: pyright, ty. Duplicates searched (mirror, apply_mirror): none open. PR text in `contributions/` on PR #1's branch. Before opening: check main again.
 - **cantools #950, fix/c-float16** (opened 2026-12-22 11:52 UTC, base `master` 705bdc1, unchanged since the rebase test). Rebased 2026-12-22 11:20 UTC onto master 705bdc1, commit dc890b6b60, force-pushed to our fork branch. Rerun: pytest 649 passed, 23 skipped with `-k "not plot"` (plot tests: matplotlib DLL path length); ruff clean; test_generate_c_source fails without the fix. Not rerun: C tests (no compiler), mypy (compiled build cannot load; use `--no-binary mypy`). Duplicates searched (float16): none. Open upstream c_source PRs #939, #947, #936 may conflict. Text: `candidates/cantools-c-float16.*`. If master changes c_source.py before review, rebase and rerun.
 - **vobject #279, change_tz UTC and unknown zones** (opened 2026-12-22 11:00 UTC, base `master` b89c891, unchanged since testing; rerun then: pytest 1312 passed, 1 skipped with venv Scripts on PATH; the 7 new tests fail without the change_tz.py change). Fork branch `grumpyboomer/vobject:fix/change-tz-utc-and-unknown-zone`, commit 70c779fafe, upstream master b89c891. `change_tz(utc_only=True)` compared tzinfo to dateutil `tzutc()` with `==`, so `timezone.utc`, `pytz.utc`, `ZoneInfo("Etc/UTC")` (also from `TZID=Etc/UTC` files) were skipped; fix uses `icalendar.tzinfo_eq` (the serializer's Z test). `tz.gettz()` of a misspelled zone gives None and `astimezone(None)` converted to local time; now ValueError / CLI exit. 7 new tests fail without the fix, pass with it (tzutc case passes both). pytest 1310 passed, 1 skipped, test_cli 2 failed only without venv Scripts on PATH (pass with it). black 26.5.1 (pure-Python, with pytokens py3-none-any wheel: compiled wheels cannot load at this path depth), isort 8.0.1, flake8 7.3.0, pylint 4.1.4 clean on changed files. CHANGELOG entry added. Duplicates searched (change_tz, only-utc, utc_only, gettz): none. CONTRIBUTING: PRs against master, mention if 0.9 needs it (text does); no AI policy. 8 open PRs upstream, none on change_tz. Text: `candidates/vobject-change-tz-utc.*`. Before opening: check master again, rerun tests.
   - Seen, not reported: hcalendar export has smaller problems; the maintainer's open issue #102 reviews hcalendar as a whole, so leave it (details went to the user only). ics_diff drops right-only trailing components: already open PR #7. `stringToDurations("P1D,P2D")` raises TypeError instead of ParseError (malformed input only).
@@ -129,5 +130,6 @@ None.
 - 2026-12-22 10:50 (run-20261222T104425Z): cantools #945 and python-can #2243 merged. Other 8 open, mergeable, no comments or reviews (pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc no checks). Opened vobject #279 and python-chess #1251 (xboard, base main 478506f; rerun: tests 335 passed 25 skipped, ruff clean, test_xboard_options fails without the fix). 10 open again.
 - 2026-12-22 11:30 (run-20261222T104425Z): python-chess #1251 CI green (28 passed, 1 skipped); vobject #279 no checks yet (probably first-contribution approval). Rebased cantools fix/c-float16. No new candidate searched: one change already waits for a slot.
 - 2026-12-22 11:55 (run-20261222T114430Z): python-chess #1251 merged. Other 9 open, mergeable, no comments or reviews (pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Opened cantools #950 (float16). 10 open again.
+- 2026-12-22 12:15 (run-20261222T114430Z): rebased and retested python-chess fix/mirror; pushed to fork. No new candidate searched.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
