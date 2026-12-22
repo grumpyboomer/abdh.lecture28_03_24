@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 03:48 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 03:49 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -68,6 +68,7 @@ None.
 | tomlkit 0.15.3 | 3000 random round trips and 4000 random edit sequences (set, delete, append, insert, pop) found no bug |
 | pint 0.26.2 | 3000 random format/parse round trips (all format specs) and 3000 conversion checks found only harmless prefix-symbol collisions (nanomile = nmi) |
 | pydicom basic VRs | 3000 random write/read round trips of 19 VRs in 3 transfer syntaxes found no bug |
+| babel | Not tested: most recent outside PRs were closed unmerged (#1618, #1616, #1612, #1558, #1538, #1509, #1496) |
 | icalendar | CONTRIBUTING says maintainers cannot handle the PR volume and asks for peer reviews instead of new PRs |
 | pysubs2 1.9.1 | Maintainer closes AI-assisted edge-case PRs without a real use case (#114, #115). Seen, not reported: MicroDVD read with explicit `fps` keeps the `{1}{1}fps` line as a subtitle |
 
