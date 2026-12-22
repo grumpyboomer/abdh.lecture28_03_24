@@ -1,0 +1,73 @@
+From 6a522b269190c7566bf994cc43c339d1566a32b3 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 16:51:55 +0300
+Subject: [PATCH] fix(util): unescape the truncation character \P\
+
+HL7 v2.7 adds the truncation character to MSH-2 and the \P\ escape for
+it. unescape() did not know the sequence and removed it, logging an
+error, so A\P\B was read as AB. Replace it with #, the recommended
+truncation character; an app_map can map it to another one.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ hl7/util.py         |  7 +++++++
+ tests/test_parse.py | 11 +++++++++++
+ 2 files changed, 18 insertions(+)
+
+diff --git a/hl7/util.py b/hl7/util.py
+index b0da053..92413c2 100644
+--- a/hl7/util.py
++++ b/hl7/util.py
+@@ -154,6 +154,7 @@ def unescape(container, field, app_map=None):
+     At the moment, this functionality can:
+ 
+     *   replace the parsing characters (2.10.4)
++    *   replace the truncation character, ``\\P\\``, with ``#`` (HL7 v2.7 and later)
+     *   replace highlight characters (2.10.3)
+     *   replace hex characters. (2.10.5)
+     *   replace rich text characters (2.10.6)
+@@ -168,6 +169,9 @@ def unescape(container, field, app_map=None):
+ 
+     .. versionchanged:: 0.6.1
+        An unterminated escape sequence is kept instead of removed.
++
++    .. versionchanged:: 0.6.2
++       ``\\P\\`` is replaced with ``#`` instead of removed.
+     """
+     if not field or field.find(container.esc) == -1:
+         return field
+@@ -180,6 +184,9 @@ def unescape(container, field, app_map=None):
+         "S": container.separators[3],
+         "T": container.separators[4],
+         "E": container.esc,
++        # The truncation character (HL7 v2.7 and later); "#" is the
++        # recommended value. Override using the APP MAP.
++        "P": "#",
+         ".br": "\r",  # 2.10.6
+         ".sp": "\r",
+         ".fi": "",
+diff --git a/tests/test_parse.py b/tests/test_parse.py
+index ca2132c..12f340e 100644
+--- a/tests/test_parse.py
++++ b/tests/test_parse.py
+@@ -415,6 +415,17 @@ class ParseTest(TestCase):
+         self.assertEqual(msg.unescape("\\X20202020\\"), "    ")
+         self.assertEqual(msg.unescape("\\Xe1\\\\Xe9\\\\Xed\\\\Xf3\\\\Xfa\\"), "áéíóú")
+ 
++    def test_unescape_truncation_character(self):
++        # HL7 v2.7 adds the truncation character to MSH-2 and its escape, \P\
++        msg = hl7.parse(
++            "MSH|^~\\&#|SENDER|||||ADT^A01|1|P|2.7\rPID|1||A\\P\\B^C\\P\\\r"
++        )
++        self.assertEqual(msg.unescape("\\P\\"), "#")
++        self.assertEqual(msg["PID.3.1.1"], "A#B")
++        self.assertEqual(msg["PID.3.1.2"], "C#")
++        # an application that declares another truncation character maps it
++        self.assertEqual(msg.unescape("A\\P\\", {"P": "%"}), "A%")
++
+     def test_unescape_unterminated_sequence(self):
+         # an escape character with no closing one is kept, not dropped
+         msg = hl7.parse(rep_sample_hl7)
+-- 
+2.45.1.windows.1
+

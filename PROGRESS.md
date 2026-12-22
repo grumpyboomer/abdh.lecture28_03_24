@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 13:50 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 14:25 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -34,7 +34,7 @@ Updated 2026-12-22 13:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 ## Next actions
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
 2. Check CI on vobject #279 and wfdb-python #1012 when approved. Wait for reviews.
-3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: pynrrd fix/key-value-escapes, then fastavro fix/json-map-empty-records, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
+3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: pynrrd fix/key-value-escapes, then fastavro fix/json-map-empty-records, then python-hl7 fix/truncation-escape, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. No more PRs until one of the 10 open ones is closed or merged (limit: 10 open; 10 are open). Until then, prepare candidates only.
    Lesson from run-20261222T0417Z: popular pure-Python libraries (humanize, nibabel, pyvisa, pyais) now have dozens of
@@ -47,9 +47,11 @@ Updated 2026-12-22 13:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None.
+None. Four ready changes wait for a free slot (pynrrd, fastavro, python-hl7, python-chess), so further candidate searches have low value until a PR closes.
 
 ## Prepared by this agent
+- **python-hl7 fix/truncation-escape** (not submitted: 10 PRs open; new project). Fork branch `grumpyboomer/python-hl7:fix/truncation-escape`, commit 6a522b2691, upstream main ba1c5cb. `unescape()` dropped HL7 v2.7's `\P\` (truncation character) and logged an error: `A\P\B` read as `AB`. Fix: map `P` to `#` (overridable with app_map, like H/N). New test fails without the fix (`'' != '#'`). unittest 225 OK (Python 3.13 only, tox not run); sphinx 9.0.4 doctest 132, 0 failures; ruff 0.17.6 (locked) check/format clean on hl7 tests (as the Makefile runs it; `ruff check .` reports 2 old issues in docs/conf.py). AGENTS.md: conventional-commit title, no changelog edit, synthetic data only; no AI ban found (an AI-prepared comment on issue #64 has no reply yet). Duplicates searched (truncation, P escape, unescape): none; open #144 is escape() above U+00FF. 4 open PRs upstream. Text: `candidates/python-hl7-truncation-escape.*`. Before opening: check main again, rerun tests.
+  - Fuzzed without result: 40000 escape/unescape and assign/str/parse/extract round trips with random separators; 5000 Batch/File str/parse round trips with headers. Seen, not reported: parse() strips trailing whitespace of the last segment (deliberate); parse_batch/parse_file split lines with `splitlines()` and strip spaces/tabs around each piece, so a raw LF inside a field loses adjacent spaces there but not with parse() (raw LF is non-standard; weak).
 - **Independent review of the 10 open PRs** (2026-12-22, 3 reviewers and a sceptic that reproduced each finding; user's session). Sound: scikit-rf #1550, pymodbus #3203, python-osc #207. Fixed with a second commit and an updated text:
   - canmatrix #980 (6649f3e3d1): the first version could not load dbf files with an empty or non-numeric cycle time and misread unquoted signal values. Full suite 533 passed, 50 errors as before.
   - berserk #183 (c9d4c15c9c): whitespace-only lines inside a game are kept. test_formats 11 passed.
@@ -150,5 +152,6 @@ None.
 - 2026-12-22 13:25 (run-20261222T124430Z): fuzzed fastavro (pure Python), prepared fix/json-map-empty-records (fork branch pushed, no PR: limit).
 - 2026-12-22 13:35 (run-20261222T124430Z): reduced the fastavro uuid-union finding (recorded, not prepared: needs Cython). Released.
 - 2026-12-22 13:50 (run-20261222T134429Z): 10 PRs unchanged (open, mergeable, no comments or reviews; cantools/pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Looking for a new candidate.
+- 2026-12-22 14:25 (run-20261222T134429Z): fuzzed python-hl7, prepared fix/truncation-escape (fork branch pushed, no PR: limit).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
