@@ -1,0 +1,95 @@
+From 2a1f6265487214b88ebb6fdacabb72ad3de6ca12 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 06:47:39 +0300
+Subject: [PATCH] Write an escape sequence for each line of text with code
+ extensions
+
+With ISO 2022 IR 149 or ISO 2022 IR 58 code extensions, the escape
+sequence was only written at the start of a text value. When reading,
+CR, LF, TAB and FF reset the encoding (PS3.5 6.1.2.5.3), so all lines
+after the first were decoded with the default character set.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ doc/release_notes/v3.1.0.rst |  3 +++
+ src/pydicom/charset.py       | 11 +++++++++++
+ tests/test_charset.py        | 30 ++++++++++++++++++++++++++++++
+ 3 files changed, 44 insertions(+)
+
+diff --git a/doc/release_notes/v3.1.0.rst b/doc/release_notes/v3.1.0.rst
+index 181599e2..e28f537f 100644
+--- a/doc/release_notes/v3.1.0.rst
++++ b/doc/release_notes/v3.1.0.rst
+@@ -104,6 +104,9 @@ Fixes
+ * Fixed :meth:`Dataset.to_json() <pydicom.dataset.Dataset.to_json>` adding an empty
+   ``"Value"`` array for empty sequences, which should have no ``"Value"`` as per
+   :dcm:`Part 18, Annex F.2.5 <part18/sect_F.2.5.html>`.
++* Fixed encoding of multi-line text with *ISO 2022 IR 149* or *ISO 2022 IR 58* code
++  extensions: lines after the first could not be decoded, as their escape sequence
++  was missing.
+ 
+ 
+ Enhancements
+diff --git a/src/pydicom/charset.py b/src/pydicom/charset.py
+index a3afc114..882d7b74 100644
+--- a/src/pydicom/charset.py
++++ b/src/pydicom/charset.py
+@@ -509,6 +509,17 @@ def encode_string(value: str, encodings: Sequence[str]) -> bytes:
+         is set to ``RAISE`` and `value` could not be encoded with the
+         supplied encodings.
+     """
++    if len(encodings) > 1 and any(ord(c) in TEXT_VR_DELIMS for c in value):
++        # A delimiter (CR, LF, TAB or FF) resets the encoding to the first
++        # one (PS3.5, 6.1.2.5.3), and `decode_bytes` decodes each line on its
++        # own, so each line needs its own escape sequence.
++        lines = re.split("([\t\n\f\r])", value)
++        return b"".join(
++            line.encode(default_encoding) if i % 2 else encode_string(line, encodings)
++            for i, line in enumerate(lines)
++            if line
++        )
++
+     for i, encoding in enumerate(encodings):
+         try:
+             encoded = _encode_string_impl(value, encoding)
+diff --git a/tests/test_charset.py b/tests/test_charset.py
+index e6461209..0ab7ed89 100644
+--- a/tests/test_charset.py
++++ b/tests/test_charset.py
+@@ -638,3 +638,33 @@ def test_iso_ir_58_gb2312_escape_sequence():
+     ds_out = dcmread(bio, force=True)
+     assert str(ds_out.PatientName) == "Zhang^XiaoDong=\u5f20^\u5c0f\u4e1c"
+     assert ds_out.StudyDescription == "\u80f8\u90e8"
++
++
++@pytest.mark.parametrize(
++    "charset, value",
++    [
++        ("ISO 2022 IR 149", "\ud64d\uae38\ub3d9\r\n\ud64d\uae38\ub3d9"),
++        ("ISO 2022 IR 149", "Hong\r\n\ud64d\uae38\ub3d9"),
++        ("ISO 2022 IR 58", "\u5f20\u5c0f\u4e1c\r\n\u80f8\u90e8\t\u80f8\u90e8"),
++        ("ISO 2022 IR 87", "\u5c71\u7530\r\n\u592a\u90ce"),
++    ],
++)
++def test_multi_line_text_with_code_extensions(charset, value):
++    """Each line of a text value is written with its own escape sequence,
++    as delimiters reset the encoding when reading."""
++    from io import BytesIO
++
++    encodings = pydicom.charset.convert_encodings(["", charset])
++    encoded = pydicom.charset.encode_string(value, encodings)
++    decoded = pydicom.charset.decode_bytes(
++        encoded, encodings, pydicom.valuerep.TEXT_VR_DELIMS
++    )
++    assert decoded == value
++
++    ds = pydicom.Dataset()
++    ds.SpecificCharacterSet = ["", charset]
++    ds.StudyComments = value
++    bio = BytesIO()
++    ds.save_as(bio, implicit_vr=False, little_endian=True)
++    bio.seek(0)
++    assert dcmread(bio, force=True).StudyComments == value
+-- 
+2.45.1.windows.1
+

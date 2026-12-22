@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 04:05 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 03:48 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -14,6 +14,12 @@ Updated 2026-12-22 04:05 UTC. Read `agent/INSTRUCTIONS.md` first.
   pymodbus and f1tenth: see Blocked. No comments or reviews yet.
 - scikit-rf #1542 (someone else's) edits the same reader. If it is merged first, ours may need a rebase.
 
+## Only the user can do
+- **pydicom: multi-line text with Korean/Chinese code extensions** (`candidates/pydicom-multiline-escape.patch` and `.md`,
+  fork branch `grumpyboomer/pydicom:fix/multiline-escape`, commit 2a1f626548, upstream main cce2e794). Ready and tested,
+  but pydicom's PR template rejects AI-only PRs: it needs a human-written summary and a line-by-line human review of the code.
+  The user should review the 11-line change, write the summary in their own words and open it as a draft PR.
+
 ## Blocked
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
@@ -23,7 +29,7 @@ Updated 2026-12-22 04:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Next actions
 1. Check the 8 PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
-2. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
+2. Ask nothing more of pydicom until the user decides on the prepared change. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. At most 2 more PRs (limit: 10 open).
 3. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
@@ -32,6 +38,13 @@ Updated 2026-12-22 04:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 None.
 
 ## Prepared by this agent
+- **pydicom** (not submitted, see "Only the user can do"): with `\\ISO 2022 IR 149` or `\\ISO 2022 IR 58`, `encode_string`
+  wrote the escape sequence only at the start of a value, but CR/LF/TAB/FF reset the encoding on reading, so lines after
+  the first could not be read back. Found by a randomized charset round trip against upstream main (3000 cases, clean after
+  the fix). New test: 3 of 4 cases fail without the fix (mojibake), all pass with it. Full suite: 3772 passed, 696 skipped,
+  5 errors (no `pyfakefs` locally, same before). ruff 0.15.12 clean; mypy 2.4.1: same 6 pre-existing errors before and
+  after, none in charset.py (installed with `--no-binary mypy`: the compiled mypy fails on Windows long paths here).
+  Also found, already fixed upstream: IR 58 escape sequence (#2385). Lesson: fuzz upstream main, not the PyPI release.
 - **canmatrix #980**, dbf cycle times (base `development`, upstream 1518374, commit 5d194947e2). Found with a round trip of random
   databases through all formats. Suite on Windows, Python 3.13: 526 passed before, 528 after; 50 errors before and after from
   over-long test names. Both new tests fail without the fix.
@@ -54,6 +67,7 @@ None.
 | pyshp, tinytag | Do not accept AI-assisted work |
 | tomlkit 0.15.3 | 3000 random round trips and 4000 random edit sequences (set, delete, append, insert, pop) found no bug |
 | pint 0.26.2 | 3000 random format/parse round trips (all format specs) and 3000 conversion checks found only harmless prefix-symbol collisions (nanomile = nmi) |
+| pydicom basic VRs | 3000 random write/read round trips of 19 VRs in 3 transfer syntaxes found no bug |
 | icalendar | CONTRIBUTING says maintainers cannot handle the PR volume and asks for peer reviews instead of new PRs |
 | pysubs2 1.9.1 | Maintainer closes AI-assisted edge-case PRs without a real use case (#114, #115). Seen, not reported: MicroDVD read with explicit `fps` keeps the `{1}{1}fps` line as a subtitle |
 
@@ -66,4 +80,5 @@ None yet.
 - 2026-12-22: tested the cloud task, paused it, moved the hourly runs to the user's computer.
 - 2026-12-22: opened canmatrix #980. All CI that has run is green, except the pymodbus macOS jobs (see Blocked).
 - 2026-12-22 03:30 (run-20261222T0324Z): all 8 PRs open, mergeable, no comments or reviews. CI unchanged: green except pymodbus macOS (cancelled) and canmatrix/f1tenth (no checks run yet).
+- 2026-12-22 (run-20261222T0324Z): rejected tomlkit, pysubs2, pint, icalendar; prepared the pydicom change (not submitted, needs the user).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.

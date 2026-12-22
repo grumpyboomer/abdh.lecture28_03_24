@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 04:05 UTC. Submitted 8 · Merged 0 · Pending review 8 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6
+Updated 2026-12-22 03:48 UTC. Submitted 8 · Merged 0 · Pending review 8 · Rejected upstream 0 · Ready, waiting 12 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ Updated 2026-12-22 04:05 UTC. Submitted 8 · Merged 0 · Pending review 8 · Rej
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
+
+Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
 Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
 collisions, trimesh sweep twist.
@@ -41,3 +43,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-chess | fix/xboard | 2d40910e37 |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
 | canmatrix | fix/dbf-cycle-times | 5d194947e2 |
+| pydicom | fix/multiline-escape | 2a1f626548 |
