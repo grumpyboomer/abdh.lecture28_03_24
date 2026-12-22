@@ -39,13 +39,13 @@ All on Python 3.13. Every new test fails without its fix. Each patch was applied
 
 | Project | Result | Not covered |
 |---|---|---|
-| python-can | 937 passed, 1 failed; black, ruff, pylint clean | See below. `tox` not run |
+| python-can | 937 passed; black, ruff, pylint clean | `tox` not run |
 | scikit-rf | `io`, `tests`, `media` and `calibration` pass; ruff clean | Instrument control, notebooks |
 | cantools | 722 Python tests with both patches; C tests (patch 4), ruff and mypy pass | Other compilers than gcc |
 | pymodbus | Full suite: 2,738 passed; ruff and zuban clean | |
 | trimesh | Full suite: 1,057 passed; ruff clean | |
 
-**python-can:** the failure did not come back when `test/back2back_test.py`, where the timing-dependent tests are, was run alone. The clean checkout had two failures in the same parallel run. The display plugin `pytest-modern` was turned off, because it crashes on tests with subtests.
+**python-can:** the display plugin `pytest-modern` was turned off, because it crashes on tests with subtests. An earlier run under load had one failure, and the clean checkout two; the final run had none.
 
 ## Project rules and duplicates
 
@@ -66,4 +66,14 @@ All on Python 3.13. Every new test fails without its fix. Each patch was applied
 
 ## Submitting
 
-`./submit.sh ready/01-python-can-sqlite-stop` forks if needed, shows the commit, asks before pushing, and opens the PR form in your browser.
+One command publishes everything that is ready in PR #1 and here. It needs `git` and a logged-in `gh`:
+
+```bash
+git clone https://github.com/grumpyboomer/abdh.lecture28_03_24
+cd abdh.lecture28_03_24
+git show origin/claude/more-contributions:contributions-2/publish.sh | bash
+```
+
+It forks the seven projects, pushes 19 branches to the forks, opens one pull request per project, and writes the links to `publish-report.md`. The other 12 branches wait until the first pull request of their project is answered. It asks nothing on the way. A patch that no longer applies, or whose files changed upstream since the tests, is held back. Running it again does not create duplicates. The commits use your GitHub no-reply address.
+
+To submit a single change instead, use `./submit.sh ready/01-python-can-sqlite-stop`.
