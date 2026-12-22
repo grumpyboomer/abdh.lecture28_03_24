@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 08:15 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 08:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -44,7 +44,7 @@ Updated 2026-12-22 08:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None.
+- vobject (py-vobject/vobject, master b89c891): 8 open PRs, maintainer da4089 merges outside work within days, no AI policy, all recent closed PRs merged. Baseline on Windows: 1302 passed, 1 skipped, 2 failed (test_cli: scripts not on PATH). Looking at less-used writers (hcalendar, vCard 2.1 output, encodings).
 
 ## Prepared by this agent
 - **python-osc, char and symbol types** (not submitted: 10 PRs open). Fork branch `grumpyboomer/python-osc:fix/char-symbol-types`, commit acbb635c32, upstream master 4309e1d. `OscMessage` skipped the `c`/`S` type tags without moving past their data, so later arguments were misread (`/a ,cSi` 'x' "sym" 42 parsed as `[120]`). Fix: `osc_types.get_char`, `S` read as string. The 2 new tests fail without the fix, pass with it. pytest 208 passed; ruff 0.17.8 format/check clean; mypy 1.18.2 (pure Python; compiled 2.4.1 and librt cannot load at this path depth) 4 errors before and after. No duplicate in issues/PRs (searched char, symbol, type tag, unhandled). CONTRIBUTING: ruff, mypy, pytest, changelog entry; no AI policy. Open PRs upstream: #205 dispatcher, #206 UDP client, neither touches parsing. Text: `candidates/python-osc-char-symbol-types.*`. Before opening: check upstream master again, rerun tests.
@@ -114,5 +114,6 @@ None yet.
 - 2026-12-22 07:45 UTC (run-20261222T064425Z): fuzzed wfdb-python writers (clean), found the `read_wav` bug, opened wfdb-python #1012.
 - 2026-12-22 07:50 (run-20261222T074424Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
 - 2026-12-22 08:15 (run-20261222T074424Z): prepared python-osc char/symbol fix (fork branch pushed, no PR: limit).
+- 2026-12-22 08:50 (run-20261222T084427Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
