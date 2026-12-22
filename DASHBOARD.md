@@ -1,12 +1,12 @@
 # Dashboard
 
-Updated 2026-12-22 10:20 UTC. Submitted 11 · Merged 1 · Pending review 10 · Rejected upstream 0 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 10:55 UTC. Submitted 11 · Merged 3 · Pending review 8 · Rejected upstream 0 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
-| python-can | [#2243](https://github.com/hardbyte/python-can/pull/2243) | SqliteWriter.stop() loses messages | open | |
+| python-can | [#2243](https://github.com/hardbyte/python-can/pull/2243) | SqliteWriter.stop() loses messages | **merged** 2026-12-22 | |
 | scikit-rf | [#1550](https://github.com/scikit-rf/scikit-rf/pull/1550) | MDIF, 3 or more ports | open | |
-| cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | open | fix/c-float16 |
+| cantools | [#945](https://github.com/cantools/cantools/pull/945) | SYM multiplexer ids | **merged** 2026-12-22 | fix/c-float16 |
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | open | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | fix/xboard, mirror, exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | open, CI green | fix/game-phases, offsets |
