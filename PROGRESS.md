@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 13:35 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 13:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -149,5 +149,6 @@ None.
 - 2026-12-22 12:55 (run-20261222T124430Z): 10 PRs open, mergeable, no comments or reviews. cantools #950 macOS jobs cancelled (see Blocked), rest green. Looking at fastavro for a new candidate.
 - 2026-12-22 13:25 (run-20261222T124430Z): fuzzed fastavro (pure Python), prepared fix/json-map-empty-records (fork branch pushed, no PR: limit).
 - 2026-12-22 13:35 (run-20261222T124430Z): reduced the fastavro uuid-union finding (recorded, not prepared: needs Cython). Released.
+- 2026-12-22 13:50 (run-20261222T134429Z): 10 PRs unchanged (open, mergeable, no comments or reviews; cantools/pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Looking for a new candidate.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
