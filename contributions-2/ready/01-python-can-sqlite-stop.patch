@@ -1,0 +1,65 @@
+From 2aa53ce88ac267e4e19804a5095c4ff6b5e1f8fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:46:36 +0000
+Subject: [PATCH] Write all queued messages when SqliteWriter stops
+
+The writer thread left its loop after the first batch that was written
+once stop() had been called, and dropped what was still queued.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LYu4j5EBgTFo9hJWAZqaAy
+---
+ can/io/sqlite.py                       |  5 +++--
+ doc/changelog.d/+sqlite-stop.fixed.rst |  2 ++
+ test/logformats_test.py                | 10 ++++++++++
+ 3 files changed, 15 insertions(+), 2 deletions(-)
+ create mode 100644 doc/changelog.d/+sqlite-stop.fixed.rst
+
+diff --git a/can/io/sqlite.py b/can/io/sqlite.py
+index a21ec443..992b066f 100644
+--- a/can/io/sqlite.py
++++ b/can/io/sqlite.py
+@@ -233,8 +233,9 @@ class SqliteWriter(MessageWriter, BufferedReader):
+                     self.num_frames += count
+                     self.last_write = time.time()
+ 
+-                # check if we are still supposed to run and go back up if yes
+-                if self._stop_running_event.is_set():
++                # check if we are still supposed to run and go back up if yes,
++                # the queue may still hold messages if the buffer was full
++                if self._stop_running_event.is_set() and self.buffer.empty():
+                     break
+ 
+         finally:
+diff --git a/doc/changelog.d/+sqlite-stop.fixed.rst b/doc/changelog.d/+sqlite-stop.fixed.rst
+new file mode 100644
+index 00000000..df014974
+--- /dev/null
++++ b/doc/changelog.d/+sqlite-stop.fixed.rst
+@@ -0,0 +1,2 @@
++Fixed ``SqliteWriter.stop()`` discarding queued messages when more than
++``MAX_BUFFER_SIZE_BEFORE_WRITES`` messages were waiting to be written.
+diff --git a/test/logformats_test.py b/test/logformats_test.py
+index 1ad1a72d..76ee4ac6 100644
+--- a/test/logformats_test.py
++++ b/test/logformats_test.py
+@@ -2206,6 +2206,16 @@ class TestSqliteDatabaseFormat(ReaderWriterTest):
+ 
+         self.assertMessagesEqual(self.original_messages, read_messages)
+ 
++    def test_stop_writes_all_buffered_messages(self):
++        """Messages beyond a full write buffer are written before stop() returns."""
++        count = 3 * can.SqliteWriter.MAX_BUFFER_SIZE_BEFORE_WRITES
++        with self.writer_constructor(self.test_file_name) as writer:
++            for i in range(count):
++                writer.on_message_received(can.Message(timestamp=i, arbitration_id=i))
++
++        with self.reader_constructor(self.test_file_name) as reader:
++            self.assertEqual([msg.arbitration_id for msg in reader], list(range(count)))
++
+ 
+ class TestPrinter(unittest.TestCase):
+     """Tests that can.Printer does not crash.
+-- 
+2.43.0
+
