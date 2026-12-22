@@ -38,7 +38,7 @@ Updated 2026-12-22 03:48 UTC. Read `agent/INSTRUCTIONS.md` first.
 None.
 
 ## Prepared by this agent
-- **pydicom** (not submitted, see "Only the user can do"): with `\\ISO 2022 IR 149` or `\\ISO 2022 IR 58`, `encode_string`
+- **pydicom** (not submitted, see "Only the user can do"): with `\ISO 2022 IR 149` or `\ISO 2022 IR 58`, `encode_string`
   wrote the escape sequence only at the start of a value, but CR/LF/TAB/FF reset the encoding on reading, so lines after
   the first could not be read back. Found by a randomized charset round trip against upstream main (3000 cases, clean after
   the fix). New test: 3 of 4 cases fail without the fix (mojibake), all pass with it. Full suite: 3772 passed, 696 skipped,
