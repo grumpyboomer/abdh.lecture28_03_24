@@ -30,6 +30,7 @@ Updated 2026-12-22 17:00 UTC. Read `agent/INSTRUCTIONS.md` first.
 - pynrrd #186: no checks started 1 minute after opening (first contribution, probably waiting for approval).
 
 ## Next actions
+0. python-hl7: finish the declared-truncation-character fix (see Log 18:10), retest (unittest, ruff, doctest), push to fork, update `candidates/python-hl7-truncation-escape.*`, then open the PR (9 open, 1 slot free).
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for an answer: cantools #950 (review changes pushed 0c8df9c21b). pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. Check CI on vobject #279, wfdb-python #1012 and pynrrd #186 when approved. Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: npTDMS fix/object-arrays, then python-hl7 fix/truncation-escape, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
@@ -172,5 +173,6 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 - 2026-12-22 17:00 (desktop-20261222d, user's session): closed pymodbus #3203, opened fastavro #941, prepared two npTDMS fixes, tested python-can and scikit-rf writers. 10 open. cantools #950: macOS jobs cancelled again (no runner), rest green.
 - 2026-12-22 17:20 (desktop-20261222e, user's session): answered the wfdb #1012 review. A bug hunt in f90nml, utm, python-metar, avwx-engine, OpenPIV and mapillary_tools is finished: `candidates/unverified-findings.md`. The user postponed the independent check of these findings and of the two npTDMS fixes: submit none of them before that check. python-hl7 may go first if a slot opens.
 - 2026-12-22 17:50 (run-20261222T174432Z): wfdb-python #1012 merged 17:12 UTC (approved by tompollard). Other 9 open, mergeable, no new comments or reviews (cantools #950 macOS jobs still failed/cancelled). Slot free: re-checking python-hl7 fix/truncation-escape.
+- 2026-12-22 18:10 (run-20261222T174432Z): python-hl7 upstream main still ba1c5cb, no duplicate. **Not opened**: the fix hard-codes `#` for `\P\`, but v2.7 means the 5th character declared in MSH-2 (`^~\&%` -> `%`). Started a `_truncation_character(container)` helper in util.py reading `container[0][2][0][4]` with `#` fallback, plus test `test_unescape_declared_truncation_character`; it still fails (`'A#B' != 'A%B'` via `msg["PID.3"]`): the accessor probably calls unescape with a non-Message container (check containers.py ~line 790-830). Not pushed; fork branch unchanged (6a522b2). Run stopped by usage limit.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
