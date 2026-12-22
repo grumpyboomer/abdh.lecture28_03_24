@@ -29,11 +29,12 @@ Updated 2026-12-22 15:00 UTC. Read `agent/INSTRUCTIONS.md` first.
 - f1tenth #177: its checks wait for a maintainer's approval.
 - python-osc #207: no checks started 15 minutes after opening (first contribution, probably waiting for approval).
 - vobject #279: no checks started yet (first contribution, probably waiting for approval).
+- pynrrd #186: no checks started 1 minute after opening (first contribution, probably waiting for approval).
 - wfdb-python #1012: its checks wait for a maintainer's approval (first contribution).
 
 ## Next actions
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
-2. Check CI on vobject #279 and wfdb-python #1012 when approved. Wait for reviews.
+2. Check CI on vobject #279, wfdb-python #1012 and pynrrd #186 when approved. Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. Next PR to open when a slot is free: fastavro fix/json-map-empty-records, then python-hl7 fix/truncation-escape, then python-chess fix/mirror. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. No more PRs until one of the 10 open ones is closed or merged (limit: 10 open; 10 are open). Until then, prepare candidates only.
@@ -154,6 +155,6 @@ None. Four ready changes wait for a free slot (pynrrd, fastavro, python-hl7, pyt
 - 2026-12-22 13:35 (run-20261222T124430Z): reduced the fastavro uuid-union finding (recorded, not prepared: needs Cython). Released.
 - 2026-12-22 13:50 (run-20261222T134429Z): 10 PRs unchanged (open, mergeable, no comments or reviews; cantools/pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Looking for a new candidate.
 - 2026-12-22 14:25 (run-20261222T134429Z): fuzzed python-hl7, prepared fix/truncation-escape (fork branch pushed, no PR: limit).
-- 2026-12-22 14:55 (run-20261222T144430Z): scikit-rf #1550 merged. Other 9 unchanged (open, mergeable, no comments or reviews; cantools/pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Opened pynrrd #186 (10 open again).
+- 2026-12-22 14:55 (run-20261222T144430Z): scikit-rf #1550 merged. Other 9 unchanged (open, mergeable, no comments or reviews; cantools/pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb/python-osc/vobject no checks). Opened pynrrd #186 (10 open again). No new candidate searched: three ready changes already wait for a slot. Released.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
