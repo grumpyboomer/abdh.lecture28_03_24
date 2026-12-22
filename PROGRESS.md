@@ -25,6 +25,7 @@ Updated 2026-12-22 21:10 UTC. Read `agent/INSTRUCTIONS.md` first.
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
 - fastavro #941: all 6 macOS jobs cancelled after 15-20 minutes (runner shortage, as cantools #950 had); all 48 other checks pass. Only a maintainer can rerun them. Do not comment just for this.
 - f1tenth #177: its checks wait for a maintainer's approval.
+- python-hl7 #146: no checks started 5 minutes after opening (first contribution, probably waiting for approval).
 - python-osc #207: no checks started 15 minutes after opening (first contribution, probably waiting for approval).
 - vobject #279: no checks started yet (first contribution, probably waiting for approval).
 - pynrrd #186: no checks started 1 minute after opening (first contribution, probably waiting for approval).
@@ -141,7 +142,7 @@ None. Seven ready changes wait for a free slot (npTDMS 2, python-hl7, python-che
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
-- 2026-12-22 21:20 (run-20261222T204434Z): opened python-chess #1254 (mirror). 10 open again.
+- 2026-12-22 21:20 (run-20261222T204434Z): opened python-chess #1254 (mirror). 10 open again. 21:28: #1254 CI 27 pass, 1 pending; python-hl7 #146 no checks yet. No new candidate searched: the limit is reached and 5 ready changes wait. Released.
 - 2026-12-22 21:10 (run-20261222T204434Z): cantools #950 merged; fastavro #941 macOS jobs cancelled (Blocked); berserk #183 outside LGTM. Opened python-hl7 #146. Clone of hub needs `-c core.longpaths=true` (failed without it again).
 - 2026-12-22: created this branch, the lock (tested: busy, wrong owner, race, stale, expired) and the instructions.
 - 2026-12-22: removed private session links from the commit messages; opened the 7 PRs; created the hourly cloud task.
