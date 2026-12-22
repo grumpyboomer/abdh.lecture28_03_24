@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 05:50 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 07:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -29,18 +29,21 @@ Updated 2026-12-22 05:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Next actions
 1. Check the 8 PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures.
-2. Ask nothing more of pydicom until the user decides on the prepared change. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
+2. pyulog #138 is new: check that its CI ran (it may wait for approval as a first contribution).
+3. Ask nothing more of pydicom until the user decides on the prepared change. Find and prepare new candidates in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
-   upstream commit, commands and results here. Open the PR when every rule is met. At most 2 more PRs (limit: 10 open).
+   upstream commit, commands and results here. Open the PR when every rule is met. At most 1 more PR (limit: 10 open; 9 are open).
    Lesson from run-20261222T0417Z: popular pure-Python libraries (humanize, nibabel, pyvisa, pyais) now have dozens of
    open edge-case PRs from others. Check the open-PR list **before** cloning, and prefer projects with fewer than ~8 open
    outside PRs that still merged outside work in the last two months. Before any clone, run the AI-policy check.
-3. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
+4. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- **pyulog** (PX4/pyulog main 07efc5b): `write_ulog` crashes on char bytes >0x7f (`chr()` of a negative int8) and on array info values like `int32_t[2]` (KeyError). Fixed and tested on local branch `fix/write-ulog-raw-bytes` (77fbfdc); `candidates/pyulog-write-raw-bytes.*`. New tests fail without the fix (ValueError, KeyError), pass with it. test_ulog + test_extract_message: 22 passed. test_db/test_migration/test_px4 fail the same before and after on Windows; test_cli/test_px4_events need the libevents submodule, which cannot be cloned at this path depth (`$GIT_DIR too big`). pylint: same messages before and after. No duplicate PR/issue (related: #81 for uint8_t[], #99 added the chr() conversion). No CONTRIBUTING or AI policy. Next: fork, push, open PR.
+None.
 
 ## Prepared by this agent
+- **pyulog #138** (base `main`, upstream 07efc5b, commit 77fbfdcb41): `write_ulog` crashed on char bytes above 0x7f (`chr()` of a negative int8) and on array info values such as `int32_t[2]` (KeyError). Both new tests fail without the fix, pass with it. test_ulog + test_extract_message: 22 passed. test_db/test_migration/test_px4 fail the same before and after on Windows; test_cli/test_px4_events not collected (libevents submodule cannot be cloned at this path depth: `$GIT_DIR too big`). pylint 4.2.1: same messages before and after. Text: `candidates/pyulog-write-raw-bytes.*`.
+  - Seen, not reported: `_add_parameter_default` stores bit 2 under key 3 (`bit value - 1`) while the writer uses `1 << key`; only bits 0 and 1 are defined by the ULog spec, so harmless today.
 - **pydicom** (not submitted, see "Only the user can do"): with `\ISO 2022 IR 149` or `\ISO 2022 IR 58`, `encode_string`
   wrote the escape sequence only at the start of a value, but CR/LF/TAB/FF reset the encoding on reading, so lines after
   the first could not be read back. Found by a randomized charset round trip against upstream main (3000 cases, clean after
@@ -96,5 +99,6 @@ None yet.
 - 2026-12-22 04:17 (run-20261222T0417Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Rejected cbor2, humanize, nibabel, pyubx2, pyais, pyvisa, pymap3d. No new PR.
 - 2026-12-22 04:50 (run-20261222T044423Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Looking at webvtt-py (0 open PRs, AI-assisted work credited in its changelog).
 - 2026-12-22 05:50 (run-20261222T054424Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; python-can/scikit-rf show only the docs check). Clone needs `-c core.longpaths=true` here too (hub clone failed without it).
+- 2026-12-22 07:15 (run-20261222T054424Z): rejected webvtt-py and python-json-patch after fuzzing; opened pyulog #138.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
