@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 08:55 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-22 09:35 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,13 +40,16 @@ Updated 2026-12-22 08:55 UTC. Read `agent/INSTRUCTIONS.md` first.
    Lesson from run-20261222T054424Z: libraries with their own hypothesis property tests (webvtt-py, python-json-patch) gave
    nothing in 35000+ random cases; the bug in pyulog was in a less-used path (the writer) checked with hand-built inputs.
    Look first at writers/exporters and rarely used types of domain-format libraries.
-4. When one of the 10 PRs closes, open python-osc first (`candidates/python-osc-char-symbol-types.*`).
+4. When one of the 10 PRs closes, open python-osc first (`candidates/python-osc-char-symbol-types.*`), then vobject (`candidates/vobject-change-tz-utc.*`).
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- vobject (py-vobject/vobject, master b89c891): 8 open PRs, maintainer da4089 merges outside work within days, no AI policy, all recent closed PRs merged. Baseline on Windows: 1302 passed, 1 skipped, 2 failed (test_cli: scripts not on PATH). Looking at less-used writers (hcalendar, vCard 2.1 output, encodings).
+None.
 
 ## Prepared by this agent
+- **vobject, change_tz UTC and unknown zones** (not submitted: 10 PRs open). Fork branch `grumpyboomer/vobject:fix/change-tz-utc-and-unknown-zone`, commit 70c779fafe, upstream master b89c891. `change_tz(utc_only=True)` compared tzinfo to dateutil `tzutc()` with `==`, so `timezone.utc`, `pytz.utc`, `ZoneInfo("Etc/UTC")` (also from `TZID=Etc/UTC` files) were skipped; fix uses `icalendar.tzinfo_eq` (the serializer's Z test). `tz.gettz()` of a misspelled zone gives None and `astimezone(None)` converted to local time; now ValueError / CLI exit. 7 new tests fail without the fix, pass with it (tzutc case passes both). pytest 1310 passed, 1 skipped, test_cli 2 failed only without venv Scripts on PATH (pass with it). black 26.5.1 (pure-Python, with pytokens py3-none-any wheel: compiled wheels cannot load at this path depth), isort 8.0.1, flake8 7.3.0, pylint 4.1.4 clean on changed files. CHANGELOG entry added. Duplicates searched (change_tz, only-utc, utc_only, gettz): none. CONTRIBUTING: PRs against master, mention if 0.9 needs it (text does); no AI policy. 8 open PRs upstream, none on change_tz. Text: `candidates/vobject-change-tz-utc.*`. Before opening: check master again, rerun tests.
+  - Seen, not reported: hcalendar export does not HTML-escape values, has `class="dtstart",` with a stray comma and uses `%e` (maintainer's open issue #102 reviews hcalendar as a whole; see the user note in the run summary). ics_diff drops right-only trailing components: already open PR #7. `stringToDurations("P1D,P2D")` raises TypeError instead of ParseError (malformed input only).
+  - Fuzzed without result: 5000 vCard 2.1/3.0/4.0 round trips (FN, N, ADR, NOTE, ORG, TITLE, X- property and parameter with escapes, unicode, tabs, newlines); 20000 DURATION round trips; TRIGGER and FREEBUSY round trips.
 - **python-osc, char and symbol types** (not submitted: 10 PRs open). Fork branch `grumpyboomer/python-osc:fix/char-symbol-types`, commit acbb635c32, upstream master 4309e1d. `OscMessage` skipped the `c`/`S` type tags without moving past their data, so later arguments were misread (`/a ,cSi` 'x' "sym" 42 parsed as `[120]`). Fix: `osc_types.get_char`, `S` read as string. The 2 new tests fail without the fix, pass with it. pytest 208 passed; ruff 0.17.8 format/check clean; mypy 1.18.2 (pure Python; compiled 2.4.1 and librt cannot load at this path depth) 4 errors before and after. No duplicate in issues/PRs (searched char, symbol, type tag, unhandled). CONTRIBUTING: ruff, mypy, pytest, changelog entry; no AI policy. Open PRs upstream: #205 dispatcher, #206 UDP client, neither touches parsing. Text: `candidates/python-osc-char-symbol-types.*`. Before opening: check upstream master again, rerun tests.
   - Seen, not reported: `write_blob` refuses an empty blob though the spec and `get_blob` allow size 0; `write_string` accepts embedded NULs (parse then misaligns); the builder cannot write `t`, `c`, `S`.
 - **wfdb-python #1012** (base `main`, upstream d69cd02, commit 8907de6837): `read_wav` divided 16-bit samples by `2 * adc_res` (32), and read 8-bit files as 16-bit pairs. Now returns samples as stored, as C `wav2mit` does (its header reads the file as format 16/80 from byte 44). 3 new tests fail without the fix, pass with it. test_convert: 83 passed, 1 skipped, 1 failed (soundfile DLL cannot load at this path depth, same on main). Offline suite: 2610 passed vs 2607 on main, the same 67 failed and 1 error both times (same DLL). ruff 0.17.6 clean. Docs not built (no docstring changed). CI (Test, Build, Style Check) waits for a maintainer's approval (first contribution). Text: `candidates/wfdb-python-read-wav-samples.*`.
@@ -115,5 +118,6 @@ None yet.
 - 2026-12-22 07:50 (run-20261222T074424Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
 - 2026-12-22 08:15 (run-20261222T074424Z): prepared python-osc char/symbol fix (fork branch pushed, no PR: limit).
 - 2026-12-22 08:50 (run-20261222T084427Z): 10 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth/wfdb wait for approval).
+- 2026-12-22 09:35 (run-20261222T084427Z): prepared vobject change_tz fix (fork branch pushed, no PR: limit).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.

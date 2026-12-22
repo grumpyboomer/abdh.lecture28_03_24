@@ -1,0 +1,187 @@
+From 70c779fafe59a775df81b52d960a3adb082b0f59 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 11:55:43 +0300
+Subject: [PATCH] change_tz: convert every UTC date-time with utc_only, and
+ reject unknown time zones
+
+With utc_only, change_tz() compared each date-time's tzinfo to
+dateutil's tzutc() with ==, so date-times in datetime.timezone.utc,
+pytz.utc or ZoneInfo("Etc/UTC") - including those read with
+TZID=Etc/UTC - were left unconverted.  Use tzinfo_eq(), the test the
+serializer uses to decide whether to write a Z.
+
+tz.gettz() returns None for an unknown name, and astimezone(None)
+converts to the computer's local time, so a misspelled time zone
+silently gave local times.  convert_events() now raises ValueError,
+and the change_tz command exits with an error.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CHANGELOG.md            |  8 +++++
+ tests/test_change_tz.py | 66 ++++++++++++++++++++++++++++++++++++++++-
+ vobject/change_tz.py    | 16 ++++++++--
+ 3 files changed, 86 insertions(+), 4 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 2a77c1a..f19de53 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -404,6 +404,14 @@ More Details
+   raises `VObjectError` naming it, instead of writing it as it is.  A
+   name containing a line break could add lines to the output.  Names
+   read from a file are unaffected.  Reported by besendorf.
++* `change_tz`: with `-u`/`--only-utc` (`utc_only=True`), every date-time
++  that would be written with a `Z` is converted, including those in
++  `datetime.timezone.utc`, pytz's `utc` and `ZoneInfo("Etc/UTC")`, and
++  those read with `TZID=Etc/UTC`.  Only dateutil's `tzutc()`
++  was recognized, so such events were left unchanged.
++* `change_tz` with an unknown time zone name, such as a misspelled
++  `Europe/Berln`, now exits with an error.  It used to convert the events
++  to the computer's local time zone.
+ 
+ 
+ vobject 0.9.10 released
+diff --git a/tests/test_change_tz.py b/tests/test_change_tz.py
+index 7f13360..5f98583 100644
+--- a/tests/test_change_tz.py
++++ b/tests/test_change_tz.py
+@@ -1,8 +1,13 @@
+ import datetime
++import sys
++import zoneinfo
+ 
+ import dateutil
++import pytest
++import pytz
+ 
+-from vobject.change_tz import change_tz
++import vobject
++from vobject.change_tz import change_tz, convert_events, main
+ 
+ 
+ class StubCal:
+@@ -129,3 +134,62 @@ def test_change_tz_default():
+     for vevent, expected_datepair in zip(cal.vevent_list, expected_new_dates):
+         assert vevent.dtstart.value == expected_datepair[0]
+         assert vevent.dtend.value == expected_datepair[1]
++
++
++def _calendar(dtstart):
++    return vobject.readOne(
++        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:test\r\nBEGIN:VEVENT\r\nUID:1\r\n"
++        f"DTSTAMP:20260101T000000Z\r\n{dtstart}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
++    )
++
++
++@pytest.mark.parametrize(
++    "utc",
++    [datetime.timezone.utc, dateutil.tz.tzutc(), pytz.utc, zoneinfo.ZoneInfo("UTC"), zoneinfo.ZoneInfo("Etc/UTC")],
++    ids=repr,
++)
++def test_change_tz_utc_only_any_utc_tzinfo(utc):
++    """utc_only converts every datetime that would be written with a Z, whatever its UTC tzinfo."""
++    new_tz = dateutil.tz.gettz("America/Chicago")
++    dtstart = datetime.datetime(2026, 6, 1, 12, 0, tzinfo=utc)
++    dtend = datetime.datetime(2026, 6, 1, 13, 0, tzinfo=dateutil.tz.gettz("America/Santiago"))
++    cal = StubCal([(dtstart, dtend)])
++
++    change_tz(cal, new_tz, dateutil.tz.gettz("UTC"), utc_only=True)
++
++    event = cal.vevent_list[0]
++    # Aware datetimes compare equal across zones, so check the zone as well.
++    assert event.dtstart.value == dtstart
++    assert event.dtstart.value.tzinfo is new_tz
++    assert event.dtend.value.tzinfo is dtend.tzinfo
++
++
++def test_change_tz_utc_only_reads_tzid_utc():
++    """An event read with TZID=Etc/UTC is a UTC event for utc_only."""
++    new_tz = dateutil.tz.gettz("Europe/Berlin")
++    cal = _calendar("DTSTART;TZID=Etc/UTC:20260601T120000")
++
++    change_tz(cal, new_tz, dateutil.tz.gettz("UTC"), utc_only=True)
++
++    assert cal.vevent.dtstart.value.tzinfo is new_tz
++    assert "DTSTART;TZID=Europe/Berlin:20260601T140000" in cal.serialize()
++
++
++def test_convert_events_unknown_timezone(tmp_path):
++    """A misspelled timezone is an error, not a conversion to the computer's local time."""
++    ics_file = tmp_path / "events.ics"
++    ics_file.write_text(_calendar("DTSTART:20260601T120000Z").serialize(), encoding="utf-8")
++
++    with pytest.raises(ValueError, match="Europe/Berln"):
++        convert_events(False, str(ics_file), "Europe/Berln")
++    assert not (tmp_path / "events.ics.converted").exists()
++
++
++def test_main_unknown_timezone(tmp_path, monkeypatch):
++    ics_file = tmp_path / "events.ics"
++    ics_file.write_text(_calendar("DTSTART:20260601T120000Z").serialize(), encoding="utf-8")
++    monkeypatch.setattr(sys, "argv", ["change_tz", str(ics_file), "Europe/Berln"])
++
++    with pytest.raises(SystemExit, match="unknown timezone: Europe/Berln"):
++        main()
++    assert not (tmp_path / "events.ics.converted").exists()
+diff --git a/vobject/change_tz.py b/vobject/change_tz.py
+index e6cce3b..c8a231e 100644
+--- a/vobject/change_tz.py
++++ b/vobject/change_tz.py
+@@ -1,5 +1,6 @@
+ """Translate an ics file's events to a different timezone."""
+ 
++import sys
+ from argparse import ArgumentParser
+ from datetime import datetime
+ 
+@@ -20,7 +21,8 @@ def change_tz(cal, new_timezone, default, utc_only=False, utc_tz=vobject.icalend
+         new_timezone (tzinfo): the timezone to change to
+         default (tzinfo): a timezone to assume if the dtstart or dtend in cal doesn't have an existing timezone
+         utc_only (bool): only convert dates that are in utc
+-        utc_tz (tzinfo): the tzinfo to compare to for UTC when processing utc_only=True
++        utc_tz (tzinfo): the tzinfo to compare to for UTC when processing utc_only=True.  A datetime counts
++            as UTC if vobject would write it with a Z, as with datetime.timezone.utc or ZoneInfo("Etc/UTC").
+     """
+ 
+     for vevent in getattr(cal, "vevent_list", []):
+@@ -29,7 +31,7 @@ def change_tz(cal, new_timezone, default, utc_only=False, utc_tz=vobject.icalend
+         for node in (start, end):
+             if node:
+                 dt = node.value
+-                if isinstance(dt, datetime) and (not utc_only or dt.tzinfo == utc_tz):
++                if isinstance(dt, datetime) and (not utc_only or vobject.icalendar.tzinfo_eq(dt.tzinfo, utc_tz)):
+                     if dt.tzinfo is None:
+                         dt = dt.replace(tzinfo=default)
+                     node.value = dt.astimezone(new_timezone)
+@@ -41,12 +43,18 @@ def show_timezones():
+ 
+ 
+ def convert_events(utc_only, ics_file, timezone_="UTC"):
++    new_timezone = tz.gettz(timezone_)
++    if new_timezone is None:
++        # tz.gettz() returns None for an unknown name, and astimezone(None)
++        # would convert to this computer's local time.
++        raise ValueError(f"Unknown timezone: {timezone_}")
++
+     print(f'Converting {"only UTC" if utc_only else "all"} events')
+ 
+     print(f"... Reading {ics_file}")
+     with open(ics_file, "r") as f:
+         cal = vobject.readOne(f)
+-    change_tz(cal, new_timezone=tz.gettz(timezone_), default=tz.gettz("UTC"), utc_only=utc_only)
++    change_tz(cal, new_timezone=new_timezone, default=tz.gettz("UTC"), utc_only=utc_only)
+ 
+     out_name = f"{ics_file}.converted"
+     print(f"... Writing {out_name}")
+@@ -61,6 +69,8 @@ def main():
+     if args.list:
+         show_timezones()
+     elif args.ics_file:
++        if tz.gettz(args.timezone) is None:
++            sys.exit(f"change_tz: unknown timezone: {args.timezone} (use -l to list time zones)")
+         convert_events(utc_only=args.utc, ics_file=args.ics_file, timezone_=args.timezone)
+ 
+ 
+-- 
+2.45.1.windows.1
+

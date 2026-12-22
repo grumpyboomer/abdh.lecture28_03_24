@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-22 08:55 UTC. Submitted 10 · Merged 0 · Pending review 10 · Rejected upstream 0 · Ready, waiting 13 · Discuss first 6 · Needs the user 1
+Updated 2026-12-22 09:35 UTC. Submitted 10 · Merged 0 · Pending review 10 · Rejected upstream 0 · Ready, waiting 14 · Discuss first 6 · Needs the user 1
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Updated 2026-12-22 08:55 UTC. Submitted 10 · Merged 0 · Pending review 10 · R
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | open | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10): python-osc char/symbol types (`candidates/python-osc-char-symbol-types.*`).
+Ready, no PR yet (limit of 10): python-osc char/symbol types (`candidates/python-osc-char-symbol-types.*`); vobject change_tz UTC/unknown zones (`candidates/vobject-change-tz-utc.*`).
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
@@ -51,3 +51,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pyulog | fix/write-ulog-raw-bytes | 77fbfdcb41 |
 | wfdb-python | fix/read-wav-samples | 8907de6837 |
 | python-osc | fix/char-symbol-types | acbb635c32 |
+| vobject | fix/change-tz-utc-and-unknown-zone | 70c779fafe |
