@@ -61,4 +61,4 @@ Every new regression failed before its change and passed afterward. All patches 
 - Berserk — 41 passed across five test files with mocked requests. The affected source and test files were fetched from the listed commit. Supporting modules came from Berserk 0.14.0. No live API calls, complete CI, documentation build or full static type check.
 - F1TENTH Gym — nine new test methods passed with Numba enabled. No full-track, real-vehicle, renderer or complete simulator test suite was run.
 
-The top-level combined logs record those runs. These are proposed changes. Only accepted work could contribute to the merged-PR threshold, and Anthropic may disregard automated activity under the [program terms](https://www.anthropic.com/claude-for-oss-terms).
+The top-level combined logs record those runs. These are proposed changes.
