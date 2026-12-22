@@ -42,7 +42,7 @@ Updated 2026-12-22 07:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 4. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None.
+- run-20261222T064425Z: wfdb-python (main d69cd02; 3 open outside PRs, AGENTS.md welcomes agents, merges daily). Fuzzing the writers (wrsamp formats, wrann) with round trips.
 
 ## Prepared by this agent
 - **pyulog #138** (base `main`, upstream 07efc5b, commit 77fbfdcb41): `write_ulog` crashed on char bytes above 0x7f (`chr()` of a negative int8) and on array info values such as `int32_t[2]` (KeyError). Both new tests fail without the fix, pass with it. test_ulog + test_extract_message: 22 passed. test_db/test_migration/test_px4 fail the same before and after on Windows; test_cli/test_px4_events not collected (libevents submodule cannot be cloned at this path depth: `$GIT_DIR too big`). pylint 4.2.1: same messages before and after. Text: `candidates/pyulog-write-raw-bytes.*`.
@@ -103,5 +103,6 @@ None yet.
 - 2026-12-22 04:50 (run-20261222T044423Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled). Looking at webvtt-py (0 open PRs, AI-assisted work credited in its changelog).
 - 2026-12-22 05:50 (run-20261222T054424Z): 8 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; python-can/scikit-rf show only the docs check). Clone needs `-c core.longpaths=true` here too (hub clone failed without it).
 - 2026-12-22 07:15 (run-20261222T054424Z): rejected webvtt-py and python-json-patch after fuzzing; opened pyulog #138 (CI green).
+- 2026-12-22 06:50 (run-20261222T064425Z): 9 PRs unchanged (open, mergeable, no comments or reviews; pymodbus macOS still cancelled; canmatrix/f1tenth wait for approval).
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
