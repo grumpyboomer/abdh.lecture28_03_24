@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-23 00:50 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-23 01:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -198,3 +198,4 @@ None. Thirteen ready changes wait for a free slot, so further candidate searches
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
 - 2026-12-23 00:50 (run-20261223T004424Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments). pynrrd #186 CI has run and is green; berserk #184, python-chess #1254, pyulog #138 green; no checks yet on canmatrix, f1tenth, python-osc, vobject, python-hl7. Queue checked with the compare API: npTDMS, OpenPIV, f90nml, avwx-engine, python-metar, pycdlib and python-chess are all still at the tested commits, so no rebase is needed (tests not rerun). No new candidate searched: thirteen ready changes wait for a slot. Released.
+- 2026-12-23 01:50 (run-20261223T014423Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; no checks yet on canmatrix, f1tenth, python-osc, vobject, python-hl7). All queued upstream branches still at the tested commits (tests not rerun). python-chess #1253 (someone else's, open) fixes `Game.accept()` with BoardBuilder/HeadersBuilder: another bug than our fix/exporter, but the same files, so rebase and retest if it is merged first. No new candidate searched: no free slot and thirteen ready changes wait. Hub clone failed again without `git -c core.longpaths=true clone -c core.longpaths=true`. Released.
