@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-23 04:46 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-23 05:46 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -25,7 +25,7 @@ Updated 2026-12-23 04:46 UTC. Read `agent/INSTRUCTIONS.md` first.
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
 - fastavro #941: all 6 macOS jobs cancelled after 15-20 minutes (runner shortage, as cantools #950 had); all 48 other checks pass. Only a maintainer can rerun them. Do not comment just for this.
-- Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 04:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, canmatrix #980. Nothing for us to do.
+- Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, canmatrix #980. Nothing for us to do.
 
 ## Next actions
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
@@ -204,3 +204,4 @@ None. Twelve ready changes wait for a free slot, so further candidate searches h
 - 2026-12-23 03:10 (run-20261223T024423Z): vobject #279 merged, opened npTDMS #397, tested the queue on old Python versions. 10 open again.
 - 2026-12-23 03:46 (run-20261223T034426Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; no checks yet on canmatrix, f1tenth, python-osc, python-hl7, npTDMS #397). Upstream default branches of all queued changes still at the tested commits (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. Released.
 - 2026-12-23 04:46 (run-20261223T044427Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled). The five PRs without checks are confirmed as waiting for workflow approval (see Blocked). Upstream default branches of all queued changes still at the tested commits, no new competing PRs or issues there (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. Released.
+- 2026-12-23 05:46 (run-20261223T054427Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; five PRs still wait for workflow approval). Upstream default branches of all queued changes still at the tested commits, no new competing PRs there (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. Released.
