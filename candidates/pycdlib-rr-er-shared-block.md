@@ -25,7 +25,7 @@ With this change the `ER` area uses the extent of its block when it has one. ISO
 
 Testing (Windows, Python 3.13):
 - The new test covers Rock Ridge 1.09, 1.10 and 1.12, with and without UDF. All 6 cases fail without the fix and pass with it.
-- Full test suite: 1777 passed with the fix, 1771 without it; the 6 new cases are the only difference. In both runs the same 399 tests fail, 23 have errors and 50 are skipped. Those I looked at need `genisoimage`, which is not available here, or hit Windows limits, so please rely on CI for them.
+- Full test suite, run in parallel: 1778 passed with the fix, 1771 without it. Besides the 6 new cases, one date test had a setup error in the run without the fix; alone it passes with and without it. The same 404 other tests fail or have errors in both runs, and 50 are skipped. Those I looked at need `genisoimage`, which is not available here, or hit Windows limits, so please rely on CI for them.
 - flake8 is clean. mypy reports the same single error with and without the change (a Windows-only type in `pycdlib.py`).
 - Random add, remove, write and reopen sequences with ISO9660, Rock Ridge, Joliet and UDF hit these two errors often before the change, and not at all in about 8800 sequences after it.
 

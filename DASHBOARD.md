@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-23 09:46 UTC (10 PRs re-checked, nothing new). Submitted 20 · Merged 9 · Pending review 10 · Closed 1 · Ready, waiting 12 · Discuss first 6 · Needs the user 2
+Updated 2026-12-23 11:00 UTC (canmatrix merged, pycdlib opened). Submitted 21 · Merged 10 · Pending review 10 · Closed 1 · Ready, waiting 11 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Updated 2026-12-23 09:46 UTC (10 PRs re-checked, nothing new). Submitted 20 · M
 | python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | open 2026-12-22 21:20 | exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | **merged** 2026-12-22 21:01 | |
 | berserk | [#184](https://github.com/lichess-org/berserk/pull/184) | `division` parameter for game exports (#79) | open 2026-12-22 21:50 | |
-| canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | open | |
+| canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | **merged** 2026-12-23 10:12 | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | **merged** 2026-12-22 17:12 (approved by tompollard) | |
 | python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
@@ -23,9 +23,10 @@ Updated 2026-12-23 09:46 UTC (10 PRs re-checked, nothing new). Submitted 20 · M
 | fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | open, macOS jobs cancelled (no runner), rest green | |
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | npTDMS | [#397](https://github.com/adamreeve/npTDMS/pull/397) | object arrays written as pointers | open 2026-12-23 03:05 | fix/mixed-number-lists |
+| pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | open 2026-12-23 11:00 | fix/udf-rm-directory-non-ascii |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10), in this order: 1. pycdlib fix/rr-er-shared-block (most serious), 2. OpenPIV fix/float-mask, 3. f90nml fix/sorted-indices, 4. avwx-engine fix/clouds-unknown-height, 5. python-metar fix/missing-wind-direction. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254.
+Ready, no PR yet (limit of 10), in this order: 1. OpenPIV fix/float-mask, 2. f90nml fix/sorted-indices, 3. avwx-engine fix/clouds-unknown-height, 4. python-metar fix/missing-wind-direction. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254.
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
