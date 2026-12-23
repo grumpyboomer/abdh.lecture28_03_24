@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-23 00:05 UTC (10 open PRs re-checked: no reviews, no new failures). Submitted 19 · Merged 8 · Pending review 10 · Closed 1 · Ready, waiting 13 · Discuss first 6 · Needs the user 2
+Updated 2026-12-23 00:50 UTC (10 open PRs re-checked: no reviews, no new failures; pynrrd CI now green). Submitted 19 · Merged 8 · Pending review 10 · Closed 1 · Ready, waiting 13 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Updated 2026-12-23 00:05 UTC (10 open PRs re-checked: no reviews, no new failure
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | **merged** 2026-12-22 17:12 (approved by tompollard) | |
 | python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
-| pynrrd | [#186](https://github.com/mhe/pynrrd/pull/186) | key/value escapes (backslash, newline) | open | |
+| pynrrd | [#186](https://github.com/mhe/pynrrd/pull/186) | key/value escapes (backslash, newline) | open, CI green | |
 | fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | open, macOS jobs cancelled (no runner), rest green | |
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |

@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-23 00:05 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-23 00:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -29,11 +29,10 @@ Updated 2026-12-23 00:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 - python-hl7 #146: no checks started 5 minutes after opening (first contribution, probably waiting for approval).
 - python-osc #207: no checks started 15 minutes after opening (first contribution, probably waiting for approval).
 - vobject #279: no checks started yet (first contribution, probably waiting for approval).
-- pynrrd #186: no checks started 1 minute after opening (first contribution, probably waiting for approval).
 
 ## Next actions
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
-2. Check CI on vobject #279, wfdb-python #1012 and pynrrd #186 when approved. Wait for reviews.
+2. Check CI on vobject #279, python-osc #207 and python-hl7 #146 when approved (pynrrd #186 is green). Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. When a slot is free (at most 10 open, one per project), open the next one of this queue: 1. npTDMS fix/object-arrays, 2. OpenPIV fix/float-mask, 3. f90nml fix/sorted-indices, 4. avwx-engine fix/clouds-unknown-height, 5. python-metar fix/missing-wind-direction, 6. pycdlib fix/rr-er-shared-block (serious bug and a responsive maintainer: a good early choice). Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
    New candidates: find them in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
@@ -198,3 +197,4 @@ None. Thirteen ready changes wait for a free slot, so further candidate searches
 - 2026-12-22 22:20 (desktop-20261223a, user's session): the independent check confirmed all 10 findings and both npTDMS fixes (one sentence in the object-arrays text was wrong and is corrected). Prepared six more changes. 10 open, none with new comments or failing checks.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
+- 2026-12-23 00:50 (run-20261223T004424Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments). pynrrd #186 CI has run and is green; berserk #184, python-chess #1254, pyulog #138 green; no checks yet on canmatrix, f1tenth, python-osc, vobject, python-hl7. Queue checked with the compare API: npTDMS, OpenPIV, f90nml, avwx-engine, python-metar, pycdlib and python-chess are all still at the tested commits, so no rebase is needed (tests not rerun). No new candidate searched: thirteen ready changes wait for a slot. Released.
