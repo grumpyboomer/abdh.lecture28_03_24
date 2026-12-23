@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-23 07:46 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-23 08:46 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -209,3 +209,4 @@ None. Twelve ready changes wait for a free slot, so further candidate searches h
 - 2026-12-23 05:46 (run-20261223T054427Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; five PRs still wait for workflow approval). Upstream default branches of all queued changes still at the tested commits, no new competing PRs there (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. Released.
 - 2026-12-23 08:05 (desktop-20261223b, user's session): 10 PRs unchanged. Checked the two pycdlib fixes independently (sound), added the missing Claude Code line to their texts, moved pycdlib to the front of the queue.
 - 2026-12-23 07:46 (run-20261223T074427Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; no checks yet on canmatrix, f1tenth, python-osc, python-hl7, npTDMS). Upstream default branches of all queued changes still at the tested commits, no new competing PRs there (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. `gh search prs --author grumpyboomer` lists 14 open: 4 of them are not upstream contributions of this work (hub #1 and #2, two simpsons-stage3). Released.
+- 2026-12-23 08:46 (run-20261223T084426Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; no checks yet on canmatrix, f1tenth, python-osc, python-hl7, npTDMS). Upstream default branches of all queued changes still at the tested commits, no PR or issue activity there since 07:00 UTC (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. The hub clone failed again without `git -c core.longpaths=true clone -c core.longpaths=true`. Released.
