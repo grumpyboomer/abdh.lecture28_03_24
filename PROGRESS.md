@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-23 05:46 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-23 06:46 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -196,6 +196,7 @@ None. Twelve ready changes wait for a free slot, so further candidate searches h
 - 2026-12-22 18:10 (run-20261222T174432Z): python-hl7 upstream main still ba1c5cb, no duplicate. **Not opened**: the fix hard-codes `#` for `\P\`, but v2.7 means the 5th character declared in MSH-2 (`^~\&%` -> `%`). Started a `_truncation_character(container)` helper in util.py reading `container[0][2][0][4]` with `#` fallback, plus test `test_unescape_declared_truncation_character`; it still fails (`'A#B' != 'A%B'` via `msg["PID.3"]`): the accessor probably calls unescape with a non-Message container (check containers.py ~line 790-830). Not pushed; fork branch unchanged (6a522b2). Run stopped by usage limit.
 - 2026-12-22 21:50 (desktop-20261223a, user's session): berserk #183 merged, next berserk PR opened. The independent check of `candidates/unverified-findings.md` and the npTDMS fixes is running in that session.
 - 2026-12-22 22:20 (desktop-20261223a, user's session): the independent check confirmed all 10 findings and both npTDMS fixes (one sentence in the object-arrays text was wrong and is corrected). Prepared six more changes. 10 open, none with new comments or failing checks.
+- 2026-12-23 06:46 (run-20261223T064428Z): 10 PRs unchanged (open, mergeable, no human comments or reviews; no new CI results). All 7 queue projects still at the tested base commits. Queued patches for f90nml, avwx-engine and python-metar tried with strict `git apply --check` on top of each open code PR of others there (f90nml #197-#200, avwx #81 #92-#94, metar #217-#220 #222): all apply, except avwx-pirep-previous-day, which conflicts with avwx #81 in the imports area of avwx/current/pirep.py (rebase if #81 merges first). Text conflicts only; no combined tests run. `--3way --check` hides conflicts, do not use it for this. A clone at this path depth needs `git -c core.longpaths=true clone`. No new candidate searched: 12 ready changes wait for a slot.
 - Tip: `gh` prints hints on stderr. Do not merge it into captured output with `2>&1`.
 - 2026-12-22 04:47 UTC: the user stopped run-20261222T044423Z to wait for the usage reset (05:30 UTC). It had just begun looking at webvtt; no result yet, so it is neither rejected nor confirmed.
 - 2026-12-23 00:50 (run-20261223T004424Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments). pynrrd #186 CI has run and is green; berserk #184, python-chess #1254, pyulog #138 green; no checks yet on canmatrix, f1tenth, python-osc, vobject, python-hl7. Queue checked with the compare API: npTDMS, OpenPIV, f90nml, avwx-engine, python-metar, pycdlib and python-chess are all still at the tested commits, so no rebase is needed (tests not rerun). No new candidate searched: thirteen ready changes wait for a slot. Released.
