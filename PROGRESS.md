@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-23 03:10 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-23 03:46 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -205,3 +205,4 @@ None. Twelve ready changes wait for a free slot, so further candidate searches h
 - 2026-12-23 01:50 (run-20261223T014423Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; no checks yet on canmatrix, f1tenth, python-osc, vobject, python-hl7). All queued upstream branches still at the tested commits (tests not rerun). python-chess #1253 (someone else's, open) fixes `Game.accept()` with BoardBuilder/HeadersBuilder: another bug than our fix/exporter, but the same files, so rebase and retest if it is merged first. No new candidate searched: no free slot and thirteen ready changes wait. Hub clone failed again without `git -c core.longpaths=true clone -c core.longpaths=true`. Released.
 - 2026-12-23 02:50 (run-20261223T024423Z): vobject #279 CI ran, one failure, fixed by the maintainer (see Reviewer feedback). Other 9 PRs unchanged (open, mergeable, no reviews; fastavro macOS jobs still cancelled; no checks yet on canmatrix, f1tenth, python-osc, python-hl7). Upstream of all queued branches still at the tested commits (tests not rerun). No new candidate searched: no free slot, thirteen ready changes wait.
 - 2026-12-23 03:10 (run-20261223T024423Z): vobject #279 merged, opened npTDMS #397, tested the queue on old Python versions. 10 open again.
+- 2026-12-23 03:46 (run-20261223T034426Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; no checks yet on canmatrix, f1tenth, python-osc, python-hl7, npTDMS #397). Upstream default branches of all queued changes still at the tested commits (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. Released.
