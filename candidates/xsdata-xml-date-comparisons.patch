@@ -1,0 +1,101 @@
+From 48ad7449143fc852877f4facac7ea8baca36e712 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 21:54:01 +0300
+Subject: [PATCH] fix(dates): compare XmlDate on the timeline
+
+XmlDate compared as a plain tuple, so offsets were ignored and dates
+with and without an offset could not be sorted together.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tests/models/test_datatype.py | 13 ++++++++++++-
+ xsdata/models/datatype.py     | 35 ++++++++++++++++++++++++++++++++++-
+ 2 files changed, 46 insertions(+), 2 deletions(-)
+
+diff --git a/tests/models/test_datatype.py b/tests/models/test_datatype.py
+index ccadaa2..4ae50d5 100644
+--- a/tests/models/test_datatype.py
++++ b/tests/models/test_datatype.py
+@@ -118,7 +118,18 @@ class XmlDateTests(TestCase):
+         self.assertGreaterEqual(b, a)
+         self.assertGreaterEqual(a.replace(), a)
+         self.assertEqual(a, a.replace())
+-        self.assertNotEqual(a, a.replace(offset=0))
++        self.assertNotEqual(a, b)
++
++        # Without an offset the date counts as UTC, like XmlDateTime
++        self.assertEqual(a, a.replace(offset=0))
++        self.assertEqual(hash(a), hash(a.replace(offset=0)))
++        self.assertEqual([a, b], sorted([b, a.replace(offset=0)]))
++
++        # In UTC they start on 2021-01-01 at 10:00 and at 14:00
++        a = XmlDate.from_string("2021-01-02+14:00")
++        b = XmlDate.from_string("2021-01-01-14:00")
++        self.assertLess(a, b)
++        self.assertGreater(b, a)
+ 
+ 
+ class XmlDateTimeTests(TestCase):
+diff --git a/xsdata/models/datatype.py b/xsdata/models/datatype.py
+index 478ca18..781d207 100644
+--- a/xsdata/models/datatype.py
++++ b/xsdata/models/datatype.py
+@@ -132,6 +132,34 @@ class XmlDate(NamedTuple):
+ 
+         return f"{self.__class__.__qualname__}({', '.join(map(str, args))})"
+ 
++    def __hash__(self) -> int:
++        """Return the same hash for equal instances."""
++        return hash(_timeline(self))
++
++    def __eq__(self, other: Any) -> bool:
++        """Return self == other."""
++        return _cmp(self, other, operator.eq)
++
++    def __ne__(self, other: Any) -> bool:
++        """Return self != other."""
++        return _cmp(self, other, operator.ne)
++
++    def __lt__(self, other: Any) -> bool:
++        """Return self < other."""
++        return _cmp(self, other, operator.lt)
++
++    def __le__(self, other: Any) -> bool:
++        """Return self <= other."""
++        return _cmp(self, other, operator.le)
++
++    def __gt__(self, other: Any) -> bool:
++        """Return self > other."""
++        return _cmp(self, other, operator.gt)
++
++    def __ge__(self, other: Any) -> bool:
++        """Return self >= other."""
++        return _cmp(self, other, operator.ge)
++
+ 
+ class XmlDateTime(NamedTuple):
+     """Concrete xs:dateTime builtin type.
+@@ -486,7 +514,7 @@ class XmlTime(NamedTuple):
+         return _cmp(self, other, operator.ge)
+ 
+ 
+-DurationType = XmlTime | XmlDateTime
++DurationType = XmlDate | XmlTime | XmlDateTime
+ 
+ 
+ def _timeline(value: DurationType) -> int:
+@@ -496,6 +524,11 @@ def _timeline(value: DurationType) -> int:
+ 
+     https://www.w3.org/TR/xmlschema11-2/#vp-dt-timeOnTimeline
+     """
++    if isinstance(value, XmlDate):
++        # A date starts at midnight
++        year, month, day, offset = value
++        value = XmlDateTime(year, month, day, 0, 0, 0, offset=offset)
++
+     days = 0
+     hour = value.hour
+     if isinstance(value, XmlDateTime):
+-- 
+2.45.1.windows.1
+
