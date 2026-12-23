@@ -21,7 +21,7 @@ Added `__hash__` based on the same parsed values that `__eq__` compares, so `--0
 
 ## 💬 Comments
 
-`tests/models` and `tests/formats`: 762 passed and 2 skipped on Windows with Python 3.13. The new test fails without the change.
+Full test suite on Windows with Python 3.13: 1384 passed and 23 skipped. The new test fails without the change. `ruff` is clean.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
 
