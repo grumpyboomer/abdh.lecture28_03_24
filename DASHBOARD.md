@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-23 01:50 UTC (10 open PRs re-checked: no reviews, no new failures). Submitted 19 · Merged 8 · Pending review 10 · Closed 1 · Ready, waiting 13 · Discuss first 6 · Needs the user 2
+Updated 2026-12-23 03:00 UTC (10 open PRs re-checked: vobject #279 green after a test fix by the maintainer, rest unchanged). Submitted 19 · Merged 8 · Pending review 10 · Closed 1 · Ready, waiting 13 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Updated 2026-12-23 01:50 UTC (10 open PRs re-checked: no reviews, no new failure
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | **merged** 2026-12-22 17:12 (approved by tompollard) | |
 | python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
-| vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open | |
+| vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | open, CI green, maintainer pushed a test fix | |
 | pynrrd | [#186](https://github.com/mhe/pynrrd/pull/186) | key/value escapes (backslash, newline) | open, CI green | |
 | fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | open, macOS jobs cancelled (no runner), rest green | |
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
@@ -71,6 +71,6 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-metar | fix/missing-wind-direction | 3bcec34 (on main 979df48) |
 | wfdb-python | fix/read-wav-samples | 2de2145 |
 | python-osc | fix/char-symbol-types | acbb635c32 |
-| vobject | fix/change-tz-utc-and-unknown-zone | 70c779fafe |
+| vobject | fix/change-tz-utc-and-unknown-zone | 5d28ddec99 (maintainer's commit on top of 70c779fafe) |
 | pycdlib | fix/rr-er-shared-block | 63a156e8 (on master 5a11556) |
 | pycdlib | fix/udf-rm-directory-non-ascii | 492be1ba (on master 5a11556) |
