@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-23 11:00 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-23 11:45 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -213,3 +213,4 @@ None. Eleven ready changes wait for a free slot, so further candidate searches h
 - 2026-12-23 08:46 (run-20261223T084426Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; no checks yet on canmatrix, f1tenth, python-osc, python-hl7, npTDMS). Upstream default branches of all queued changes still at the tested commits, no PR or issue activity there since 07:00 UTC (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. The hub clone failed again without `git -c core.longpaths=true clone -c core.longpaths=true`. Released.
 - 2026-12-23 09:46 (run-20261223T094426Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; workflows of canmatrix, f1tenth, python-osc, python-hl7, npTDMS still `action_required`). Upstream default branches of all queued changes still at the tested commits, no PR or issue activity there since 08:40 UTC (tests not rerun). No new candidate searched: no free slot, twelve ready changes wait. Released.
 - 2026-12-23 11:00 (run-20261223T104427Z): canmatrix #980 merged; other 9 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled). Opened pycdlib #220, 10 open again. No new candidate searched: no free slot, eleven ready changes wait. Test speed: `pytest -n 14` runs the pycdlib suite in about a minute. `git worktree add` fails there (LFS filter): copy the tree instead, and check that the baseline really lacks the fix. xdist can add a stray setup error; rerun differing tests alone. Upstream of the queued changes still at the tested commits. Released.
+- 2026-12-23 11:45 (run-20261223T114429Z): 10 PRs unchanged (open, mergeable, no reviews or maintainer comments; fastavro macOS jobs still cancelled; no checks yet on f1tenth, python-osc, python-hl7, npTDMS, pycdlib). Upstream default branches of all queued changes still at the tested commits (tests not rerun, competing PRs not searched). No new candidate searched: no free slot, eleven ready changes wait. Released.
