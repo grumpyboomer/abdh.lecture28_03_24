@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-23 06:46 UTC (10 PRs re-checked, nothing new). Submitted 20 · Merged 9 · Pending review 10 · Closed 1 · Ready, waiting 12 · Discuss first 6 · Needs the user 2
+Updated 2026-12-23 08:05 UTC (10 PRs re-checked, nothing new). Submitted 20 · Merged 9 · Pending review 10 · Closed 1 · Ready, waiting 12 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Updated 2026-12-23 06:46 UTC (10 PRs re-checked, nothing new). Submitted 20 · M
 | npTDMS | [#397](https://github.com/adamreeve/npTDMS/pull/397) | object arrays written as pointers | open 2026-12-23 03:05 | fix/mixed-number-lists |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit of 10), in this order: 1. OpenPIV fix/float-mask, 2. f90nml fix/sorted-indices, 3. avwx-engine fix/clouds-unknown-height, 4. python-metar fix/missing-wind-direction, 5. pycdlib fix/rr-er-shared-block. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254.
+Ready, no PR yet (limit of 10), in this order: 1. pycdlib fix/rr-er-shared-block (most serious), 2. OpenPIV fix/float-mask, 3. f90nml fix/sorted-indices, 4. avwx-engine fix/clouds-unknown-height, 5. python-metar fix/missing-wind-direction. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254.
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 

@@ -30,3 +30,5 @@ Testing (Windows, Python 3.13):
 - Random add, remove, write and reopen sequences with ISO9660, Rock Ridge, Joliet and UDF hit these two errors often before the change, and not at all in about 8800 sequences after it.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

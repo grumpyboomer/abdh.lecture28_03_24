@@ -22,3 +22,5 @@ Testing (Windows, Python 3.13):
 - flake8 is clean. mypy reports the same single error with and without the change (a Windows-only type in `pycdlib.py`).
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
