@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-22 23:50 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-23 00:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -34,7 +34,7 @@ Updated 2026-12-22 23:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 ## Next actions
 1. Check the 10 open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. Check CI on vobject #279, wfdb-python #1012 and pynrrd #186 when approved. Wait for reviews.
-3. Ask nothing more of pydicom until the user decides on the prepared change. When a slot is free (at most 10 open, one per project), open the next one of this queue: 1. npTDMS fix/object-arrays, 2. OpenPIV fix/float-mask, 3. f90nml fix/sorted-indices, 4. avwx-engine fix/clouds-unknown-height, 5. python-metar fix/missing-wind-direction. Second PRs, each only after the first one of the same project is answered: npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
+3. Ask nothing more of pydicom until the user decides on the prepared change. When a slot is free (at most 10 open, one per project), open the next one of this queue: 1. npTDMS fix/object-arrays, 2. OpenPIV fix/float-mask, 3. f90nml fix/sorted-indices, 4. avwx-engine fix/clouds-unknown-height, 5. python-metar fix/missing-wind-direction, 6. pycdlib fix/rr-er-shared-block (serious bug and a responsive maintainer: a good early choice). Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
    New candidates: find them in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met. No more PRs until one of the 10 open ones is closed or merged (limit: 10 open; 10 are open). Until then, prepare candidates only.
@@ -48,9 +48,13 @@ Updated 2026-12-22 23:50 UTC. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None. Eleven ready changes wait for a free slot, so further candidate searches have low value until PRs close.
+None. Thirteen ready changes wait for a free slot, so further candidate searches have low value until PRs close.
 
 ## Prepared by this agent
+- **pycdlib fix/rr-er-shared-block** (not submitted: 10 PRs open; new project). Fork branch `grumpyboomer/pycdlib:fix/rr-er-shared-block`, commit 63a156e8, upstream master 5a11556. Opening a Rock Ridge ISO and adding a file with a long name made `write()` fail ("Assigned an extent beyond the ISO"); with UDF it wrote an ISO that cannot be opened again. Cause: the parsed ER area shares a Continuation Block with the new entry, but layout gave it a second extent. 6 new test cases fail without the fix. Full suite on Windows: 1777 passed vs 1771; the same 399 failures and 23 errors both times (mostly no `genisoimage` here). flake8 clean; mypy 1.18.2 (pure) same 1 error. No CONTRIBUTING, template or AI policy found; outside PRs merged within days and do not edit CHANGELOG. 1 open PR upstream. Duplicates searched (beyond the ISO, continuation, long name, ER record, Invalid RR version): #106 has the same message but another cause (path tables, fixed 2023). Text: `candidates/pycdlib-rr-er-shared-block.*`.
+- **pycdlib fix/udf-rm-directory-non-ascii** (after the one above is answered). Commit 492be1ba on 5a11556, independent of it. `rm_directory(udf_path=...)` failed for every non-ASCII name, after the ISO9660 side was already removed. 4 new cases fail without the fix. Suite 1776 passed, no new failures. Text: `candidates/pycdlib-udf-rm-directory.*`.
+  - Leads, not reduced: `TypeError` in `swab_32bit` (an unset value in a Rock Ridge record, rockridge.py:1760) on write in 2 of 6966 random sequences with deep directories (relocation); an empty `/rr_moved` stays after its content is removed (harmless); write, open, write is sometimes not byte-identical, same length (looks harmless, not explained).
+  - Clone notes: tests' `*.tar.gz` use Git LFS, so `git clone` stops with a hook warning although the checkout is complete. Run `git fetch fork` before `git push fork`, else the LFS hook walks the whole history. Avoid `git log -S` in a blob:none clone.
 - **Six changes from the confirmed findings** (2026-12-22 22:20; notes of the independent check in `candidates/confirmed-findings.md`). Each has new tests that fail without the fix, and the project's suite passes: OpenPIV fix/float-mask (312 passed), f90nml fix/sorted-indices and fix/backslash-quote (161 passed each), avwx-engine fix/clouds-unknown-height (1083) and fix/pirep-previous-day (1084), python-metar fix/missing-wind-direction (110).
 - Confirmed but not prepared: OpenPIV `replace_outliers` 'distance' (changes results for existing users; not a clear improvement in accuracy), python-metar visibility in miles (matter of taste; same function as open PR #222).
 - **npTDMS fix/object-arrays** (not submitted: 10 PRs open; new project; **next**; independently checked). Fork branch `grumpyboomer/npTDMS:fix/object-arrays`, commit 425c467, upstream master e236ab7. Numeric arrays of dtype object (common from pandas), `[0.5, None]` and lists of TdmsTimestamp were written as the array's pointers: arbitrary numbers in the file, no error. pytest 777 passed (768 before + 9 new, all 9 fail without the fix), pycodestyle clean, 20000 random object arrays read back correctly. No CONTRIBUTING, template or AI policy. Duplicates searched (object dtype, object array, pandas object, garbage, infer dtype): none. 4 open PRs upstream. Text: `candidates/nptdms-object-arrays.*`. Tests need `pip install -e . pandas h5py scipy pyarrow thermocouples_reference pytest-benchmark`.
@@ -118,6 +122,7 @@ None. Eleven ready changes wait for a free slot, so further candidate searches h
 | asammdf #1429, #1340, #1372 | Fixed by #1430; reporter offered a PR; fixed by the maintainer |
 | GitHub searches for "help wanted" and "good first issue" | Mostly tiny or new repositories. Testing established libraries directly works better |
 | mido, canopen, bincopy, intelhex | Few or no merges since September, or a large PR backlog |
+| odxtools | Needs a DCO sign-off with a real name, which only the user can give. Otherwise a good project (2 open PRs, outside fixes merged daily) |
 | pyshp, tinytag | Do not accept AI-assisted work |
 | tomlkit 0.15.3 | 3000 random round trips and 4000 random edit sequences (set, delete, append, insert, pop) found no bug |
 | pint 0.26.2 | 3000 random format/parse round trips (all format specs) and 3000 conversion checks found only harmless prefix-symbol collisions (nanomile = nmi) |
@@ -149,6 +154,7 @@ None. Eleven ready changes wait for a free slot, so further candidate searches h
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-23 00:05 (run-20261222T234423Z): fuzzed pycdlib (about 7000 to 25000 random edit sequences per round), prepared two fixes (fork branches pushed, no PR: limit). 10 PRs re-checked 00:01: nothing new. Released.
 - 2026-12-22 23:50 (run-20261222T234423Z): 10 PRs open, mergeable, no new comments or reviews; failures only the cancelled fastavro macOS jobs. Upstream of all queued branches (npTDMS, OpenPIV, f90nml, avwx-engine, python-metar, python-chess) unchanged since testing. Looking at pycdlib / odxtools (few open PRs, outside work merged recently).
 - 2026-12-22 23:10 (run-20261222T224423Z): fuzzed pyjson5, rejected (no bug). Still 10 open PRs, no new reviews. Released.
 - 2026-12-22 22:50 (run-20261222T224423Z): 10 PRs open, mergeable, no new comments or reviews (fastavro #941 only a codecov comment, macOS jobs still cancelled; canmatrix/f1tenth/python-osc/vobject/pynrrd/python-hl7 no checks). No slot free: preparing candidates only.

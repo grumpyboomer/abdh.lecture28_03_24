@@ -1,0 +1,88 @@
+From 63a156e8135541c7d8a700590629c7b62e29f346 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 02:56:35 +0300
+Subject: [PATCH] Keep the Rock Ridge ER area in the block it shares after
+ parsing
+
+When an ISO is parsed, the ER area of the root directory record is
+tracked in a Continuation Block, and later Continuation Entries can be
+placed in the same block.  Reshuffling then gave the block one extent and
+the ER area another one.  Without UDF, writing failed with 'Assigned an
+extent beyond the ISO'; with UDF, the ISO was written with a CE record
+that pointed at the wrong extent.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ pycdlib/pycdlib.py            | 14 ++++++++++++--
+ tests/integration/test_new.py | 33 +++++++++++++++++++++++++++++++++
+ 2 files changed, 45 insertions(+), 2 deletions(-)
+
+diff --git a/pycdlib/pycdlib.py b/pycdlib/pycdlib.py
+index 7d953ea4..70918a73 100644
+--- a/pycdlib/pycdlib.py
++++ b/pycdlib/pycdlib.py
+@@ -1902,8 +1902,18 @@ class PyCdlib:
+         # entries but before the file contents.
+         rr = self.pvd.root_directory_record().children[0].rock_ridge
+         if rr is not None and rr.dr_entries.ce_record is not None:
+-            rr.dr_entries.ce_record.update_extent(current_extent)
+-            current_extent += 1
++            if rr.ce_areas:
++                # On an ISO that was parsed, the 'ER' area is tracked in a
++                # Continuation Block that other records may share, in which
++                # case the block already got its extent above.
++                for ce_area in rr.ce_areas:
++                    if ce_area.block.extent_location() < 0:
++                        ce_area.block.set_extent_location(current_extent)
++                        current_extent += 1
++                rr.dr_entries.ce_record.update_extent(rr.ce_areas[0].extent_location())
++            else:
++                rr.dr_entries.ce_record.update_extent(current_extent)
++                current_extent += 1
+ 
+         linked_inodes = set()
+         if self.eltorito_boot_catalog is not None:
+diff --git a/tests/integration/test_new.py b/tests/integration/test_new.py
+index deb58dab..a45383f6 100644
+--- a/tests/integration/test_new.py
++++ b/tests/integration/test_new.py
+@@ -11038,3 +11038,36 @@ def test_new_udf_file_ident_icb_length_larger_than_iso(tmpdir):
+ 
+     assert(err is None)
+     assert(peak < MAX_ALLOWED_PEAK)
++
++def _reopen(iso):
++    out = io.BytesIO()
++    iso.write_fp(out)
++    iso.close()
++
++    iso = pycdlib.PyCdlib()
++    iso.open_fp(out)
++    return iso
++
++@pytest.mark.parametrize('udf', [None, '2.60'])
++@pytest.mark.parametrize('rock_ridge', ['1.09', '1.10', '1.12'])
++def test_new_rr_add_long_name_after_reopen(rock_ridge, udf):
++    # When an ISO is parsed, the Rock Ridge 'ER' area of the root directory is
++    # tracked in a Continuation Block, and the Continuation Entry of a file
++    # that is added later is put into the same block.
++    iso = pycdlib.PyCdlib()
++    iso.new(rock_ridge=rock_ridge, udf=udf)
++
++    iso = _reopen(iso)
++    rr_name = 'a'*200
++    iso.add_fp(io.BytesIO(b'foo\n'), 4, '/FOO.;1', rr_name=rr_name)
++
++    iso = _reopen(iso)
++    root_dot = iso.pvd.root_directory_record().children[0].rock_ridge
++    er_record = root_dot.dr_entries.er_record or root_dot.ce_entries.er_record
++    assert(er_record is not None)
++    foo = iso.get_record(rr_path='/' + rr_name)
++    assert(foo.rock_ridge.dr_entries.ce_record.bl_cont_area == root_dot.dr_entries.ce_record.bl_cont_area)
++    out = io.BytesIO()
++    iso.get_file_from_iso_fp(out, rr_path='/' + rr_name)
++    assert(out.getvalue() == b'foo\n')
++    iso.close()
+-- 
+2.45.1.windows.1
+

@@ -1,0 +1,70 @@
+From 492be1bab9f23898f4f868f2902b5f1c7eac8b65 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 02:59:48 +0300
+Subject: [PATCH] Fix removing UDF directories with non-ASCII names
+
+rm_directory() looked up the UDF-encoded identifier with the UTF-8 name
+from the path, so any name with a non-ASCII character failed with
+'Cannot find file to remove'.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ pycdlib/pycdlib.py            |  5 ++++-
+ tests/integration/test_new.py | 25 +++++++++++++++++++++++++
+ 2 files changed, 29 insertions(+), 1 deletion(-)
+
+diff --git a/pycdlib/pycdlib.py b/pycdlib/pycdlib.py
+index 7d953ea4..fd7a0e04 100644
+--- a/pycdlib/pycdlib.py
++++ b/pycdlib/pycdlib.py
+@@ -6036,7 +6036,10 @@ class PyCdlib:
+ 
+             (udf_name, udf_parent) = self._udf_name_and_parent_from_path(udf_path_bytes)
+ 
+-            num_extents_to_remove = udf_parent.remove_file_ident_desc_by_name(udf_name,
++            # The identifiers are stored in the encoding of the File Identifier
++            # Descriptor, which only matches the UTF-8 path for ASCII names.
++            udf_ident = udf_parent.find_file_ident_desc_by_name(udf_name)
++            num_extents_to_remove = udf_parent.remove_file_ident_desc_by_name(udf_ident.fi,
+                                                                               self.logical_block_size)
+             # Remove space (if necessary) in the parent File Identifier
+             # Descriptor area.
+diff --git a/tests/integration/test_new.py b/tests/integration/test_new.py
+index deb58dab..ff8ce0bf 100644
+--- a/tests/integration/test_new.py
++++ b/tests/integration/test_new.py
+@@ -6627,6 +6627,31 @@ def test_new_udf_onefileonedir():
+ 
+     iso.close()
+ 
++# '\xe9' is stored as latin-1 and '\u65e5' as UTF-16.
++@pytest.mark.parametrize('name', ['caf\xe9', '\u65e5\u672c'])
++@pytest.mark.parametrize('reopen', [False, True])
++def test_new_udf_rm_directory_non_ascii(name, reopen):
++    iso = pycdlib.PyCdlib()
++    iso.new(udf='2.60')
++    iso.add_directory('/DIR1', udf_path='/' + name)
++    iso.add_directory('/DIR2', udf_path='/dir2')
++
++    if reopen:
++        out = io.BytesIO()
++        iso.write_fp(out)
++        iso.close()
++        iso.open_fp(out)
++
++    iso.rm_directory('/DIR1', udf_path='/' + name)
++
++    out = io.BytesIO()
++    iso.write_fp(out)
++    iso.close()
++
++    iso.open_fp(out)
++    assert(list(iso.walk(udf_path='/')) == [('/', ['dir2'], []), ('/dir2', [], [])])
++    iso.close()
++
+ def test_new_udf_rm_file():
+     iso = pycdlib.PyCdlib()
+     iso.new(udf='2.60')
+-- 
+2.45.1.windows.1
+
