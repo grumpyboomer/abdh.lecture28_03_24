@@ -26,7 +26,7 @@ or personal details, and never describe an unfixed security hole here.
 3. New candidates: one at a time, finished or rejected before starting the next.
 
 ## Rules for contributions
-- One open PR per project. At most 10 open in total. The next change of a project waits for the maintainer's answer.
+- One open PR per project. At most 15 open in total (raised from 10 by the user, 2026-12-23). The next change of a project waits for the maintainer's answer.
 - Before every PR: search open and closed PRs and issues for duplicates; read CONTRIBUTING, the PR template and any AI
   policy; confirm the base branch. If upstream changed the touched files since testing, test again.
 - Reproduce the bug on current upstream first. The regression test must fail without the fix, for the right reason.

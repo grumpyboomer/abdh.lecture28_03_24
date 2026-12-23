@@ -1,0 +1,61 @@
+diff --git a/tests/formats/dataclass/serializers/writers/test_native.py b/tests/formats/dataclass/serializers/writers/test_native.py
+index 6a7411e..ae78db9 100644
+--- a/tests/formats/dataclass/serializers/writers/test_native.py
++++ b/tests/formats/dataclass/serializers/writers/test_native.py
+@@ -7,7 +7,7 @@ from xsdata.formats.dataclass.models.generics import AnyElement
+ from xsdata.formats.dataclass.parsers import XmlParser
+ from xsdata.formats.dataclass.serializers import XmlSerializer
+ from xsdata.formats.dataclass.serializers.config import SerializerConfig
+-from xsdata.formats.dataclass.serializers.writers import XmlEventWriter
++from xsdata.formats.dataclass.serializers.writers import LxmlEventWriter, XmlEventWriter
+ 
+ 
+ class XmlEventWriterTests(TestCase):
+@@ -90,6 +90,26 @@ class XmlEventWriterTests(TestCase):
+         actual = self.serializer.render(obj)
+         self.assertEqual("<p>ab<e>u<f/>v</e></p>", actual)
+ 
++    def test_carriage_returns_are_preserved(self) -> None:
++        @dataclass
++        class Paragraph:
++            class Meta:
++                name = "p"
++
++            content: list[object] = field(metadata={"type": "Wildcard", "mixed": True})
++
++        self.serializer.config.xml_declaration = False
++        child = AnyElement(qname="any-child", text="\r<", tail="c\r\n")
++        obj = Paragraph(content=["a\r\nb\r", child])
++        actual = self.serializer.render(obj)
++        self.assertEqual(
++            "<p>a&#13;\nb&#13;<any-child>&#13;&lt;</any-child>c&#13;\n</p>\n", actual
++        )
++        self.assertEqual(obj, XmlParser().from_string(actual, Paragraph))
++
++        self.serializer.writer = LxmlEventWriter
++        self.assertEqual(actual, self.serializer.render(obj))
++
+     def test_encoding(self) -> None:
+         self.serializer.config.encoding = "ISO-8859-1"
+         x = make_dataclass("x", [("value", str)])
+diff --git a/xsdata/formats/dataclass/serializers/writers/native.py b/xsdata/formats/dataclass/serializers/writers/native.py
+index df72483..efd3f70 100644
+--- a/xsdata/formats/dataclass/serializers/writers/native.py
++++ b/xsdata/formats/dataclass/serializers/writers/native.py
+@@ -119,6 +119,14 @@ class XmlEventWriter(XmlWriter):
+             self.handler.ignorableWhitespace("\n")
+ 
+     def set_characters(self, data: str) -> None:
+-        """Write text and skip the next indentation, so mixed content stays intact."""
++        """Write text and skip the next indentation, so mixed content stays intact.
++
++        Carriage returns are written as character references, because
++        parsers read a literal one as a newline.
++        """
+         self.wrote_text = True
+-        self.handler.characters(data)
++        for index, part in enumerate(data.split("\r")):
++            if index:
++                # characters() would escape the ampersand, this method does not
++                self.handler.ignorableWhitespace("&#13;")
++            self.handler.characters(part)

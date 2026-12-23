@@ -16,7 +16,7 @@ This uses `order=0`, the nearest pixel, in `prepare_mask_on_grid` and in the fou
 
 Existing results can change slightly for boolean masks as well: when the window centres lie between two pixels (odd window sizes), vectors at the edge of the mask can now be masked that were not before.
 
-`openpiv/test`: 312 passed, 4 skipped on Windows with Python 3.13. `test_package_version_matches_metadata` fails with and without this change, because I ran the tests without installing the package. Two of the four new cases (float32 and float64) fail without the change.
+`openpiv/test`: 312 passed, 4 skipped on Windows with Python 3.13. `test_package_version_matches_metadata` fails with and without this change, because I ran the tests without installing the package. Three of the four new cases (bool, float32 and float64) fail without the change; the bool case fails because of the edge effect described above.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
 

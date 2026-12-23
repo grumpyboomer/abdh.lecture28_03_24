@@ -1,19 +1,3 @@
-From 2c0bbbfa7bef4f58c5786e45eb34caa52e876815 Mon Sep 17 00:00:00 2001
-From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
-Date: Wed, 23 Dec 2026 01:00:18 +0300
-Subject: [PATCH] Fix image masks of float type masking too many vectors
-
-The mask was interpolated with cubic splines, which overshoot next to the
-edges of the mask.  Every value other than exactly 0 was then taken as
-masked.  Use the nearest pixel instead, for all types of masks.
-
-Co-Authored-By: Claude Code <noreply@anthropic.com>
----
- openpiv/preprocess.py           |  2 +-
- openpiv/test/test_preprocess.py | 12 ++++++++++++
- openpiv/windef.py               |  8 ++++----
- 3 files changed, 17 insertions(+), 5 deletions(-)
-
 diff --git a/openpiv/preprocess.py b/openpiv/preprocess.py
 index d37dfae..7ae25eb 100644
 --- a/openpiv/preprocess.py
@@ -28,23 +12,25 @@ index d37dfae..7ae25eb 100644
  
  def normalize_array(array, axis = None):
 diff --git a/openpiv/test/test_preprocess.py b/openpiv/test/test_preprocess.py
-index 42a8d59..9039626 100644
+index 42a8d59..773df9c 100644
 --- a/openpiv/test/test_preprocess.py
 +++ b/openpiv/test/test_preprocess.py
-@@ -473,6 +473,18 @@ def test_prepare_mask_on_grid():
+@@ -473,6 +473,20 @@ def test_prepare_mask_on_grid():
      assert grid_mask.dtype == bool
  
  
 +@pytest.mark.parametrize("dtype", [bool, np.uint8, np.float32, np.float64])
 +def test_prepare_mask_on_grid_dtype(dtype):
 +    """The masked grid points must not depend on the type of the mask"""
-+    mask = np.zeros((128, 128), dtype=dtype)
-+    mask[40:80, 40:80] = 1
-+    x, y = np.meshgrid(np.arange(8, 128, 16), np.arange(8, 128, 16))
++    mask = np.zeros((96, 128), dtype=dtype)
++    mask[20:50, 70:110] = 1
++    # Points between the pixels, some of them next to the edges of the mask
++    x, y = np.meshgrid(np.arange(1.7, 127, 4), np.arange(3.3, 95, 4))
 +
 +    grid_mask = prepare_mask_on_grid(x, y, mask)
 +
-+    np.testing.assert_array_equal(grid_mask, mask[y, x].astype(bool))
++    nearest = mask[np.rint(y).astype(int), np.rint(x).astype(int)]
++    np.testing.assert_array_equal(grid_mask, nearest.astype(bool))
 +
 +
  def test_prepare_mask_from_polygon():
@@ -90,6 +76,3 @@ index 8e9bc5d..2d4b660 100644
      else:
          grid_mask = np.zeros_like(u, dtype=bool)
  
--- 
-2.45.1.windows.1
-
