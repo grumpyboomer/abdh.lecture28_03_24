@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 13:08 UTC. Submitted 30 · Merged 15 · Pending review 14 · Closed 1 · Ready, waiting 9 · Discuss first 6 · Needs the user 2
+Updated 2026-12-24 14:25 UTC. Submitted 31 · Merged 15 · Pending review 15 · Closed 1 · Ready, waiting 9 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -32,6 +32,7 @@ Updated 2026-12-24 13:08 UTC. Submitted 30 · Merged 15 · Pending review 14 · 
 | xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | **merged** 2026-12-24 11:12 | |
 | xsdata | [#1344](https://github.com/tefra/xsdata/pull/1344) | XML parser ignores wrong fixed elements, picks the wrong union class | **merged** 2026-12-24 12:17 | |
 | xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | nillable lost for user-defined simple types | open 2026-12-24 | fix/empty-tokens-lists |
+| diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open 2026-12-24 14:20 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
@@ -81,6 +82,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | xsdata | fix/fixed-elements | 817710a (on main e747e4a) |
 | xsdata | fix/xml-date-comparisons | ae824e4 (on main 658d410) |
 | xsdata | fix/xml-period-hash | f279c15 (on main 829e3da) |
+| diffpy.structure | fix/pdb-cartesian-frame | 71d47e1 (on main b52b62e) |
 | python-can-isotp | fix/single-frame-min-length | ca493cc (on v2.x 6ee0355) |
 | f90nml | fix/sorted-indices | 73cbfe0 (on main c96cbeb) |
 | f90nml | fix/backslash-quote | 33e70cb (on main c96cbeb) |
