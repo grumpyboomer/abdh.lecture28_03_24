@@ -1,0 +1,127 @@
+From 976b298c198c2f76c5e9790f405a7258151f4d45 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:07:58 +0300
+Subject: [PATCH] fix(parser): keep bytes, formatted and nil values in mixed
+ content
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tests/formats/dataclass/test_round_trip.py    | 30 +++++++++++++++++++
+ .../dataclass/parsers/nodes/element.py        | 21 +++++++++----
+ 2 files changed, 46 insertions(+), 5 deletions(-)
+
+diff --git a/tests/formats/dataclass/test_round_trip.py b/tests/formats/dataclass/test_round_trip.py
+index 1f6f542..e3813f8 100644
+--- a/tests/formats/dataclass/test_round_trip.py
++++ b/tests/formats/dataclass/test_round_trip.py
+@@ -2,6 +2,7 @@
+ 
+ from collections.abc import Callable
+ from dataclasses import dataclass, field
++from datetime import date
+ from enum import Enum
+ from typing import Any
+ 
+@@ -22,6 +23,7 @@ from xsdata.formats.dataclass.serializers import (
+     PycodeSerializer,
+     XmlSerializer,
+ )
++from xsdata.formats.dataclass.serializers.config import SerializerConfig
+ 
+ 
+ class Range(Enum):
+@@ -159,3 +161,31 @@ def test_absent_nillable_tokens() -> None:
+ 
+     for obj in (absent, Item(ints=[1, 2])):
+         assert JsonParser().from_string(JsonSerializer().render(obj), Item) == obj
++
++
++def test_mixed_content_choices() -> None:
++    @dataclass
++    class Mixed:
++        content: list[object] = field(
++            default_factory=list,
++            metadata={
++                "type": "Wildcard",
++                "namespace": "##any",
++                "mixed": True,
++                "choices": (
++                    {"name": "hex", "type": bytes, "format": "base16"},
++                    {"name": "date", "type": date, "format": "%d/%m/%Y"},
++                    {"name": "num", "type": int, "nillable": True},
++                ),
++            },
++        )
++
++    xml = (
++        "<Mixed>a<hex>0AFF</hex>b<date>24/12/2026</date><num>1</num>"
++        '<num xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>'
++        "</Mixed>"
++    )
++    config = SerializerConfig(xml_declaration=False)
++    obj = XmlParser().from_string(xml, Mixed)
++
++    assert XmlSerializer(config=config).render(obj).strip() == xml
+diff --git a/xsdata/formats/dataclass/parsers/nodes/element.py b/xsdata/formats/dataclass/parsers/nodes/element.py
+index adb91a1..f974cd8 100644
+--- a/xsdata/formats/dataclass/parsers/nodes/element.py
++++ b/xsdata/formats/dataclass/parsers/nodes/element.py
+@@ -1,6 +1,5 @@
+ from __future__ import annotations
+ 
+-from itertools import starmap
+ from typing import Any
+ 
+ from xsdata.exceptions import ParserError
+@@ -12,7 +11,7 @@ from xsdata.formats.dataclass.parsers.config import ParserConfig
+ from xsdata.formats.dataclass.parsers.mixins import XmlNode
+ from xsdata.formats.dataclass.parsers.utils import ParserUtils, PendingCollection
+ from xsdata.logger import logger
+-from xsdata.models.enums import DataType, Namespace
++from xsdata.models.enums import DataType, Namespace, QNames
+ from xsdata.utils.namespaces import target_uri
+ 
+ 
+@@ -390,16 +389,23 @@ class ElementNode(XmlNode):
+         """
+         pos = self.position
+         params[var.name] = PendingCollection(
+-            starmap(self.prepare_generic_value, objects[pos:]), var.factory
++            (
++                self.prepare_generic_value(qname, value, var)
++                for qname, value in objects[pos:]
++            ),
++            var.factory,
+         )
+         del objects[pos:]
+ 
+-    def prepare_generic_value(self, qname: str | None, value: Any) -> Any:
++    def prepare_generic_value(
++        self, qname: str | None, value: Any, var: XmlVar | None = None
++    ) -> Any:
+         """Wrap primitive text nodes in a generic element.
+ 
+         Args:
+             qname: The qualified name of the element
+             value: The parsed object
++            var: The wildcard var instance, if its choices parsed the value
+ 
+         Returns:
+             The original parsed value if it's a data class, or
+@@ -407,7 +413,12 @@ class ElementNode(XmlNode):
+         """
+         if qname and not self.context.class_type.is_model(value):
+             any_factory = self.context.class_type.any_element
+-            value = any_factory(qname=qname, text=converter.serialize(value))
++            choice = var.find_choice(qname) if var else None
++            if choice and choice.nillable and value is None:
++                return any_factory(qname=qname, attributes={QNames.XSI_NIL: "true"})
++
++            text = converter.serialize(value, format=choice.format if choice else None)
++            value = any_factory(qname=qname, text=text)
+ 
+         return value
+ 
+-- 
+2.45.1.windows.1
+

@@ -1,0 +1,96 @@
+From a5d2c905489960c8406193706840129b31f48ede Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:12:19 +0300
+Subject: [PATCH] fix(serializer): write required attributes with empty lists
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tests/formats/dataclass/test_filters.py        |  6 ++++++
+ tests/formats/dataclass/test_round_trip.py     | 17 +++++++++++++++++
+ xsdata/formats/dataclass/filters.py            |  2 +-
+ xsdata/formats/dataclass/serializers/mixins.py | 12 +++++++-----
+ 4 files changed, 31 insertions(+), 6 deletions(-)
+
+diff --git a/tests/formats/dataclass/test_filters.py b/tests/formats/dataclass/test_filters.py
+index 5b10ee0..cdb1d8f 100644
+--- a/tests/formats/dataclass/test_filters.py
++++ b/tests/formats/dataclass/test_filters.py
+@@ -399,6 +399,12 @@ class FiltersTests(FactoryTestCase):
+         attr.restrictions.min_occurs = 0
+         self.assertNotIn("required", self.filters.field_metadata(self.obj, attr, None))
+ 
++        attr.tag = Tag.ATTRIBUTE
++        self.assertNotIn("required", self.filters.field_metadata(self.obj, attr, None))
++
++        attr.restrictions.min_occurs = 1
++        self.assertTrue(self.filters.field_metadata(self.obj, attr, None)["required"])
++
+     @mock.patch.object(Filters, "field_default_value")
+     def test_field_definition_with_restriction_pattern(
+         self, mock_field_default_value
+diff --git a/tests/formats/dataclass/test_round_trip.py b/tests/formats/dataclass/test_round_trip.py
+index 1f6f542..9ca727c 100644
+--- a/tests/formats/dataclass/test_round_trip.py
++++ b/tests/formats/dataclass/test_round_trip.py
+@@ -159,3 +159,20 @@ def test_absent_nillable_tokens() -> None:
+ 
+     for obj in (absent, Item(ints=[1, 2])):
+         assert JsonParser().from_string(JsonSerializer().render(obj), Item) == obj
++
++
++def test_empty_tokens_attributes() -> None:
++    @dataclass
++    class Item:
++        a: list[int] = field(
++            default_factory=list,
++            metadata={"type": "Attribute", "tokens": True, "required": True},
++        )
++        b: list[int] = field(
++            default_factory=list,
++            metadata={"type": "Attribute", "tokens": True},
++        )
++
++    xml = XmlSerializer().render(Item())
++    assert '<Item a=""/>' in xml
++    assert XmlParser().from_string(xml, Item) == Item()
+diff --git a/xsdata/formats/dataclass/filters.py b/xsdata/formats/dataclass/filters.py
+index 83eb872..2f840c5 100644
+--- a/xsdata/formats/dataclass/filters.py
++++ b/xsdata/formats/dataclass/filters.py
+@@ -486,7 +486,7 @@ class Filters:
+ 
+         if (
+             attr.is_tokens
+-            and attr.is_element
++            and (attr.is_element or attr.is_attribute)
+             and not attr.is_list
+             and not attr.is_nillable
+             and not attr.is_optional
+diff --git a/xsdata/formats/dataclass/serializers/mixins.py b/xsdata/formats/dataclass/serializers/mixins.py
+index 0f77ef5..e785b98 100644
+--- a/xsdata/formats/dataclass/serializers/mixins.py
++++ b/xsdata/formats/dataclass/serializers/mixins.py
+@@ -1073,13 +1073,15 @@ class EventGenerator:
+         for var in meta.get_attribute_vars():
+             if var.is_attribute:
+                 value = getattr(obj, var.name)
+-                if (
+-                    value is None
+-                    or (not value and collections.is_array(value))
+-                    or (ignore_optionals and var.is_optional(value))
+-                ):
++                if value is None or (ignore_optionals and var.is_optional(value)):
+                     continue
+ 
++                if not value and collections.is_array(value):
++                    if not var.required:
++                        continue
++
++                    value = ""
++
+                 yield var.qname, cls.encode_primitive(value, var)
+             else:
+                 for key, val in getattr(obj, var.name, EMPTY_MAP).items():
+-- 
+2.45.1.windows.1
+

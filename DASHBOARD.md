@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 15:20 UTC. Submitted 33 · Merged 17 · Pending review 15 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
+Updated 2026-12-24 15:18 UTC. Submitted 33 · Merged 17 · Pending review 15 · Closed 1 · Ready, waiting 11 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Updated 2026-12-24 15:20 UTC. Submitted 33 · Merged 17 · Pending review 15 · 
 | xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | **merged** 2026-12-24 11:12 | |
 | xsdata | [#1344](https://github.com/tefra/xsdata/pull/1344) | XML parser ignores wrong fixed elements, picks the wrong union class | **merged** 2026-12-24 12:17 | |
 | xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | keep nillable for elements of user-defined simple types | **merged** 2026-12-24 14:49 | |
-| xsdata | [#1348](https://github.com/tefra/xsdata/pull/1348) | write empty tokens lists of repeated elements | open 2026-12-24 | xml-date-comparisons (discuss first) |
+| xsdata | [#1348](https://github.com/tefra/xsdata/pull/1348) | write empty tokens lists of repeated elements | open 2026-12-24, requested change made, waiting for tefra | fix/mixed-content-values, fix/required-tokens-attributes, fix/single-choice-tokens; xml-date-comparisons (discuss first) |
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open 2026-12-24 14:20 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
