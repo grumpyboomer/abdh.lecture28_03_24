@@ -44,6 +44,7 @@ Updated 2026-12-24 12:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
+- **xsdata, nillable lost for named simple types** (run-20261224T124423Z, main 464b281, branch fix/nillable-simple-types, not pushed yet): codegen drops `nillable="true"` of an element whose type is a user-defined simpleType (`copy_attribute_properties` in process_attributes_types.py), so a nil element reads as '' and is written as invalid XML. Needs also typing.py to accept `list[list[X] | None]` (already emitted for xs:NMTOKENS, rejected at runtime) and the serializer to write nothing for an empty outer list. No duplicate found (searched nillable).
 None. Eight ready changes wait: seven behind an open PR of the same project, and python-metar (see Next actions 3).
 
 ## Prepared by this agent
@@ -149,6 +150,8 @@ None. Eight ready changes wait: seven behind an open PR of the same project, and
 | webvtt-py (master 038f902) | 15000 random WebVTT documents (cue tags, references, timestamp tags, settings, regions, styles, notes) through vtt write/read, SRT (with and without formatting) and SBV, validate, shift with tags there and back; 1500 for change_framerate/sync with tags, slice_segments/segment files and iter_slice clip: no bug. Only SRT's lack of escaping (`&lt;b&gt;` written as `<b>`) and empty first lines, both inherent to SRT. Many outside agents already mine it |
 | python-json-patch (master 5b0b1e1) | 20000 random patches (all 6 ops, escaped and odd keys, bad indexes, `-`) compared with an own RFC 6902 reference applier: results and errors agree. 15000 random diff/apply/string round trips (JsonPatch and JsonPatchWithAppend, with and without optimization): no bug. Already has hypothesis property tests |
 | pyjson5 (main 785b804) | 18000 random dumps/loads round trips (ensure_ascii, quote_keys, trailing_commas, indent, separators, sort_keys, all quote styles; unicode, lone surrogates, reserved words) and ~100 targeted checks (non-str keys, allow_nan, skipkeys, duplicate keys, hooks, parse_*, escapes, identifiers, circular refs, duck typing, json.dumps compatibility): no bug. Only adjacent surrogate halves joining on read (same as json). Docstring of dumps says `allow_duplicate_keys=False` writes the last entry, another line says it raises (it raises): too small. Also many outside agents already mine it |
+| canmatrix `.xls` leads | 10 open outside PRs on 2026-12-24, #996 fixes the factor digits; high duplicate risk |
+| fastavro invalid UUID strings (also in unions) | Issue #838, someone else's open PR #860 covers it |
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
