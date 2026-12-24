@@ -25,9 +25,9 @@ A required attribute of an `xs:list` type may be empty, but it is dropped when t
 - Classes generated before need to be generated again to get the fix.
 - 2378717 limited `required` to elements. If that was on purpose for attributes, tell me and I'll look for another way.
 
-I found this with random schemas: generate the classes, parse documents that lxml validates, and write them. 8 of 299 schemas had a missing required attribute before and 1 after; the other results are the same. The remaining one is a different problem: elements with `xsi:nil="true"` lose their attributes, see #1349.
+I found this with random schemas (run on b386125, not repeated since): generate the classes, parse documents that lxml validates, and write them. 8 of 299 schemas had a missing required attribute before and 1 after; the other results are the same. The remaining one is a different problem: elements with `xsi:nil="true"` lost their attributes.
 
-Tests on Windows with Python 3.13, on b386125: `tests` has 1400 passed, 23 skipped. The new tests fail without the change. ruff is clean. I have not run the samples or the W3C suite, and the generated samples may need an update.
+Tests on Windows with Python 3.13, on 2e540f6: `tests` and the docs doctests have 1416 passed, 23 skipped. The two new tests fail without the change. ruff is clean. I have not run the samples or the W3C suite, and the generated samples may need an update.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
 

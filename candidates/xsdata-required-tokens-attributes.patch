@@ -1,4 +1,4 @@
-From a5d2c905489960c8406193706840129b31f48ede Mon Sep 17 00:00:00 2001
+From fd25a04a787083ca7f813dadd25af89b4049290f Mon Sep 17 00:00:00 2001
 From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
 Date: Thu, 24 Dec 2026 18:12:19 +0300
 Subject: [PATCH] fix(serializer): write required attributes with empty lists
@@ -12,7 +12,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  4 files changed, 31 insertions(+), 6 deletions(-)
 
 diff --git a/tests/formats/dataclass/test_filters.py b/tests/formats/dataclass/test_filters.py
-index 5b10ee0..cdb1d8f 100644
+index b90a1ac..41aa864 100644
 --- a/tests/formats/dataclass/test_filters.py
 +++ b/tests/formats/dataclass/test_filters.py
 @@ -399,6 +399,12 @@ class FiltersTests(FactoryTestCase):
@@ -29,13 +29,13 @@ index 5b10ee0..cdb1d8f 100644
      def test_field_definition_with_restriction_pattern(
          self, mock_field_default_value
 diff --git a/tests/formats/dataclass/test_round_trip.py b/tests/formats/dataclass/test_round_trip.py
-index 1f6f542..9ca727c 100644
+index e3813f8..a6be1cd 100644
 --- a/tests/formats/dataclass/test_round_trip.py
 +++ b/tests/formats/dataclass/test_round_trip.py
-@@ -159,3 +159,20 @@ def test_absent_nillable_tokens() -> None:
+@@ -189,3 +189,20 @@ def test_mixed_content_choices() -> None:
+     obj = XmlParser().from_string(xml, Mixed)
  
-     for obj in (absent, Item(ints=[1, 2])):
-         assert JsonParser().from_string(JsonSerializer().render(obj), Item) == obj
+     assert XmlSerializer(config=config).render(obj).strip() == xml
 +
 +
 +def test_empty_tokens_attributes() -> None:
@@ -54,7 +54,7 @@ index 1f6f542..9ca727c 100644
 +    assert '<Item a=""/>' in xml
 +    assert XmlParser().from_string(xml, Item) == Item()
 diff --git a/xsdata/formats/dataclass/filters.py b/xsdata/formats/dataclass/filters.py
-index 83eb872..2f840c5 100644
+index 8b8abcc..99c49be 100644
 --- a/xsdata/formats/dataclass/filters.py
 +++ b/xsdata/formats/dataclass/filters.py
 @@ -486,7 +486,7 @@ class Filters:
@@ -67,10 +67,10 @@ index 83eb872..2f840c5 100644
              and not attr.is_nillable
              and not attr.is_optional
 diff --git a/xsdata/formats/dataclass/serializers/mixins.py b/xsdata/formats/dataclass/serializers/mixins.py
-index 0f77ef5..e785b98 100644
+index b67a9b3..c9a688c 100644
 --- a/xsdata/formats/dataclass/serializers/mixins.py
 +++ b/xsdata/formats/dataclass/serializers/mixins.py
-@@ -1073,13 +1073,15 @@ class EventGenerator:
+@@ -1078,13 +1078,15 @@ class EventGenerator:
          for var in meta.get_attribute_vars():
              if var.is_attribute:
                  value = getattr(obj, var.name)

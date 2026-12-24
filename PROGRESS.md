@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-24 14:25 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-24 16:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -28,7 +28,7 @@ Updated 2026-12-24 14:25 UTC. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209. Nothing for us to do.
 
 ## Next actions
-0. **Check xsdata #1350 and biotite #1250 first** (both maintainers answer within a day). 15 of 15 slots are taken. #1348 merged 2026-12-24 15:16 UTC. After #1350 is merged, open one xsdata PR at a time, rebased on main and retested: fix/required-tokens-attributes, then fix/single-choice-tokens (texts in `candidates/xsdata-*.md`; update the numbers in them; only test_round_trip.py conflicts). Nil elements losing their attributes: tefra does that in their own #1349, leave it alone.
+0. **Check xsdata #1352 and biotite #1250 first** (both maintainers answer within a day). 15 of 15 slots are taken. After #1352 is answered: open xsdata fix/single-choice-tokens (text in `candidates/xsdata-single-choice-tokens.md`), rebased and retested; only test_round_trip.py conflicts (keep both tests).
 1. Check the open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. New on 2026-12-23 17:30 UTC: OpenPIV #388, f90nml #201, avwx-engine #95, python-can-isotp #163 (pylessard: looks like a legitimate fix, will check it against the standard by the end of December; just wait). Also pycdlib #220 (CI waits for approval; once run, check it: the genisoimage tests could not run here). Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. npTDMS #397 was opened 2026-12-23 03:05 UTC: check its CI (macOS, Linux, Windows, py311-314, pycodestyle). Check CI on python-osc #207 and python-hl7 #146 when approved (pynrrd #186 is green). Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. The limit is **15 open PRs, one per project** (raised from 10 by the user, 2026-12-23); 15 are open. When a slot is free, open python-metar fix/missing-wind-direction, but only once its maintainers have answered some of the six outside PRs from 12-21 December (#217 to #222); it is a wording change, do not add to that pile. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii (after #220), npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
@@ -48,6 +48,7 @@ Updated 2026-12-24 14:25 UTC. Read `agent/INSTRUCTIONS.md` first.
 None.  Nine ready changes wait: eight behind an open PR of the same project, and python-metar (see Next actions 3).
 
 ## Prepared by this agent
+- **xsdata #1352, fix/required-tokens-attributes** (opened 2026-12-24 16:00 UTC, base main 2e540f6, commit fd25a04). Rebased; full suite with docs doctests 1416 passed, 23 skipped; exactly its 2 new tests fail without the fix; ruff clean; mypy only reports missing lxml stubs. The example in the text generated, parsed, written and validated with lxml: invalid before, valid after. The random schemas were not repeated (the text says so). Duplicates searched (required tokens, empty list/required/empty/tokens attribute): #902 is the related older decision, #230 about strings.
 - **diffpy.structure #209, fix/pdb-cartesian-frame** (opened 2026-12-24 14:20 UTC, base main b52b62e, commit 71d47e1). PDB files of non-orthogonal cells were read and written in diffpy's own orientation (c along z) without SCALE, and ANISOU (Cartesian) was copied to and from the lattice-frame U. Full suite 244 passed; the 3 new tests fail without the fix; compared with gemmi for 3000 random structures in both directions: all 2310 non-orthogonal ones wrong before, 0 after. black 26.5.1 (not compiled), flake8, isort, docformatter, codespell clean on the changed files. Duplicates searched (PDB, SCALE, ANISOU, orientation): none. Text: `candidates/diffpy-structure-pdb-frame.*`. pre-commit.ci green; "Tests on PR" waits for approval; "Check for News" ends in startup_failure, as it did on the merged outside PR #208. Style there: tests carry "C1: case, expected outcome" comments, and each PR a file in news/.
   - Leads there, found by reading only, not reproduced: the .vesta writer and reader (p_vesta.py) put the cell in STRUC and atoms in COORD, while real VESTA files seem to use CELLP and STRUC; the PDB writer puts fractional `sigxyz` into SIGATM although the reader converts it from Cartesian; writing an xcfg structure that was read with a Uiso auxiliary may look for a missing attribute `a.Uiso`.
   - How to test: `pip install --target ../l`, copy src/diffpy/structure into ../l/diffpy (the namespace package does not extend over two paths). Pure pytokens for black: `pip download --platform any --abi none --only-binary :all: pytokens`.
@@ -167,6 +168,7 @@ None.  Nine ready changes wait: eight behind an open PR of the same project, and
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
+- xsdata #1350: approved and **merged** by tefra 2026-12-24 15:40 UTC (no comment).
 - xsdata #1344: approved and **merged** by tefra 2026-12-24 12:17 UTC (no comment).
 - fastavro #941: **merged** by scottbelden 2026-12-24 12:35 UTC (no comment).
 - OpenPIV #388: APPROVED 11:50 UTC only by the sourcery-ai bot, no maintainer yet.
@@ -191,6 +193,7 @@ None.  Nine ready changes wait: eight behind an open PR of the same project, and
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-24 16:05 (run-20261224T154427Z): xsdata #1350 merged, opened #1352. Other 14 PRs open, mergeable, no new comments, reviews or failures. OpenPIV #406 (overlaps our #388) still open.
 - 2026-12-24 15:20 (desktop-20261224d): xsdata #1348 approved and merged. Opened #1350 (mixed content values), also tested together with tefra's #1349. 15 open.
 - 2026-12-24 15:18 (desktop-20261224c): changed xsdata #1348 as tefra asked. Prepared three more xsdata fixes (fork branches pushed, no PR). Each was compared with main on the same 299 random schemas. All 15 open PRs mergeable, no failing checks at 15:02 UTC. Read the developers' emails: nothing unanswered.
 - 2026-12-24 14:25 (run-20261224T134424Z): the 14 PRs open, mergeable, no new comments, reviews or failures. Surveyed about 100 projects, rejected music21 (agent policy), opened diffpy.structure #209. 15 open. Upstream of the queued changes unchanged, except xsdata (tests not rerun). Survey leads with few open PRs and recent outside merges, not looked at: svglib, h5netcdf, hgvs, pyexcel, recurring-ical-events, pyxcp (no AI rule found in the first five's CONTRIBUTING, templates or README; pyxcp not checked). Released.
