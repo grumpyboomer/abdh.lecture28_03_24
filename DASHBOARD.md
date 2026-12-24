@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-23 19:10 UTC. Submitted 27 · Merged 11 · Pending review 15 · Closed 1 · Ready, waiting 8 · Discuss first 7 · Needs the user 2
+Updated 2026-12-24 10:20 UTC. Submitted 28 · Merged 12 · Pending review 15 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -28,7 +28,8 @@ Updated 2026-12-23 19:10 UTC. Submitted 27 · Merged 11 · Pending review 15 · 
 | f90nml | [#201](https://github.com/marshallward/f90nml/pull/201) | sorted output loses array indices | open 2026-12-23 17:15 | fix/backslash-quote |
 | avwx-engine | [#95](https://github.com/avwx-rest/avwx-engine/pull/95) | clouds of unknown height read as "Sky clear" | open 2026-12-23 17:15 | fix/pirep-previous-day |
 | xsdata | [#1325](https://github.com/tefra/xsdata/pull/1325) | carriage returns lost without lxml | **merged** 2026-12-23 18:17 | |
-| xsdata | [#1330](https://github.com/tefra/xsdata/pull/1330) | XmlPeriod is not hashable | open 2026-12-23 18:50, CI green | fix/xml-date-comparisons (discuss first) |
+| xsdata | [#1330](https://github.com/tefra/xsdata/pull/1330) | XmlPeriod is not hashable | **merged** 2026-12-23 19:09 | |
+| xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | draft 2026-12-24, asks the maintainer to agree to a changed assertion | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
@@ -37,7 +38,7 @@ Ready, no PR yet (limit: 15 open, one per project): python-metar fix/missing-win
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
 Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
-collisions, trimesh sweep twist, xsdata XmlDate comparisons (after #1330).
+collisions, trimesh sweep twist.
 
 Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on PR #2's branch.
 
@@ -73,7 +74,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | npTDMS | fix/mixed-number-lists | a088ecbcdd (on master e236ab7) |
 | OpenPIV | fix/float-mask | 9df735e (on master abd7c9c) |
 | xsdata | fix/native-writer-carriage-return | see #1325 (on main 255060e) |
-| xsdata | fix/xml-date-comparisons | 48ad744 (on main 829e3da) |
+| xsdata | fix/xml-date-comparisons | 9f0ebbd (on main 658d410) |
 | xsdata | fix/xml-period-hash | f279c15 (on main 829e3da) |
 | python-can-isotp | fix/single-frame-min-length | ca493cc (on v2.x 6ee0355) |
 | f90nml | fix/sorted-indices | 73cbfe0 (on main c96cbeb) |

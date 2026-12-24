@@ -22,7 +22,7 @@ XmlDate.from_string("2001-01-02+14:00") < XmlDate.from_string("2001-01-01-14:00"
 - Two enum members with the same start become aliases, as #1307 describes for `XmlDateTime`.
 - Comparing is slower than with the plain tuple, about 1.7 times the time of `XmlDateTime`.
 
-Checked against Python's aware `datetime` on 100,000 random pairs: 1,210 were wrong before, 0 now. Full test suite on Windows with Python 3.13: 1383 passed and 23 skipped. `ruff` is clean.
+Checked against aware Python `datetime` objects on 100,000 random pairs (dates without an offset counted as UTC): before, 1,749 compared wrong and 2,383 raised `TypeError`; now none do. Full test suite with the docs doctests on Windows, Python 3.13: 1388 passed and 23 skipped. The changed test fails without the fix. `ruff` is clean, and `mypy` 1.18.2 is clean on `datatype.py`.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
 
