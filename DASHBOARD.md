@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 14:25 UTC. Submitted 31 · Merged 15 · Pending review 15 · Closed 1 · Ready, waiting 9 · Discuss first 6 · Needs the user 2
+Updated 2026-12-24 15:20 UTC. Submitted 33 · Merged 17 · Pending review 15 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Updated 2026-12-24 14:25 UTC. Submitted 31 · Merged 15 · Pending review 15 · 
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | **merged** 2026-12-23 10:12 | |
 | pyulog | [#138](https://github.com/PX4/pyulog/pull/138) | write_ulog: char bytes > 0x7f, array info values | open, CI green | |
 | wfdb-python | [#1012](https://github.com/MIT-LCP/wfdb-python/pull/1012) | read_wav divides samples by 32, misreads 8-bit files | **merged** 2026-12-22 17:12 (approved by tompollard) | |
-| python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
+| python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | **merged** 2026-12-24 14:31 | |
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | **merged** 2026-12-23 02:49 | |
 | pynrrd | [#186](https://github.com/mhe/pynrrd/pull/186) | key/value escapes (backslash, newline) | open, CI green | |
 | fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | **merged** 2026-12-24 12:35 | |
@@ -31,7 +31,9 @@ Updated 2026-12-24 14:25 UTC. Submitted 31 · Merged 15 · Pending review 15 · 
 | xsdata | [#1330](https://github.com/tefra/xsdata/pull/1330) | XmlPeriod is not hashable | **merged** 2026-12-23 19:09 | |
 | xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | **merged** 2026-12-24 11:12 | |
 | xsdata | [#1344](https://github.com/tefra/xsdata/pull/1344) | XML parser ignores wrong fixed elements, picks the wrong union class | **merged** 2026-12-24 12:17 | |
-| xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | nillable lost for user-defined simple types | open 2026-12-24 | fix/empty-tokens-lists |
+| xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | keep nillable for elements of user-defined simple types | **merged** 2026-12-24 14:49 | |
+| xsdata | [#1348](https://github.com/tefra/xsdata/pull/1348) | write empty tokens lists of repeated elements | open 2026-12-24 | xml-date-comparisons (discuss first) |
+| biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open 2026-12-24 14:20 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |

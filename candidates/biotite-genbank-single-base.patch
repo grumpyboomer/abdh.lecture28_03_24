@@ -1,0 +1,55 @@
+From 24d17d8f17a5efe7e9974e900b69cb144c1e2b03 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 17:53:48 +0300
+Subject: [PATCH] Keep defects of single base locations when writing GenBank
+ files
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/biotite/sequence/io/genbank/annotation.py |  3 ++-
+ tests/sequence/test_genbank.py                | 15 +++++++++++++++
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/src/biotite/sequence/io/genbank/annotation.py b/src/biotite/sequence/io/genbank/annotation.py
+index b3ab02c..f0cd380 100644
+--- a/src/biotite/sequence/io/genbank/annotation.py
++++ b/src/biotite/sequence/io/genbank/annotation.py
+@@ -267,7 +267,8 @@ def _convert_to_loc_string(locs: Iterable[Location]) -> str:
+             loc_first_str = "<" + loc_first_str
+         if loc.defect & Location.Defect.BEYOND_RIGHT:
+             loc_last_str = ">" + loc_last_str
+-        if loc.first == loc.last:
++        if loc.first == loc.last and not loc.defect & Location.Defect.BEYOND_RIGHT:
++            # '>' is only written for the last position of a range
+             loc_string = loc_first_str
+         elif loc.defect & Location.Defect.UNK_LOC:
+             loc_string = loc_first_str + "." + loc_last_str
+diff --git a/tests/sequence/test_genbank.py b/tests/sequence/test_genbank.py
+index 09a6ecf..28c11db 100644
+--- a/tests/sequence/test_genbank.py
++++ b/tests/sequence/test_genbank.py
+@@ -243,6 +243,21 @@ def _random_qualifier_value(seed):
+     return "".join(rng.choice(list('ab"/= '), size=rng.integers(1, 30))).strip()
+ 
+ 
++@pytest.mark.parametrize("defect", ["BEYOND_LEFT", "BEYOND_RIGHT"])
++def test_single_base_location_roundtrip(defect):
++    """
++    The location of a single base should still extend beyond the sequence,
++    after it is written into a GenBank file and read again.
++    """
++    loc = seq.Location(300, 300, defect=seq.Location.Defect[defect])
++    ref_annotation = seq.Annotation([seq.Feature("gene", [loc])])
++
++    gb_file = gb.GenBankFile()
++    gb.set_annotation(gb_file, ref_annotation)
++
++    assert gb.get_annotation(gb_file) == ref_annotation
++
++
+ @pytest.mark.parametrize(
+     "qual",
+     [
+-- 
+2.45.1.windows.1
+
