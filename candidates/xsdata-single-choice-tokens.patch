@@ -1,4 +1,4 @@
-From 3bf301a5b0f245966389b969d94cc17c57c74c19 Mon Sep 17 00:00:00 2001
+From 4f58ac90fc3729c207a99d090f8c52a105b16494 Mon Sep 17 00:00:00 2001
 From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
 Date: Thu, 24 Dec 2026 18:12:49 +0300
 Subject: [PATCH] fix(serializer): write tokens of compound fields without a
@@ -13,10 +13,10 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  4 files changed, 34 insertions(+), 2 deletions(-)
 
 diff --git a/tests/formats/dataclass/serializers/test_mixins.py b/tests/formats/dataclass/serializers/test_mixins.py
-index 316dee8..c722f8a 100644
+index 537b125..51139c2 100644
 --- a/tests/formats/dataclass/serializers/test_mixins.py
 +++ b/tests/formats/dataclass/serializers/test_mixins.py
-@@ -984,6 +984,7 @@ class EventGeneratorTests(TestCase):
+@@ -992,6 +992,7 @@ class EventGeneratorTests(TestCase):
          var = XmlVarFactory.create(
              xml_type=XmlType.ELEMENTS,
              name="compound",
@@ -25,13 +25,13 @@ index 316dee8..c722f8a 100644
                  "a": XmlVarFactory.create(
                      xml_type=XmlType.ELEMENT, name="a", types=(int,)
 diff --git a/tests/formats/dataclass/test_round_trip.py b/tests/formats/dataclass/test_round_trip.py
-index 1f6f542..65d81ef 100644
+index e3813f8..fac3d3c 100644
 --- a/tests/formats/dataclass/test_round_trip.py
 +++ b/tests/formats/dataclass/test_round_trip.py
-@@ -159,3 +159,30 @@ def test_absent_nillable_tokens() -> None:
+@@ -189,3 +189,30 @@ def test_mixed_content_choices() -> None:
+     obj = XmlParser().from_string(xml, Mixed)
  
-     for obj in (absent, Item(ints=[1, 2])):
-         assert JsonParser().from_string(JsonSerializer().render(obj), Item) == obj
+     assert XmlSerializer(config=config).render(obj).strip() == xml
 +
 +
 +def test_single_compound_field_with_tokens() -> None:
@@ -84,10 +84,10 @@ index 057c416..9d3eb1f 100644
              collections.is_array(member.value)
              for tp in var.types
 diff --git a/xsdata/formats/dataclass/serializers/mixins.py b/xsdata/formats/dataclass/serializers/mixins.py
-index 0f77ef5..a09cf2f 100644
+index b67a9b3..9b5d1aa 100644
 --- a/xsdata/formats/dataclass/serializers/mixins.py
 +++ b/xsdata/formats/dataclass/serializers/mixins.py
-@@ -896,7 +896,7 @@ class EventGenerator:
+@@ -898,7 +898,7 @@ class EventGenerator:
          Yields:
              An iterator of sax events.
          """

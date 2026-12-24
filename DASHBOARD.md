@@ -84,7 +84,8 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | xsdata | fix/nillable-simple-types | 8d04019 (on main 464b281) |
 | xsdata | fix/empty-tokens-lists | 45a5f80 (on fix/nillable-simple-types) |
 | xsdata | fix/fixed-elements | 817710a (on main e747e4a) |
-| xsdata | fix/required-tokens-attributes | fd25a04 (on main 2e540f6) |
+| xsdata | fix/required-tokens-attributes | 5780122 (on main 2e540f6) |
+| xsdata | fix/single-choice-tokens | 4f58ac9 (on main 2e540f6) |
 | xsdata | fix/xml-date-comparisons | ae824e4 (on main 658d410) |
 | xsdata | fix/xml-period-hash | f279c15 (on main 829e3da) |
 | diffpy.structure | fix/pdb-cartesian-frame | 71d47e1 (on main b52b62e) |

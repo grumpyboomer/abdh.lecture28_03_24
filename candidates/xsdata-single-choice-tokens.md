@@ -34,9 +34,9 @@ class Item:
 
 ## 💬 Comments
 
-I found this with random schemas: generate the classes, parse documents that lxml validates, and write them. 1 of 299 schemas failed with this error before and none after; the other results are the same.
+I found this with random schemas (run on b386125, not repeated since): generate the classes, parse documents that lxml validates, and write them. 1 of 299 schemas failed with this error before and none after; the other results are the same.
 
-Tests on Windows with Python 3.13, on b386125: `tests` has 1400 passed, 23 skipped. The new test fails without the change. ruff is clean. I have not run the samples or the W3C suite.
+Tests on Windows with Python 3.13, on 2e540f6: `tests` and the docs doctests have 1416 passed, 23 skipped. The new test fails without the change. ruff is clean. I have not run the samples or the W3C suite.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
 
