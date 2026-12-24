@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-24 13:08 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-24 14:10 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -45,7 +45,8 @@ Updated 2026-12-24 13:08 UTC. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None. Nine ready changes wait: eight behind an open PR of the same project, and python-metar (see Next actions 3).
+- diffpy.structure (main b52b62e): PDB files of non-orthogonal cells are read and written in the wrong orientation, ANISOU is not converted from Cartesian. Fix with tests is ready locally, PR follows in this run.
+ Nine ready changes wait: eight behind an open PR of the same project, and python-metar (see Next actions 3).
 
 ## Prepared by this agent
 - **xsdata fix/empty-tokens-lists** (after #1345 is answered; the branch is stacked on it, 45a5f80). An empty `xs:list` element in a compound field could not be written (`undefined choice ... for list`), and was dropped from sequential fields. Full suite 1401 passed, 23 skipped; 4 tests fail without the fix; ruff, mypy 1.18.2 clean; 969 random schemas: serializer errors 62 before, 9 after, none newly failing. Changes one assertion in `test_find_value_choice`, said in the text. Text: `candidates/xsdata-empty-tokens-lists.*`. Before opening: rebase onto main (`git rebase --onto origin/main 8d04019`), rerun, search duplicates again ("undefined choice": #1261, #1131 are about subclasses).
@@ -155,6 +156,7 @@ None. Nine ready changes wait: eight behind an open PR of the same project, and 
 | pyjson5 (main 785b804) | 18000 random dumps/loads round trips (ensure_ascii, quote_keys, trailing_commas, indent, separators, sort_keys, all quote styles; unicode, lone surrogates, reserved words) and ~100 targeted checks (non-str keys, allow_nan, skipkeys, duplicate keys, hooks, parse_*, escapes, identifiers, circular refs, duck typing, json.dumps compatibility): no bug. Only adjacent surrogate halves joining on read (same as json). Docstring of dumps says `allow_duplicate_keys=False` writes the last entry, another line says it raises (it raises): too small. Also many outside agents already mine it |
 | canmatrix `.xls` leads | 10 open outside PRs on 2026-12-24, #996 fixes the factor digits; high duplicate risk |
 | fastavro invalid UUID strings (also in unions) | Issue #838, someone else's open PR #860 covers it |
+| music21 | AGENTS.md forbids PRs by AI agents unless the user's own request names music21 |
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
