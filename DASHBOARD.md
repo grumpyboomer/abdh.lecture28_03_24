@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 16:55 UTC. Submitted 37 · Merged 19 · Pending review 17 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 3
+Updated 2026-12-24 16:55 UTC. Submitted 37 · Merged 20 · Pending review 16 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ Updated 2026-12-24 16:55 UTC. Submitted 37 · Merged 19 · Pending review 17 · 
 | xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | keep nillable for elements of user-defined simple types | **merged** 2026-12-24 14:49 | |
 | xsdata | [#1348](https://github.com/tefra/xsdata/pull/1348) | write empty tokens lists of repeated elements | **merged** 2026-12-24 15:16 | |
 | xsdata | [#1350](https://github.com/tefra/xsdata/pull/1350) | mixed content: bytes, formatted and nil values | **merged** 2026-12-24 15:40 | |
-| xsdata | [#1352](https://github.com/tefra/xsdata/pull/1352) | write required attributes with empty lists | open 2026-12-24 16:00 | fix/single-choice-tokens |
+| xsdata | [#1352](https://github.com/tefra/xsdata/pull/1352) | write required attributes with empty lists | **merged** 2026-12-24 | fix/single-choice-tokens |
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open 2026-12-24 14:20 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
