@@ -1,4 +1,4 @@
-From 4f58ac90fc3729c207a99d090f8c52a105b16494 Mon Sep 17 00:00:00 2001
+From 067482567890f6fd9ce54413c549ec93bde7649a Mon Sep 17 00:00:00 2001
 From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
 Date: Thu, 24 Dec 2026 18:12:49 +0300
 Subject: [PATCH] fix(serializer): write tokens of compound fields without a
@@ -6,14 +6,36 @@ Subject: [PATCH] fix(serializer): write tokens of compound fields without a
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- .../dataclass/serializers/test_mixins.py      |  1 +
- tests/formats/dataclass/test_round_trip.py    | 27 +++++++++++++++++++
- xsdata/formats/dataclass/parsers/dict.py      |  6 ++++-
- .../formats/dataclass/serializers/mixins.py   |  2 +-
- 4 files changed, 34 insertions(+), 2 deletions(-)
+ tests/formats/dataclass/parsers/test_dict.py       | 7 +++++++
+ tests/formats/dataclass/serializers/test_mixins.py | 6 ++++++
+ xsdata/formats/dataclass/parsers/dict.py           | 6 +++++-
+ xsdata/formats/dataclass/serializers/mixins.py     | 2 +-
+ 4 files changed, 19 insertions(+), 2 deletions(-)
 
+diff --git a/tests/formats/dataclass/parsers/test_dict.py b/tests/formats/dataclass/parsers/test_dict.py
+index 794076f..fc2ecf0 100644
+--- a/tests/formats/dataclass/parsers/test_dict.py
++++ b/tests/formats/dataclass/parsers/test_dict.py
+@@ -23,6 +23,7 @@ from tests.fixtures.models import (
+ from tests.fixtures.wrapper import Charlie, Wrapper
+ from xsdata.exceptions import ParserError
+ from xsdata.formats.dataclass.context import XmlContext
++from xsdata.formats.dataclass.models.elements import XmlType
+ from xsdata.formats.dataclass.models.generics import AnyElement, DerivedElement
+ from xsdata.formats.dataclass.parsers import DictDecoder
+ from xsdata.models.datatype import XmlDate
+@@ -831,3 +832,9 @@ class DictDecoderTests(FactoryTestCase):
+ 
+         var.list_element = True
+         self.assertIsNone(self.decoder.find_var([var], "x", None))
++
++        tokens = XmlVarFactory.create("b", tokens_factory=list)
++        var = XmlVarFactory.create(
++            "x", xml_type=XmlType.ELEMENTS, elements={"b": tokens}
++        )
++        self.assertEqual(var, self.decoder.find_var([var], "x", ["1", "2"]))
 diff --git a/tests/formats/dataclass/serializers/test_mixins.py b/tests/formats/dataclass/serializers/test_mixins.py
-index 537b125..51139c2 100644
+index 4b85f46..c197f66 100644
 --- a/tests/formats/dataclass/serializers/test_mixins.py
 +++ b/tests/formats/dataclass/serializers/test_mixins.py
 @@ -992,6 +992,7 @@ class EventGeneratorTests(TestCase):
@@ -24,41 +46,18 @@ index 537b125..51139c2 100644
              elements={
                  "a": XmlVarFactory.create(
                      xml_type=XmlType.ELEMENT, name="a", types=(int,)
-diff --git a/tests/formats/dataclass/test_round_trip.py b/tests/formats/dataclass/test_round_trip.py
-index e3813f8..fac3d3c 100644
---- a/tests/formats/dataclass/test_round_trip.py
-+++ b/tests/formats/dataclass/test_round_trip.py
-@@ -189,3 +189,30 @@ def test_mixed_content_choices() -> None:
-     obj = XmlParser().from_string(xml, Mixed)
+@@ -1021,6 +1022,11 @@ class EventGeneratorTests(TestCase):
+         result = self.generator.convert_value([[]], var, "xsdata")
+         self.assertEqual(expected, list(result))
  
-     assert XmlSerializer(config=config).render(obj).strip() == xml
++        var.list_element = False
++        expected = [("start", "b"), ("data", ["1", "2"]), ("end", "b")]
++        result = self.generator.convert_value([1, 2], var, "xsdata")
++        self.assertEqual(expected, list(result))
 +
-+
-+def test_single_compound_field_with_tokens() -> None:
-+    @dataclass
-+    class Item:
-+        a_or_b: int | list[str] | None = field(
-+            default=None,
-+            metadata={
-+                "type": "Elements",
-+                "choices": (
-+                    {"name": "a", "type": int},
-+                    {
-+                        "name": "b",
-+                        "type": list[str],
-+                        "default_factory": list,
-+                        "tokens": True,
-+                    },
-+                ),
-+            },
-+        )
-+
-+    xml = XmlSerializer().render(Item(a_or_b=["x", "y"]))
-+    assert "<Item><b>x y</b></Item>" in xml
-+
-+    for obj in (Item(a_or_b=["x", "y"]), Item(a_or_b=1), Item()):
-+        assert XmlParser().from_string(XmlSerializer().render(obj), Item) == obj
-+        assert JsonParser().from_string(JsonSerializer().render(obj), Item) == obj
+     def test_convert_choice_when_no_matching_choice_exists_but_value_is_model(
+         self,
+     ) -> None:
 diff --git a/xsdata/formats/dataclass/parsers/dict.py b/xsdata/formats/dataclass/parsers/dict.py
 index 057c416..9d3eb1f 100644
 --- a/xsdata/formats/dataclass/parsers/dict.py
@@ -84,7 +83,7 @@ index 057c416..9d3eb1f 100644
              collections.is_array(member.value)
              for tp in var.types
 diff --git a/xsdata/formats/dataclass/serializers/mixins.py b/xsdata/formats/dataclass/serializers/mixins.py
-index b67a9b3..9b5d1aa 100644
+index ca83ee5..d96d7d3 100644
 --- a/xsdata/formats/dataclass/serializers/mixins.py
 +++ b/xsdata/formats/dataclass/serializers/mixins.py
 @@ -898,7 +898,7 @@ class EventGenerator:

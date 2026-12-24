@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-24 16:55 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-24 17:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -33,7 +33,7 @@ Updated 2026-12-24 16:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209. Nothing for us to do.
 
 ## Next actions
-0. **Check xsdata #1352 and biotite #1250 first** (both maintainers answer within a day). 15 of 15 slots are taken. After #1352 is answered: open xsdata fix/single-choice-tokens (text in `candidates/xsdata-single-choice-tokens.md`), rebased and retested; only test_round_trip.py conflicts (keep both tests).
+0. **Check xsdata #1355, python-metar #223, pyexcel #334 and biotite #1250 first.** Nothing else is prepared for xsdata.
 1. Check the open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. New on 2026-12-23 17:30 UTC: OpenPIV #388, f90nml #201, avwx-engine #95, python-can-isotp #163 (pylessard: looks like a legitimate fix, will check it against the standard by the end of December; just wait). Also pycdlib #220 (CI waits for approval; once run, check it: the genisoimage tests could not run here). Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. npTDMS #397 was opened 2026-12-23 03:05 UTC: check its CI (macOS, Linux, Windows, py311-314, pycodestyle). Check CI on python-osc #207 and python-hl7 #146 when approved (pynrrd #186 is green). Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. **One open PR per project.** The total of 15 no longer applies to new projects (user, 2026-12-24: "Open more if there are more projects"); 16 are open. Quality rules stay: a real bug, reproduced, tested, and at most two or three new PRs per run. python-metar #223 was opened 16:33 UTC. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii (after #220), npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
@@ -50,9 +50,10 @@ Updated 2026-12-24 16:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None.  Nine ready changes wait: eight behind an open PR of the same project, and python-metar, which only needs a free slot (see Next actions 3).
+None. Seven ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **xsdata #1355, fix/single-choice-tokens** (opened 2026-12-24 17:10 UTC, base main c221674, commit 0674825). Round trip test replaced by unit tests, because tefra moved all of these to unit tests (78b2560: do that from the start). `tests` and docs doctests 1414 passed, 23 skipped; the two extended tests fail without the fix; ruff clean on the changed files. Duplicates searched: none.
 - **pyexcel #334, fix/group-rows-by-numbers** (opened 2026-12-24 16:55 UTC, base dev 325edc2, commit 4b00627). group_rows_by_column crashed for numbers, dates and booleans. 648 passed, 57 failed on Windows, exactly the same 57 PermissionErrors without the change; the 4 new tests fail without the fix; flake8 and black clean. The BSD license box is left open for the user.
   - Other findings there, not reported: Sheet.top() drops the row names (top_left() keeps them); row["x":"z"] and column["A":"B"] raise TypeError; extend_columns_with_rows() with colnames given from outside uses the last row as header and changes the caller's list.
 - **python-metar #223, fix/missing-wind-direction** (opened 2026-12-24 16:33 UTC, base main 979df48). 110 passed again; the changed test fails without the fix.
@@ -183,6 +184,7 @@ None.  Nine ready changes wait: eight behind an open PR of the same project, and
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
+- python-metar #223: akrherz 2026-12-24 16:36 UTC, changes requested ("one small nit"): is there a need for `_wind_dir_missing` to be private? Renamed to `wind_dir_missing` in d14de59 (110 passed; black could not be run here), text updated, replied. Wait for the answer.
 - xsdata #1350: approved and **merged** by tefra 2026-12-24 15:40 UTC (no comment).
 - xsdata #1344: approved and **merged** by tefra 2026-12-24 12:17 UTC (no comment).
 - fastavro #941: **merged** by scottbelden 2026-12-24 12:35 UTC (no comment).
@@ -208,6 +210,7 @@ None.  Nine ready changes wait: eight behind an open PR of the same project, and
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-24 17:15 (run-20261224T164425Z): xsdata #1352 merged; opened #1355; answered python-metar #223. Other 14 PRs mergeable, no new comments, reviews or failures. Screening new projects.
 - 2026-12-24 16:55 (desktop-20261224e, user's session): the user lifted the total limit for new projects. Answered xsdata #1352, opened python-metar #223 and pyexcel #334, prepared ofxtools (needs the user). Screened about 100 more projects. Next to look at, few open PRs and outside work merged lately, AI policy found nowhere in the usual files: marshmallow-code/webargs, python-escpos/python-escpos, lincolnloop/python-qrcode, python-visualization/folium, pyexcel/pyexcel-io (after pyexcel). Always read the maintainer's comments on recent AI-assisted PRs too: ofxtools had no written policy.
 - 2026-12-24 16:10 (run-20261224T154427Z, end): #1352 CI: 40 checks pass (W3C and samples jobs included), SonarCloud fails (see its entry), 1 benchmark was still running. Rebased xsdata fix/single-choice-tokens. Upstream of npTDMS, f90nml, avwx-engine, pycdlib, python-chess and python-metar unchanged since testing. No other candidate searched: no free slot, nine ready changes wait. Tip: `git merge` in a `git worktree` fails here ("$GIT_DIR too big"); merge in the main clone. Released.
 - 2026-12-24 16:05 (run-20261224T154427Z): xsdata #1350 merged, opened #1352. Other 14 PRs open, mergeable, no new comments, reviews or failures. OpenPIV #406 (overlaps our #388) still open.

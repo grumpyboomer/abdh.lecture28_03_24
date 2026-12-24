@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 16:55 UTC. Submitted 37 · Merged 20 · Pending review 16 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 3
+Updated 2026-12-24 17:15 UTC. Submitted 38 · Merged 20 · Pending review 17 · Closed 1 · Ready, waiting 7 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -34,15 +34,16 @@ Updated 2026-12-24 16:55 UTC. Submitted 37 · Merged 20 · Pending review 16 · 
 | xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | keep nillable for elements of user-defined simple types | **merged** 2026-12-24 14:49 | |
 | xsdata | [#1348](https://github.com/tefra/xsdata/pull/1348) | write empty tokens lists of repeated elements | **merged** 2026-12-24 15:16 | |
 | xsdata | [#1350](https://github.com/tefra/xsdata/pull/1350) | mixed content: bytes, formatted and nil values | **merged** 2026-12-24 15:40 | |
-| xsdata | [#1352](https://github.com/tefra/xsdata/pull/1352) | write required attributes with empty lists | **merged** 2026-12-24 | fix/single-choice-tokens |
+| xsdata | [#1352](https://github.com/tefra/xsdata/pull/1352) | write required attributes with empty lists | **merged** 2026-12-24 16:38 | |
+| xsdata | [#1355](https://github.com/tefra/xsdata/pull/1355) | tokens of compound fields without a list | open 2026-12-24 17:10 | |
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open 2026-12-24 14:20 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
-| python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open 2026-12-24 16:33 | |
+| python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open, review answered 2026-12-24 17:10 | |
 | pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | open 2026-12-24 16:55 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254; xsdata fix/single-choice-tokens after #1352.
+Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254.
 
 Needs the user: ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
@@ -87,7 +88,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | xsdata | fix/empty-tokens-lists | 45a5f80 (on fix/nillable-simple-types) |
 | xsdata | fix/fixed-elements | 817710a (on main e747e4a) |
 | xsdata | fix/required-tokens-attributes | 5780122 (on main 2e540f6) |
-| xsdata | fix/single-choice-tokens | 4f58ac9 (on main 2e540f6) |
+| xsdata | fix/single-choice-tokens | 0674825 (on main c221674) |
 | xsdata | fix/xml-date-comparisons | ae824e4 (on main 658d410) |
 | xsdata | fix/xml-period-hash | f279c15 (on main 829e3da) |
 | diffpy.structure | fix/pdb-cartesian-frame | 71d47e1 (on main b52b62e) |
@@ -96,7 +97,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | f90nml | fix/backslash-quote | 33e70cb (on main c96cbeb) |
 | avwx-engine | fix/clouds-unknown-height | d7bf1ce (on main 3d86a31) |
 | avwx-engine | fix/pirep-previous-day | 9f214f8 (on main 3d86a31) |
-| python-metar | fix/missing-wind-direction | 3bcec34 (on main 979df48) |
+| python-metar | fix/missing-wind-direction | d14de59 (on main 979df48) |
 | wfdb-python | fix/read-wav-samples | 2de2145 |
 | python-osc | fix/char-symbol-types | acbb635c32 |
 | vobject | fix/change-tz-utc-and-unknown-zone | 5d28ddec99 (maintainer's commit on top of 70c779fafe) |
