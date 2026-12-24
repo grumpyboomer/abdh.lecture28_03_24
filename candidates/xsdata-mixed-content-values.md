@@ -34,11 +34,12 @@ Dates with a custom format lose it in the same place.
 
 ## 💬 Comments
 
+- This also merges cleanly with #1349, and the tests pass with both. That one is about nil elements with class types, this one about nil simple values in mixed content.
 - `xs:QName` values in mixed content are still written as `{uri}name`. I left that as it is.
 
-I found this with random schemas: generate the classes, parse documents that lxml validates, and write them. Of 300 schemas, 8 failed with this error before and none after.
+I found this with random schemas: generate the classes, parse documents that lxml validates, and write them. On b386125, 8 of 300 schemas failed with this error before and none after. I have not repeated that on the current main.
 
-Tests on Windows with Python 3.13, on b386125: `tests` has 1400 passed, 23 skipped. The new test fails without the change. ruff is clean, and mypy reports nothing for the changed module. I have not run the samples or the W3C suite.
+Tests on Windows with Python 3.13, on cf8e854: `tests` has 1401 passed, 23 skipped. The new test fails without the change. ruff is clean, and mypy reports nothing for the changed module. I have not run the samples or the W3C suite.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
 
