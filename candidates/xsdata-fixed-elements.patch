@@ -1,0 +1,114 @@
+From 817710a3091c8aa3211ab4df25c7849078e6217f Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 14:56:36 +0300
+Subject: [PATCH] fix(parser): validate the fixed values of elements
+
+The xml parser ignored elements with another value than the fixed one,
+the attributes, the text and the json parser raise an error. In a union
+of classes that differ in a fixed element the first class was always
+used.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../dataclass/parsers/nodes/test_element.py   | 23 ++++++++++++++++++-
+ .../dataclass/parsers/nodes/test_union.py     | 18 +++++++++++++++
+ .../dataclass/parsers/nodes/element.py        |  6 +++++
+ 3 files changed, 46 insertions(+), 1 deletion(-)
+
+diff --git a/tests/formats/dataclass/parsers/nodes/test_element.py b/tests/formats/dataclass/parsers/nodes/test_element.py
+index 81f0852..3c1ff4b 100644
+--- a/tests/formats/dataclass/parsers/nodes/test_element.py
++++ b/tests/formats/dataclass/parsers/nodes/test_element.py
+@@ -267,7 +267,7 @@ class ElementNodeTests(FactoryTestCase):
+     def test_bind_objects(self, mock_warning) -> None:
+         self.node.meta = self.context.build(TypeC)
+ 
+-        objects = [("x", 1), ("x", 2), ("z", 3.0), ("fixed", "bar")]
++        objects = [("x", 1), ("x", 2), ("z", 3.0), ("fixed", "ignored")]
+ 
+         params = {}
+         self.node.bind_objects(params, objects)
+@@ -308,6 +308,27 @@ class ElementNodeTests(FactoryTestCase):
+         }
+         self.assertEqual(expected, params)
+ 
++    def test_bind_object_with_fixed_value(self) -> None:
++        metadata = {"type": "Element"}
++        fixture = make_dataclass(
++            "Fixture",
++            [
++                ("a", str, field(init=False, default="x", metadata=metadata)),
++                ("b", list[str], field(init=False, metadata=metadata)),
++            ],
++        )
++        self.node.meta = self.context.build(fixture)
++
++        params = {}
++        self.assertTrue(self.node.bind_object(params, "a", "x"))
++        self.assertTrue(self.node.bind_object(params, "b", "x"))
++        self.assertEqual({}, params)
++
++        with self.assertRaises(ParserError) as cm:
++            self.node.bind_object(params, "a", "y")
++
++        self.assertEqual("Fixed value mismatch Fixture:a, `x != y`", str(cm.exception))
++
+     def test_prepare_generic_value(self) -> None:
+         actual = self.node.prepare_generic_value(None, 1)
+         self.assertEqual(1, actual)
+diff --git a/tests/formats/dataclass/parsers/nodes/test_union.py b/tests/formats/dataclass/parsers/nodes/test_union.py
+index 8a5c9b5..b019ca1 100644
+--- a/tests/formats/dataclass/parsers/nodes/test_union.py
++++ b/tests/formats/dataclass/parsers/nodes/test_union.py
+@@ -103,6 +103,24 @@ class UnionNodeTests(TestCase):
+         self.assertTrue(node.bind("item", "a", None, objects))
+         self.assertEqual("a", objects[-1][1])
+ 
++    def test_bind_with_fixed_elements(self) -> None:
++        metadata = {"type": "Element"}
++        first, second = (
++            make_dataclass(
++                name, [("x", int, field(init=False, default=x, metadata=metadata))]
++            )
++            for name, x in (("First", 1), ("Second", 2))
++        )
++
++        for text, expected in (("1", first()), ("2", second())):
++            node = self.create_node(first | second)
++            node.child("x", {}, {}, 0)
++            node.bind("x", text, None, [])
++
++            objects = []
++            self.assertTrue(node.bind("item", None, None, objects))
++            self.assertEqual([("item", expected)], objects)
++
+     def test_bind_falsy_values(self) -> None:
+         item = make_dataclass("Item", [("value", str)])
+ 
+diff --git a/xsdata/formats/dataclass/parsers/nodes/element.py b/xsdata/formats/dataclass/parsers/nodes/element.py
+index e97255f..5246d42 100644
+--- a/xsdata/formats/dataclass/parsers/nodes/element.py
++++ b/xsdata/formats/dataclass/parsers/nodes/element.py
+@@ -257,6 +257,9 @@ class ElementNode(XmlNode):
+         Returns:
+             Whether the parsed object can fit in one of class
+             parameters or not.
++
++        Raises:
++            ParserError: If the value doesn't match the fixed value of the field.
+         """
+         wrapper = self.pop_wrapper(qname)
+         for var in self.meta.find_children(qname):
+@@ -266,6 +269,9 @@ class ElementNode(XmlNode):
+             if var.is_wildcard:
+                 return self.bind_wild_var(params, var, qname, value)
+ 
++            if not var.init and not var.list_element:
++                ParserUtils.validate_fixed_value(self.meta, var, value)
++
+             if self.bind_var(params, var, value):
+                 return True
+ 
+-- 
+2.45.1.windows.1
+
