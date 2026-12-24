@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 17:15 UTC. Submitted 38 · Merged 20 · Pending review 17 · Closed 1 · Ready, waiting 7 · Discuss first 6 · Needs the user 3
+Updated 2026-12-24 19:50 UTC. Submitted 38 · Merged 21 · Pending review 15 · Closed 2 · Ready, waiting 7 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Updated 2026-12-24 17:15 UTC. Submitted 38 · Merged 20 · Pending review 17 · 
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | npTDMS | [#397](https://github.com/adamreeve/npTDMS/pull/397) | object arrays written as pointers | open 2026-12-23 03:05 | fix/mixed-number-lists |
 | pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | open 2026-12-23 11:00 | fix/udf-rm-directory-non-ascii |
-| OpenPIV | [#388](https://github.com/OpenPIV/openpiv-python/pull/388) | float masks hide too many vectors | open 2026-12-23 17:15 | |
+| OpenPIV | [#388](https://github.com/OpenPIV/openpiv-python/pull/388) | float masks hide too many vectors | **closed** 2026-12-24: superseded by the maintainer's #406, our test was taken over in #408 | |
 | f90nml | [#201](https://github.com/marshallward/f90nml/pull/201) | sorted output loses array indices | open 2026-12-23 17:15 | fix/backslash-quote |
 | avwx-engine | [#95](https://github.com/avwx-rest/avwx-engine/pull/95) | clouds of unknown height read as "Sky clear" | open 2026-12-23 17:15 | fix/pirep-previous-day |
 | xsdata | [#1325](https://github.com/tefra/xsdata/pull/1325) | carriage returns lost without lxml | **merged** 2026-12-23 18:17 | |
@@ -35,7 +35,7 @@ Updated 2026-12-24 17:15 UTC. Submitted 38 · Merged 20 · Pending review 17 · 
 | xsdata | [#1348](https://github.com/tefra/xsdata/pull/1348) | write empty tokens lists of repeated elements | **merged** 2026-12-24 15:16 | |
 | xsdata | [#1350](https://github.com/tefra/xsdata/pull/1350) | mixed content: bytes, formatted and nil values | **merged** 2026-12-24 15:40 | |
 | xsdata | [#1352](https://github.com/tefra/xsdata/pull/1352) | write required attributes with empty lists | **merged** 2026-12-24 16:38 | |
-| xsdata | [#1355](https://github.com/tefra/xsdata/pull/1355) | tokens of compound fields without a list | open 2026-12-24 17:10 | |
+| xsdata | [#1355](https://github.com/tefra/xsdata/pull/1355) | tokens of compound fields without a list | **merged** 2026-12-24 17:06 | |
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open 2026-12-24 14:20 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |

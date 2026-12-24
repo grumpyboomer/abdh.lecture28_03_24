@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-24, end of run-20261224T164425Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-24, during run-20261224T194430Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -33,7 +33,7 @@ Updated 2026-12-24, end of run-20261224T164425Z. Read `agent/INSTRUCTIONS.md` fi
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209. Nothing for us to do.
 
 ## Next actions
-0. **Check xsdata #1355, python-metar #223, pyexcel #334 and biotite #1250 first.** Nothing else is prepared for xsdata.
+0. **Check python-metar #223, pyexcel #334 and biotite #1250 first.** Nothing else is prepared for xsdata.
 1. Check the open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. New on 2026-12-23 17:30 UTC: OpenPIV #388, f90nml #201, avwx-engine #95, python-can-isotp #163 (pylessard: looks like a legitimate fix, will check it against the standard by the end of December; just wait). Also pycdlib #220 (CI waits for approval; once run, check it: the genisoimage tests could not run here). Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. npTDMS #397 was opened 2026-12-23 03:05 UTC: check its CI (macOS, Linux, Windows, py311-314, pycodestyle). Check CI on python-osc #207 and python-hl7 #146 when approved (pynrrd #186 is green). Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. **One open PR per project.** The total of 15 no longer applies to new projects (user, 2026-12-24: "Open more if there are more projects"); 16 are open. Quality rules stay: a real bug, reproduced, tested, and at most two or three new PRs per run. python-metar #223 was opened 16:33 UTC. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii (after #220), npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
@@ -193,6 +193,8 @@ Updated 2026-12-24, end of run-20261224T164425Z. Read `agent/INSTRUCTIONS.md` fi
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
+- OpenPIV #388: **closed as superseded** by alexlib 2026-12-24 18:49 UTC: his #406 (merged) does the same (nearest-pixel sampling, bool conversion), and our regression test was ported to master in #408 with credit. No reply needed.
+- xsdata #1355: **merged** by tefra 2026-12-24 17:06 UTC (no comment).
 - python-metar #223: akrherz 2026-12-24 16:36 UTC, changes requested ("one small nit"): is there a need for `_wind_dir_missing` to be private? Renamed to `wind_dir_missing` in d14de59 (110 passed; black could not be run here), text updated, replied. Wait for the answer.
 - xsdata #1350: approved and **merged** by tefra 2026-12-24 15:40 UTC (no comment).
 - xsdata #1344: approved and **merged** by tefra 2026-12-24 12:17 UTC (no comment).
@@ -219,6 +221,7 @@ Updated 2026-12-24, end of run-20261224T164425Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-24 19:50 (run-20261224T194430Z): xsdata #1355 merged, OpenPIV #388 superseded. Other 15 open, mergeable, no new comments, reviews or failures (python-metar #223 answered, waiting for akrherz). Continuing with fabio.
 - 2026-12-24 (run-20261224T164425Z, end): stopped by the usage limit while testing fabio. Screened about 45 projects; few open PRs and outside work merged: fabio, partitura, pyxdf, pymzML, python-escpos. Released.
 - 2026-12-24 17:15 (run-20261224T164425Z): xsdata #1352 merged; opened #1355; answered python-metar #223. Other 14 PRs mergeable, no new comments, reviews or failures. Screening new projects.
 - 2026-12-24 16:55 (desktop-20261224e, user's session): the user lifted the total limit for new projects. Answered xsdata #1352, opened python-metar #223 and pyexcel #334, prepared ofxtools (needs the user). Screened about 100 more projects. Next to look at, few open PRs and outside work merged lately, AI policy found nowhere in the usual files: marshmallow-code/webargs, python-escpos/python-escpos, lincolnloop/python-qrcode, python-visualization/folium, pyexcel/pyexcel-io (after pyexcel). Always read the maintainer's comments on recent AI-assisted PRs too: ofxtools had no written policy.
