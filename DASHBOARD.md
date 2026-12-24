@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 12:55 UTC. Submitted 30 · Merged 15 · Pending review 14 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
+Updated 2026-12-24 12:55 UTC. Submitted 30 · Merged 15 · Pending review 14 · Closed 1 · Ready, waiting 9 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -31,11 +31,11 @@ Updated 2026-12-24 12:55 UTC. Submitted 30 · Merged 15 · Pending review 14 · 
 | xsdata | [#1330](https://github.com/tefra/xsdata/pull/1330) | XmlPeriod is not hashable | **merged** 2026-12-23 19:09 | |
 | xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | **merged** 2026-12-24 11:12 | |
 | xsdata | [#1344](https://github.com/tefra/xsdata/pull/1344) | XML parser ignores wrong fixed elements, picks the wrong union class | **merged** 2026-12-24 12:17 | |
-| xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | nillable lost for user-defined simple types | open 2026-12-24 | |
+| xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | nillable lost for user-defined simple types | open 2026-12-24 | fix/empty-tokens-lists |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit: 15 open, one per project): python-metar fix/missing-wind-direction (held until its maintainers answer some of the six outside PRs from December). Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254.
+Ready, no PR yet (limit: 15 open, one per project): python-metar fix/missing-wind-direction (held until its maintainers answer some of the six outside PRs from December). Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254; xsdata fix/empty-tokens-lists after #1345.
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
@@ -77,6 +77,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | OpenPIV | fix/float-mask | merge of master 816b8f3 on top of 9df735e |
 | xsdata | fix/native-writer-carriage-return | see #1325 (on main 255060e) |
 | xsdata | fix/nillable-simple-types | 8d04019 (on main 464b281) |
+| xsdata | fix/empty-tokens-lists | 45a5f80 (on fix/nillable-simple-types) |
 | xsdata | fix/fixed-elements | 817710a (on main e747e4a) |
 | xsdata | fix/xml-date-comparisons | ae824e4 (on main 658d410) |
 | xsdata | fix/xml-period-hash | f279c15 (on main 829e3da) |

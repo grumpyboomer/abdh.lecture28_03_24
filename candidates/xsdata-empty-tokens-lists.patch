@@ -1,0 +1,137 @@
+From 45a5f80deb931b654b86c5cdfe1348bdb5d6c072 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:07:37 +0300
+Subject: [PATCH] fix(serializer): write empty tokens lists of repeated
+ elements
+
+An empty list in a compound field raised an error if there was no
+nillable tokens choice, and was dropped from sequential fields.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../dataclass/serializers/test_mixins.py       | 12 ++++++++++++
+ tests/formats/dataclass/test_elements.py       | 18 +++++++++++++++++-
+ xsdata/formats/dataclass/models/elements.py    | 10 ++++++++--
+ xsdata/formats/dataclass/serializers/mixins.py |  6 +++++-
+ 4 files changed, 42 insertions(+), 4 deletions(-)
+
+diff --git a/tests/formats/dataclass/serializers/test_mixins.py b/tests/formats/dataclass/serializers/test_mixins.py
+index 62fdcf7..d653f1f 100644
+--- a/tests/formats/dataclass/serializers/test_mixins.py
++++ b/tests/formats/dataclass/serializers/test_mixins.py
+@@ -632,6 +632,14 @@ class EventGeneratorTests(TestCase):
+         result = self.generator.convert_value([None, [1]], var, "xsdata")
+         self.assertEqual(expected, list(result))
+ 
++        var = XmlVarFactory.create(
++            xml_type=XmlType.ELEMENT, name="a", factory=list, tokens_factory=list
++        )
++        expected = [("start", "a"), ("data", []), ("end", "a")]
++        result = self.generator.convert_value([], var, "xsdata")
++        self.assertEqual(expected, list(result))
++        self.assertEqual([], list(self.generator.convert_value(None, var, "xsdata")))
++
+         var = XmlVarFactory.create(
+             xml_type=XmlType.ELEMENT, name="a", tokens=True, nillable=True
+         )
+@@ -1005,6 +1013,10 @@ class EventGeneratorTests(TestCase):
+         self.assertIsInstance(result, Generator)
+         self.assertEqual(expected, list(result))
+ 
++        expected = [("start", "b"), ("data", []), ("end", "b")]
++        result = self.generator.convert_value([[]], var, "xsdata")
++        self.assertEqual(expected, list(result))
++
+     def test_convert_choice_when_no_matching_choice_exists_but_value_is_model(
+         self,
+     ) -> None:
+diff --git a/tests/formats/dataclass/test_elements.py b/tests/formats/dataclass/test_elements.py
+index 125fdeb..586fe7c 100644
+--- a/tests/formats/dataclass/test_elements.py
++++ b/tests/formats/dataclass/test_elements.py
+@@ -95,13 +95,29 @@ class XmlValTests(TestCase):
+         var = meta.choices[0]
+ 
+         self.assertEqual(var.elements["tokens"], var.find_value_choice(["1.2"], False))
+-        self.assertIsNone(var.find_value_choice([], False))
++        self.assertEqual(var.elements["tokens"], var.find_value_choice([], False))
++        self.assertIsNone(var.find_value_choice(None, False))
+         self.assertEqual(var.elements["qname"], var.find_value_choice("foo", False))
+         self.assertEqual(var.elements["int"], var.find_value_choice(1, False))
+         self.assertEqual(var.elements["a"], var.find_value_choice(TypeA(1), True))
+         der = make_dataclass("Der", fields=[], bases=(TypeA,))
+         self.assertEqual(var.elements["a"], var.find_value_choice(der(1), True))
+ 
++    def test_find_value_choice_with_empty_tokens(self) -> None:
++        name = XmlVarFactory.create(name="name", types=(str,), nillable=True)
++        first = XmlVarFactory.create(name="first", tokens_factory=list)
++        second = XmlVarFactory.create(name="second", tokens_factory=list, nillable=True)
++        var = XmlVarFactory.create(
++            xml_type=XmlType.ELEMENTS, name="compound", elements={"name": name}
++        )
++        self.assertIsNone(var.find_value_choice([], False))
++
++        var.elements["first"] = first
++        self.assertEqual(first, var.find_value_choice([], False))
++
++        var.elements["second"] = second
++        self.assertEqual(second, var.find_value_choice([], False))
++
+     def test_find_value_choice_with_str_enum(self) -> None:
+         color = StrEnum("Color", {"RED": "red"})
+         name = XmlVarFactory.create(name="name", types=(str,))
+diff --git a/xsdata/formats/dataclass/models/elements.py b/xsdata/formats/dataclass/models/elements.py
+index c34d362..8414d84 100644
+--- a/xsdata/formats/dataclass/models/elements.py
++++ b/xsdata/formats/dataclass/models/elements.py
+@@ -261,7 +261,9 @@ class XmlVar(MetaMixin):
+         """Match and return a choice field that matches the given value.
+ 
+         Cases:
+-            - value is none or empty tokens list: look for a nillable choice
++            - value is none: look for a nillable choice
++            - value is an empty tokens list: look for a nillable tokens choice,
++              or any other tokens choice
+             - value is a dataclass: look for exact type or a subclass
+             - value is primitive: look for exact type, test value against
+               the converter, or look for a base type
+@@ -275,7 +277,11 @@ class XmlVar(MetaMixin):
+         """
+         is_tokens = collections.is_array(value)
+         if value is None or (not value and is_tokens):
+-            return self.find_nillable_choice(is_tokens)
++            choice = self.find_nillable_choice(is_tokens)
++            if choice or not is_tokens:
++                return choice
++
++            return collections.first(x for x in self.elements.values() if x.tokens)
+ 
+         if is_class:
+             return self.find_clazz_choice(type(value))
+diff --git a/xsdata/formats/dataclass/serializers/mixins.py b/xsdata/formats/dataclass/serializers/mixins.py
+index dbe304b..2e3fd0a 100644
+--- a/xsdata/formats/dataclass/serializers/mixins.py
++++ b/xsdata/formats/dataclass/serializers/mixins.py
+@@ -715,7 +715,8 @@ class EventGenerator:
+         Yields:
+             An iterator of sax events.
+         """
+-        if value or var.nillable:
++        # An empty item of a list is still an element of the document
++        if value or var.nillable or (var.list_element and value is not None):
+             if value and (value[0] is None or collections.is_array(value[0])):
+                 for val in value:
+                     yield from self.convert_element(val, var, namespace)
+@@ -932,6 +933,9 @@ class EventGenerator:
+             choice = var.find_value_choice(value, check_subclass)
+             func = self.convert_value
+ 
++            if choice and choice.tokens and not value:
++                func = self.convert_element
++
+             if not choice and check_subclass:
+                 func = self.convert_xsi_type
+                 choice = var
+-- 
+2.45.1.windows.1
+
