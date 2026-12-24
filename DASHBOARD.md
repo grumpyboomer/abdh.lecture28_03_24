@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 12:01 UTC. Submitted 29 · Merged 13 · Pending review 15 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
+Updated 2026-12-24 12:55 UTC. Submitted 29 · Merged 15 · Pending review 13 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Updated 2026-12-24 12:01 UTC. Submitted 29 · Merged 13 · Pending review 15 · 
 | python-osc | [#207](https://github.com/attwad/python-osc/pull/207) | parse char and symbol types | open | |
 | vobject | [#279](https://github.com/py-vobject/vobject/pull/279) | change_tz utc_only misses UTC tzinfos; unknown zone converts to local time | **merged** 2026-12-23 02:49 | |
 | pynrrd | [#186](https://github.com/mhe/pynrrd/pull/186) | key/value escapes (backslash, newline) | open, CI green | |
-| fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | open, macOS jobs cancelled (no runner), rest green | |
+| fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | **merged** 2026-12-24 12:35 | |
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | npTDMS | [#397](https://github.com/adamreeve/npTDMS/pull/397) | object arrays written as pointers | open 2026-12-23 03:05 | fix/mixed-number-lists |
 | pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | open 2026-12-23 11:00 | fix/udf-rm-directory-non-ascii |
@@ -30,7 +30,7 @@ Updated 2026-12-24 12:01 UTC. Submitted 29 · Merged 13 · Pending review 15 · 
 | xsdata | [#1325](https://github.com/tefra/xsdata/pull/1325) | carriage returns lost without lxml | **merged** 2026-12-23 18:17 | |
 | xsdata | [#1330](https://github.com/tefra/xsdata/pull/1330) | XmlPeriod is not hashable | **merged** 2026-12-23 19:09 | |
 | xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | **merged** 2026-12-24 11:12 | |
-| xsdata | [#1344](https://github.com/tefra/xsdata/pull/1344) | XML parser ignores wrong fixed elements, picks the wrong union class | open 2026-12-24 | |
+| xsdata | [#1344](https://github.com/tefra/xsdata/pull/1344) | XML parser ignores wrong fixed elements, picks the wrong union class | **merged** 2026-12-24 12:17 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 

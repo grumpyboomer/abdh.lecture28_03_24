@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-24 12:01 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-24 12:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -152,6 +152,9 @@ None. Eight ready changes wait: seven behind an open PR of the same project, and
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
+- xsdata #1344: approved and **merged** by tefra 2026-12-24 12:17 UTC (no comment).
+- fastavro #941: **merged** by scottbelden 2026-12-24 12:35 UTC (no comment).
+- OpenPIV #388: APPROVED 11:50 UTC only by the sourcery-ai bot, no maintainer yet.
 - xsdata #1342: tefra 2026-12-24, changes requested: keep the timeline ordering and hash, but values are equal only when both have an offset or both don't, for XmlDate, XmlDateTime and XmlTime. Done in ae824e4 (`_cmp` in datatype.py), text updated, reply posted, marked ready. Checks: merged with main, full suite with docs doctests 1394 passed, 23 skipped; the three changed tests fail without the fix; ruff (xsdata, tests/models) and mypy 1.18.2 (datatype.py) clean; 100000 random pairs of all three types agree with `datetime`; fixed attributes and enums behave as the maintainer asked. Seen, not reported: a fixed value (init=False) is checked for attributes only, an *element* with another value is accepted silently (not investigated whether deliberate).
 - xsdata #1342: approved and **merged** by tefra 2026-12-24 11:12 UTC, with the SonarCloud duplication gate still failing.
 - xsdata #1330: approved and **merged** by tefra 2026-12-23 19:09 UTC (no comment).
@@ -173,6 +176,7 @@ None. Eight ready changes wait: seven behind an open PR of the same project, and
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-24 12:55 (run-20261224T124423Z): xsdata #1344 and fastavro #941 merged; other 13 open, mergeable, no new comments. Two slots free. Looking at canmatrix (.xls writer leads).
 - 2026-12-23 00:05 (run-20261222T234423Z): fuzzed pycdlib (about 7000 to 25000 random edit sequences per round), prepared two fixes (fork branches pushed, no PR: limit). 10 PRs re-checked 00:01: nothing new. Released.
 - 2026-12-22 23:50 (run-20261222T234423Z): 10 PRs open, mergeable, no new comments or reviews; failures only the cancelled fastavro macOS jobs. Upstream of all queued branches (npTDMS, OpenPIV, f90nml, avwx-engine, python-metar, python-chess) unchanged since testing. Looking at pycdlib / odxtools (few open PRs, outside work merged recently).
 - 2026-12-22 23:10 (run-20261222T224423Z): fuzzed pyjson5, rejected (no bug). Still 10 open PRs, no new reviews. Released.
