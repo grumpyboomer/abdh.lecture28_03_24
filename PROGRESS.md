@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-24 16:10 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-24 16:55 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -20,6 +20,11 @@ Updated 2026-12-24 16:10 UTC. Read `agent/INSTRUCTIONS.md` first.
   but pydicom's PR template rejects AI-only PRs: it needs a human-written summary and a line-by-line human review of the code.
   The user should review the 11-line change, write the summary in their own words and open it as a draft PR.
 
+- **ofxtools: amounts written with an exponent** (`candidates/ofxtools-decimal-no-exponent.*`, fork branch fix/decimal-no-exponent, 0d43eda, base 08a08b3).
+  Decimal("0.00000001") is written as 1E-8, which the OFX schema does not allow. Full suite 4053 passed, 1 failed (test_utils fixpath, also without the change, Windows path);
+  the new test fails without the fix; ruff and mypy clean. **Do not open it as an agent and do not comment there**: csingley wrote on #225 that changes need actual
+  human comprehension and review, and that he does not want to talk to an agent. The user must understand the two-line change and write the text.
+
 ## Blocked
 - mapillary_tools (GPS time drift in uploaded CAMM tracks, confirmed): needs Meta's CLA signed by the user. Do not sign it for them.
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
@@ -31,7 +36,7 @@ Updated 2026-12-24 16:10 UTC. Read `agent/INSTRUCTIONS.md` first.
 0. **Check xsdata #1352 and biotite #1250 first** (both maintainers answer within a day). 15 of 15 slots are taken. After #1352 is answered: open xsdata fix/single-choice-tokens (text in `candidates/xsdata-single-choice-tokens.md`), rebased and retested; only test_round_trip.py conflicts (keep both tests).
 1. Check the open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. New on 2026-12-23 17:30 UTC: OpenPIV #388, f90nml #201, avwx-engine #95, python-can-isotp #163 (pylessard: looks like a legitimate fix, will check it against the standard by the end of December; just wait). Also pycdlib #220 (CI waits for approval; once run, check it: the genisoimage tests could not run here). Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. npTDMS #397 was opened 2026-12-23 03:05 UTC: check its CI (macOS, Linux, Windows, py311-314, pycodestyle). Check CI on python-osc #207 and python-hl7 #146 when approved (pynrrd #186 is green). Wait for reviews.
-3. Ask nothing more of pydicom until the user decides on the prepared change. The limit is **15 open PRs, one per project** (raised from 10 by the user, 2026-12-23); 15 are open. When a slot is free, open python-metar fix/missing-wind-direction **first**: the six outside PRs #217 to #222 are open but were all approved by collaborator akrherz within days (checked 2026-12-24; the earlier notes that call them unanswered are wrong). Main is still 979df48; rerun the tests and search duplicates again. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii (after #220), npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
+3. Ask nothing more of pydicom until the user decides on the prepared change. **One open PR per project.** The total of 15 no longer applies to new projects (user, 2026-12-24: "Open more if there are more projects"); 17 are open. Quality rules stay: a real bug, reproduced, tested, and at most two or three new PRs per run. python-metar #223 was opened 16:33 UTC. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii (after #220), npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
    New candidates: find them in **other** projects than those in the dashboard. Save each as
    `candidates/<project>-<topic>.patch` (from `git format-patch`) and `.md` (title, blank line, PR body), and record
    upstream commit, commands and results here. Open the PR when every rule is met.
@@ -48,6 +53,10 @@ Updated 2026-12-24 16:10 UTC. Read `agent/INSTRUCTIONS.md` first.
 None.  Nine ready changes wait: eight behind an open PR of the same project, and python-metar, which only needs a free slot (see Next actions 3).
 
 ## Prepared by this agent
+- **pyexcel #334, fix/group-rows-by-numbers** (opened 2026-12-24 16:55 UTC, base dev 325edc2, commit 4b00627). group_rows_by_column crashed for numbers, dates and booleans. 648 passed, 57 failed on Windows, exactly the same 57 PermissionErrors without the change; the 4 new tests fail without the fix; flake8 and black clean. The BSD license box is left open for the user.
+  - Other findings there, not reported: Sheet.top() drops the row names (top_left() keeps them); row["x":"z"] and column["A":"B"] raise TypeError; extend_columns_with_rows() with colnames given from outside uses the last row as header and changes the caller's list.
+- **python-metar #223, fix/missing-wind-direction** (opened 2026-12-24 16:33 UTC, base main 979df48). 110 passed again; the changed test fails without the fix.
+- **xsdata #1352**: tefra asked to drop the round trip test and extend test_next_attribute, and to update from main. Done in 84e5df4 (main 78b2560 merged in); tests and docs 1414 passed, 23 skipped; replied.
 - **xsdata #1352, fix/required-tokens-attributes** (opened 2026-12-24 16:00 UTC, base main 2e540f6, commit 5780122). Rebased; full suite with docs doctests 1416 passed, 23 skipped; exactly its 2 new tests fail without the fix; ruff clean; mypy only reports missing lxml stubs. The example in the text generated, parsed, written and validated with lxml: invalid before, valid after. The random schemas were not repeated (the text says so). Duplicates searched (required tokens, empty list/required/empty/tokens attribute): #902 is the related older decision, #230 about strings.
   - SonarCloud failed on the first commit (python:S3776, complexity over 15, from a nested if); flattened in 5780122 (now 16, limit 15: still failing, left so on purpose; 6 other methods there have the same report and #1307 and #1342 were merged with this gate failing), everything rerun with the same results, also with XmlEventWriter, LxmlEventWriter and TreeSerializer. The `or ""` is needed: encode_data() turns an empty list into None. SonarCloud's public API gives the reason: /api/issues/search?componentKeys=tefra_xsdata&pullRequest=N.
 - **xsdata fix/single-choice-tokens** (after #1352 is answered). Rebased on main 2e540f6, commit 4f58ac9, pushed to the fork. Full suite with docs doctests 1416 passed, 23 skipped; its new test fails without the fix; together with the first commit of #1352 1417 passed; ruff clean. Text: `candidates/xsdata-single-choice-tokens.*` (numbers updated).
@@ -124,6 +133,10 @@ None.  Nine ready changes wait: eight behind an open PR of the same project, and
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
 |---|---|
+| python-box (master ec0be74, 8.2.0) | 20000 random sequences of dict and list operations compared with plain dict and list (7 option sets): only documented differences. Not tested: camel_killer, frozen, comments, box_dots with dotted keys |
+| OWSLib | CONTRIBUTING: a human in the driver's seat for AI-assisted work |
+| cf-units | Needs the SciTools CLA |
+| glom, boltons | AI welcome if the prompts are shown, but 50 to 60 open PRs |
 | berserk fix/offsets | Dropped: Lichess never sends timestamps with an offset, so it fixes nothing real |
 | pymodbus readonly coils | Maintainer: coils have no readonly or undefined state in the standard. `SimData.readonly` is documented for registers |
 | pdb-tools | AI_POLICY.md: no AI-written PR descriptions or comments |
@@ -195,6 +208,7 @@ None.  Nine ready changes wait: eight behind an open PR of the same project, and
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-24 16:55 (desktop-20261224e, user's session): the user lifted the total limit for new projects. Answered xsdata #1352, opened python-metar #223 and pyexcel #334, prepared ofxtools (needs the user). Screened about 100 more projects. Next to look at, few open PRs and outside work merged lately, AI policy found nowhere in the usual files: marshmallow-code/webargs, python-escpos/python-escpos, lincolnloop/python-qrcode, python-visualization/folium, pyexcel/pyexcel-io (after pyexcel). Always read the maintainer's comments on recent AI-assisted PRs too: ofxtools had no written policy.
 - 2026-12-24 16:10 (run-20261224T154427Z, end): #1352 CI: 40 checks pass (W3C and samples jobs included), SonarCloud fails (see its entry), 1 benchmark was still running. Rebased xsdata fix/single-choice-tokens. Upstream of npTDMS, f90nml, avwx-engine, pycdlib, python-chess and python-metar unchanged since testing. No other candidate searched: no free slot, nine ready changes wait. Tip: `git merge` in a `git worktree` fails here ("$GIT_DIR too big"); merge in the main clone. Released.
 - 2026-12-24 16:05 (run-20261224T154427Z): xsdata #1350 merged, opened #1352. Other 14 PRs open, mergeable, no new comments, reviews or failures. OpenPIV #406 (overlaps our #388) still open.
 - 2026-12-24 15:20 (desktop-20261224d): xsdata #1348 approved and merged. Opened #1350 (mixed content values), also tested together with tefra's #1349. 15 open.

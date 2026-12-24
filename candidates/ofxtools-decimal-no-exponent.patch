@@ -1,0 +1,52 @@
+From 0d43edaee58467eadaec486e295e0f92894b6e6f Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 19:39:14 +0300
+Subject: [PATCH] Write decimals without an exponent
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ofxtools/Types.py   |  3 ++-
+ tests/test_types.py | 13 +++++++++++++
+ 2 files changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/ofxtools/Types.py b/ofxtools/Types.py
+index 5310f17..1a4d868 100644
+--- a/ofxtools/Types.py
++++ b/ofxtools/Types.py
+@@ -434,7 +434,8 @@ class Decimal(Element[_T]):
+             case decimal.Decimal():
+                 if self.scale is not None and not value.same_quantum(self.scale):
+                     raise ValueError(f"'{value}' doesn't match scale={self.scale}")
+-                return str(value)
++                # str() may use an exponent, e.g. "1E-8", which isn't valid in OFX
++                return format(value, "f")
+             case _:
+                 raise TypeError(
+                     f"{value!r} is not an instance of {self.__class__.__name__}"
+diff --git a/tests/test_types.py b/tests/test_types.py
+index 9143b63..cbc06a1 100644
+--- a/tests/test_types.py
++++ b/tests/test_types.py
+@@ -418,6 +418,19 @@ class DecimalTestCase(unittest.TestCase, Base):
+                     self.assertIs(t.convert(value), value)
+                     self.assertEqual(t.convert(text).as_tuple(), value.as_tuple())
+ 
++    def test_unconvert_without_exponent(self):
++        cases = (
++            (None, "0.00000001", "0.00000001"),
++            (None, "-0.00000012", "-0.00000012"),
++            (None, "0.00000000", "0.00000000"),
++            (None, "1E+3", "1000"),
++            (8, "0", "0.00000000"),
++        )
++        for scale, value, expected in cases:
++            with self.subTest(scale=scale, value=value):
++                t = self.type_(scale)
++                self.assertEqual(t.unconvert(t.convert(value)), expected)
++
+     def test_scale_rounding(self):
+         cases = (
+             (decimal.ROUND_HALF_EVEN, 0, 12.5, "12"),
+-- 
+2.45.1.windows.1
+
