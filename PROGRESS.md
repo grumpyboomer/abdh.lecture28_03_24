@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-24 17:15 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-24, end of run-20261224T164425Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -50,7 +50,13 @@ Updated 2026-12-24 17:15 UTC. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-None. Seven ready changes wait behind an open PR of the same project (see Next actions 3).
+- **fabio (silx-kit/fabio, main 7557d5b), started, nothing pushed, no fork, no PR.** 4 open PRs, outside fixes merged weekly, the maintainer uses AI agents himself (AGENTS.md: changelog line in doc/source/Changelog.rst, `ruff check src`, tests via run_tests.py). Two findings, reproduced on main's Python files over the compiled 2026.6.0 wheel:
+  1. `Mar345Image` cannot write any image that was not read from a mar345 file (`Mar345Image(data=a).write(f)`, `EdfImage(...).convert("mar345")`): `ValueError: '|' is not a valid ENDIANNESS`, all of about 42000 random writes. Cause: `__init__` sets `byteorder = "|"`, which `get_stype()` (used since 9decd52, June 2026) refuses. Tried `ENDIANNESS.LITTLE` instead: **not validated**, both random test processes ended with no output at all, reason unknown. Find that out first (one small image at a time, print before each step). Existing tests write only images that were read before. Open PR #702 edits the same file (big-endian reading, FORMAT key), another bug.
+  2. `decTY1` (OXD) chooses the output type from the maximum only: `[1, 2, -40000, 4, ...]` reads back as int8 -64; int32 values can come back as int64. Fix idea: look at the minimum too. #681 fixed only the unsigned side of the writer.
+  Issue search (OXD, TY1, oxford, mar345, endianness, bruker) found no duplicate of either. One PR per project: choose one. Not bugs or not examined: Esperanto pads the shape, PNM and Bruker wrap negative integers, CBF truncates floats, 32-bit limits of OXD/Bruker100.
+  How: copy the wheel's `fabio` folder, overwrite it with src/fabio/*.py and app, test, utils, compression; PYTHONPATH to it, then to the dependencies.
+- **partitura (CPJKU/partitura), next to look at.** PRs go to `develop` (4ec78ef); CONTRIBUTING asks for an issue first; no AI rule found; 7 open PRs. Baseline here: 301 passed, 20 failed, 1 error (the failures shown in full were PermissionErrors on temporary files or downloads, Windows; music21 missing). Needs a fake `partitura-1.9.1.dist-info/METADATA` on PYTHONPATH. No bug searched yet.
+ Seven ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
 - **xsdata #1355, fix/single-choice-tokens** (opened 2026-12-24 17:10 UTC, base main c221674, commit 0674825). Round trip test replaced by unit tests, because tefra moved all of these to unit tests (78b2560: do that from the start). `tests` and docs doctests 1414 passed, 23 skipped; the two extended tests fail without the fix; ruff clean on the changed files. Duplicates searched: none.
@@ -181,6 +187,9 @@ None. Seven ready changes wait behind an open PR of the same project (see Next a
 | canmatrix `.xls` leads | 10 open outside PRs on 2026-12-24, #996 fixes the factor digits; high duplicate risk |
 | fastavro invalid UUID strings (also in unions) | Issue #838, someone else's open PR #860 covers it |
 | music21 | AGENTS.md forbids PRs by AI agents unless the user's own request names music21 |
+| svglib | Feature freeze until mid-January 2027 (issue #649); the maintainer asks to hold further PRs. Look again after that |
+| pyxcp | Its recent history removes a malicious import-time dropper: do not install or run it here |
+| mne-python | AI policy: no AI-written PR text, a person must review everything |
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
@@ -210,6 +219,7 @@ None. Seven ready changes wait behind an open PR of the same project (see Next a
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-24 (run-20261224T164425Z, end): stopped by the usage limit while testing fabio. Screened about 45 projects; few open PRs and outside work merged: fabio, partitura, pyxdf, pymzML, python-escpos. Released.
 - 2026-12-24 17:15 (run-20261224T164425Z): xsdata #1352 merged; opened #1355; answered python-metar #223. Other 14 PRs mergeable, no new comments, reviews or failures. Screening new projects.
 - 2026-12-24 16:55 (desktop-20261224e, user's session): the user lifted the total limit for new projects. Answered xsdata #1352, opened python-metar #223 and pyexcel #334, prepared ofxtools (needs the user). Screened about 100 more projects. Next to look at, few open PRs and outside work merged lately, AI policy found nowhere in the usual files: marshmallow-code/webargs, python-escpos/python-escpos, lincolnloop/python-qrcode, python-visualization/folium, pyexcel/pyexcel-io (after pyexcel). Always read the maintainer's comments on recent AI-assisted PRs too: ofxtools had no written policy.
 - 2026-12-24 16:10 (run-20261224T154427Z, end): #1352 CI: 40 checks pass (W3C and samples jobs included), SonarCloud fails (see its entry), 1 benchmark was still running. Rebased xsdata fix/single-choice-tokens. Upstream of npTDMS, f90nml, avwx-engine, pycdlib, python-chess and python-metar unchanged since testing. No other candidate searched: no free slot, nine ready changes wait. Tip: `git merge` in a `git worktree` fails here ("$GIT_DIR too big"); merge in the main clone. Released.
