@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 11:10 UTC. Submitted 28 · Merged 12 · Pending review 15 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
+Updated 2026-12-24 12:05 UTC. Submitted 28 · Merged 13 · Pending review 14 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ Updated 2026-12-24 11:10 UTC. Submitted 28 · Merged 12 · Pending review 15 · 
 | avwx-engine | [#95](https://github.com/avwx-rest/avwx-engine/pull/95) | clouds of unknown height read as "Sky clear" | open 2026-12-23 17:15 | fix/pirep-previous-day |
 | xsdata | [#1325](https://github.com/tefra/xsdata/pull/1325) | carriage returns lost without lxml | **merged** 2026-12-23 18:17 | |
 | xsdata | [#1330](https://github.com/tefra/xsdata/pull/1330) | XmlPeriod is not hashable | **merged** 2026-12-23 19:09 | |
-| xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | open 2026-12-24, requested changes made, waits for the next review | |
+| xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | **merged** 2026-12-24 11:12 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
@@ -72,7 +72,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-hl7 | fix/truncation-escape | 37eb3ee |
 | npTDMS | fix/object-arrays | 425c467 (on master e236ab7) |
 | npTDMS | fix/mixed-number-lists | a088ecbcdd (on master e236ab7) |
-| OpenPIV | fix/float-mask | 9df735e (on master abd7c9c) |
+| OpenPIV | fix/float-mask | merge of master 816b8f3 on top of 9df735e |
 | xsdata | fix/native-writer-carriage-return | see #1325 (on main 255060e) |
 | xsdata | fix/xml-date-comparisons | ae824e4 (on main 658d410) |
 | xsdata | fix/xml-period-hash | f279c15 (on main 829e3da) |

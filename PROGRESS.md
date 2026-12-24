@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-24 11:10 UTC. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-24 12:05 UTC. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -152,6 +152,7 @@ None. Eight ready changes wait: seven behind an open PR of the same project, and
 
 ## Reviewer feedback
 - xsdata #1342: tefra 2026-12-24, changes requested: keep the timeline ordering and hash, but values are equal only when both have an offset or both don't, for XmlDate, XmlDateTime and XmlTime. Done in ae824e4 (`_cmp` in datatype.py), text updated, reply posted, marked ready. Checks: merged with main, full suite with docs doctests 1394 passed, 23 skipped; the three changed tests fail without the fix; ruff (xsdata, tests/models) and mypy 1.18.2 (datatype.py) clean; 100000 random pairs of all three types agree with `datetime`; fixed attributes and enums behave as the maintainer asked. Seen, not reported: a fixed value (init=False) is checked for attributes only, an *element* with another value is accepted silently (not investigated whether deliberate).
+- xsdata #1342: approved and **merged** by tefra 2026-12-24 11:12 UTC, with the SonarCloud duplication gate still failing.
 - xsdata #1330: approved and **merged** by tefra 2026-12-23 19:09 UTC (no comment).
 - xsdata #1325: **merged** by tefra 2026-12-23 18:17 UTC ("Thanks, good catch! I replaced the loop with a single escape call and rebased on main."). Lesson: keep changes there as small as possible.
 - python-can-isotp #163: pylessard 17:44 UTC, "seems a legit fix on first sight", will double check by the end of December. No action needed.
@@ -238,3 +239,4 @@ None. Eight ready changes wait: seven behind an open PR of the same project, and
 - 2026-12-24 (run-20261224T094346Z, end): rebased and retested the python-chess queue. Upstream of npTDMS, f90nml, avwx-engine, python-metar and pycdlib unchanged. No new candidate searched: no free slot, eight ready changes wait. Tip: parallel `git worktree add` can fail silently; check that the folder exists. Released.
 - 2026-12-24 11:10 (run-20261224T104426Z): answered the review of xsdata #1342. Other 14 PRs open and mergeable, no new comments, reviews or failures. No new candidate searched: no free slot, eight ready changes wait. Tip: `pytest -n 10 tests docs --doctest-glob="*.md"` runs the xsdata suite in 20 s.
 - 2026-12-24 11:20 (run-20261224T104426Z, end): xsdata #1342 CI on ae824e4: 40 passed, only SonarCloud failed again ([65.9% Duplication on New Code], see above). Upstream of the queue: npTDMS, f90nml, avwx-engine, pycdlib, python-chess and python-metar are unchanged since testing. Released.
+- 2026-12-24 12:05 (run-20261224T114426Z): xsdata #1342 merged. OpenPIV #388 conflicted with a refactor of windef.py upstream (816b8f3); merged master into our branch, reapplied order=0 in the three remaining places, text updated. Rerun: 394 passed, 4 skipped, 1 failed (package metadata, same without the change: 390 passed); 3 new cases fail without the fix; the table in the text is unchanged; ruff clean. Other 13 PRs unchanged. Tip: a venv's DLLs load at this path depth if site-packages is moved to `<run>/t` and used with PYTHONPATH (`cygpath -m`); then `pytest -n 6` takes a minute.
