@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 16:05 UTC. Submitted 35 · Merged 19 · Pending review 15 · Closed 1 · Ready, waiting 9 · Discuss first 6 · Needs the user 2
+Updated 2026-12-24 16:10 UTC. Submitted 35 · Merged 19 · Pending review 15 · Closed 1 · Ready, waiting 9 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ Updated 2026-12-24 16:05 UTC. Submitted 35 · Merged 19 · Pending review 15 · 
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (limit: 15 open, one per project): python-metar fix/missing-wind-direction (held until its maintainers answer some of the six outside PRs from December). Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254; xsdata fix/single-choice-tokens after #1352.
+Ready, no PR yet (limit: 15 open, one per project): python-metar fix/missing-wind-direction (next when a slot is free). Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254; xsdata fix/single-choice-tokens after #1352.
 
 Needs the user: pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
