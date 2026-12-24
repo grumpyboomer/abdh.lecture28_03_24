@@ -58,11 +58,11 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pymodbus | fix/readonly-coils | 1e3dd29df5 |
 | python-can | fix/sqlite-stop | e622868004 |
 | pynrrd | fix/key-value-escapes | 711603ede6 |
-| python-chess | fix/exporter | e457edfec1 (rebased on main 5206cda) |
+| python-chess | fix/exporter | 6051891684 (rebased on main 7610dbe) |
 | python-chess | fix/mirror | 08a106914a (rebased on main 5206cda) |
 | python-chess | fix/pockets | d14263cb39 |
-| python-chess | fix/polyglot | d238cf876f (rebased on main 5206cda) |
-| python-chess | fix/variation-index | b933bdb9ad (rebased on main 5206cda) |
+| python-chess | fix/polyglot | 2122f30784 (rebased on main 7610dbe) |
+| python-chess | fix/variation-index | 6d9787d804 (rebased on main 7610dbe) |
 | python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
 | canmatrix | fix/dbf-cycle-times | 6649f3e3d1 |
