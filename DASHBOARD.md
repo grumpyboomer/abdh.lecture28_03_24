@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-24 12:55 UTC. Submitted 29 · Merged 15 · Pending review 13 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
+Updated 2026-12-24 12:55 UTC. Submitted 30 · Merged 15 · Pending review 14 · Closed 1 · Ready, waiting 8 · Discuss first 6 · Needs the user 2
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@ Updated 2026-12-24 12:55 UTC. Submitted 29 · Merged 15 · Pending review 13 · 
 | xsdata | [#1330](https://github.com/tefra/xsdata/pull/1330) | XmlPeriod is not hashable | **merged** 2026-12-23 19:09 | |
 | xsdata | [#1342](https://github.com/tefra/xsdata/pull/1342) | XmlDate comparisons ignore offsets or fail | **merged** 2026-12-24 11:12 | |
 | xsdata | [#1344](https://github.com/tefra/xsdata/pull/1344) | XML parser ignores wrong fixed elements, picks the wrong union class | **merged** 2026-12-24 12:17 | |
+| xsdata | [#1345](https://github.com/tefra/xsdata/pull/1345) | nillable lost for user-defined simple types | open 2026-12-24 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
@@ -75,6 +76,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | npTDMS | fix/mixed-number-lists | a088ecbcdd (on master e236ab7) |
 | OpenPIV | fix/float-mask | merge of master 816b8f3 on top of 9df735e |
 | xsdata | fix/native-writer-carriage-return | see #1325 (on main 255060e) |
+| xsdata | fix/nillable-simple-types | 8d04019 (on main 464b281) |
 | xsdata | fix/fixed-elements | 817710a (on main e747e4a) |
 | xsdata | fix/xml-date-comparisons | ae824e4 (on main 658d410) |
 | xsdata | fix/xml-period-hash | f279c15 (on main 829e3da) |

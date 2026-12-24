@@ -1,0 +1,165 @@
+From 8d04019f7330f7936b949a2aa7f3ddb2b7a0b2c4 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:01:50 +0300
+Subject: [PATCH] fix(codegen): keep nillable for elements of user-defined
+ simple types
+
+The restrictions of the simple type replaced the ones of the element,
+without its nillable flag.
+
+Accept the type hint of repeated nillable tokens elements, that the
+generator already wrote for built-in list types, and don't write a nil
+element for an empty list of them.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../handlers/test_process_attributes_types.py |  9 +++++
+ tests/formats/dataclass/cases/element.py      |  2 ++
+ .../dataclass/serializers/test_mixins.py      | 34 +++++++++++++++++++
+ .../handlers/process_attributes_types.py      |  2 +-
+ .../formats/dataclass/serializers/mixins.py   |  6 ++--
+ xsdata/formats/dataclass/typing.py            |  6 ++--
+ 6 files changed, 53 insertions(+), 6 deletions(-)
+
+diff --git a/tests/codegen/handlers/test_process_attributes_types.py b/tests/codegen/handlers/test_process_attributes_types.py
+index 2a87305..fab1755 100644
+--- a/tests/codegen/handlers/test_process_attributes_types.py
++++ b/tests/codegen/handlers/test_process_attributes_types.py
+@@ -325,6 +325,15 @@ class ProcessAttributeTypesTests(FactoryTestCase):
+         self.processor.copy_attribute_properties(source, target, attr, attr.types[0])
+         self.assertTrue(attr.restrictions.nillable)
+ 
++    def test_copy_attribute_properties_to_nillable_attr(self) -> None:
++        source = ClassFactory.elements(1)
++        target = ClassFactory.elements(1)
++        attr = target.attrs[0]
++        attr.restrictions.nillable = True
++
++        self.processor.copy_attribute_properties(source, target, attr, attr.types[0])
++        self.assertTrue(attr.restrictions.nillable)
++
+     def test_copy_attribute_properties_set_default_value_if_none(self) -> None:
+         target = ClassFactory.create(attrs=AttrFactory.list(1, tag=Tag.ATTRIBUTE))
+         attr = target.attrs[0]
+diff --git a/tests/formats/dataclass/cases/element.py b/tests/formats/dataclass/cases/element.py
+index c658bed..c6e7c37 100644
+--- a/tests/formats/dataclass/cases/element.py
++++ b/tests/formats/dataclass/cases/element.py
+@@ -20,6 +20,8 @@ tokens = [
+     (list[list[str]], ((str,), list, list, False)),
+     (list[tuple[str, ...]], ((str,), list, tuple, False)),
+     (tuple[list[str], ...], ((str,), tuple, list, False)),
++    (list[list[str] | None], ((str,), list, list, False)),
++    (tuple[tuple[str | int, ...] | None, ...], ((str, int), tuple, tuple, False)),
+ ]
+ 
+ not_tokens = [
+diff --git a/tests/formats/dataclass/serializers/test_mixins.py b/tests/formats/dataclass/serializers/test_mixins.py
+index ed3a064..62fdcf7 100644
+--- a/tests/formats/dataclass/serializers/test_mixins.py
++++ b/tests/formats/dataclass/serializers/test_mixins.py
+@@ -620,6 +620,18 @@ class EventGeneratorTests(TestCase):
+         result = self.generator.convert_value([[1, 2, 3], [4, 5, 6]], var, "xsdata")
+         self.assertEqual(expected, list(result))
+ 
++        expected = [
++            ("start", "a"),
++            ("attr", QNames.XSI_NIL, "true"),
++            ("data", None),
++            ("end", "a"),
++            ("start", "a"),
++            ("data", ["1"]),
++            ("end", "a"),
++        ]
++        result = self.generator.convert_value([None, [1]], var, "xsdata")
++        self.assertEqual(expected, list(result))
++
+         var = XmlVarFactory.create(
+             xml_type=XmlType.ELEMENT, name="a", tokens=True, nillable=True
+         )
+@@ -1096,6 +1108,28 @@ class EventGeneratorTests(TestCase):
+         self.assertIsInstance(actual, Generator)
+         self.assertEqual(expected, list(actual))
+ 
++    def test_next_value_with_nillable_tokens_lists(self) -> None:
++        cls = make_dataclass(
++            "NillableTokens",
++            [
++                (
++                    "x",
++                    list[list[int] | None],
++                    field(
++                        default_factory=list,
++                        metadata={"type": "Element", "tokens": True, "nillable": True},
++                    ),
++                )
++            ],
++        )
++        meta = self.generator.context.build(cls)
++        var = next(meta.find_children("x"))
++
++        self.assertEqual([], list(self.generator.next_value(cls([]), meta)))
++        self.assertEqual(
++            [(var, [[]])], list(self.generator.next_value(cls([[]]), meta))
++        )
++
+     def test_encode_any_attribute(self) -> None:
+         actual = self.generator.encode_any_attribute("{urn:x}a")
+         self.assertIsInstance(actual, PrefixedName)
+diff --git a/xsdata/codegen/handlers/process_attributes_types.py b/xsdata/codegen/handlers/process_attributes_types.py
+index b0ccc86..b35d319 100644
+--- a/xsdata/codegen/handlers/process_attributes_types.py
++++ b/xsdata/codegen/handlers/process_attributes_types.py
+@@ -274,7 +274,7 @@ class ProcessAttributeTypes(RelativeHandlerInterface):
+         restrictions.min_occurs = attr.restrictions.min_occurs
+         restrictions.max_occurs = attr.restrictions.max_occurs
+ 
+-        if source.nillable:
++        if attr.is_nillable or source.nillable:
+             restrictions.nillable = True
+ 
+         attr.restrictions = restrictions
+diff --git a/xsdata/formats/dataclass/serializers/mixins.py b/xsdata/formats/dataclass/serializers/mixins.py
+index 0094c0f..dbe304b 100644
+--- a/xsdata/formats/dataclass/serializers/mixins.py
++++ b/xsdata/formats/dataclass/serializers/mixins.py
+@@ -716,7 +716,7 @@ class EventGenerator:
+             An iterator of sax events.
+         """
+         if value or var.nillable:
+-            if value and collections.is_array(value[0]):
++            if value and (value[0] is None or collections.is_array(value[0])):
+                 for val in value:
+                     yield from self.convert_element(val, var, namespace)
+             else:
+@@ -1010,7 +1010,9 @@ class EventGenerator:
+ 
+             if var.sequence is None:
+                 value = getattr(obj, var.name)
+-                if value is not None or var.nillable:
++                # No tokens lists at all, not to be confused with an empty one
++                is_empty = var.tokens and var.list_element and value in ([], ())
++                if not is_empty and (value is not None or var.nillable):
+                     yield var, value
+                 index += 1
+                 continue
+diff --git a/xsdata/formats/dataclass/typing.py b/xsdata/formats/dataclass/typing.py
+index 960a7a4..887c14f 100644
+--- a/xsdata/formats/dataclass/typing.py
++++ b/xsdata/formats/dataclass/typing.py
+@@ -230,9 +230,9 @@ def evaluate_element(annotation: Any, tokens: bool = False) -> Result:
+         args = analyze_token_args(origin, args)
+ 
+         tokens_factory = origin
+-        origin = get_origin(args[0])
+-        types = args
+-        args = get_args(args[0])
++        origin, args, types = analyze_optional_origin(
++            get_origin(args[0]), get_args(args[0]), args
++        )
+ 
+     if origin in ITERABLE_TYPES:
+         args = tuple(arg for arg in args if arg is not Ellipsis)
+-- 
+2.45.1.windows.1
+
