@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-25 11:50 UTC. Submitted 42 · Merged 21 · Pending review 19 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
+Updated 2026-12-25 12:20 UTC. Submitted 43 · Merged 21 · Pending review 20 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -45,6 +45,7 @@ Updated 2026-12-25 11:50 UTC. Submitted 42 · Merged 21 · Pending review 19 · 
 | python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | open 2026-12-25 | |
 | partitura | [#534](https://github.com/CPJKU/partitura/pull/534) | MIDI export with time_sig_change loses time signatures | open 2026-12-25 | fix/score-midi-rests-dynamics, fix/performance-midi-programs |
 | spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | open 2026-12-25 | |
+| ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, **the user has to sign the CLA** | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; python-chess exporter, polyglot, variation-index after #1254.
@@ -113,3 +114,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | partitura | fix/score-midi-rests-dynamics | see patch (on develop 4ec78ef) |
 | partitura | fix/performance-midi-programs | see patch (on develop 4ec78ef) |
 | spectral | fix/classification-names-colors | d7565a7 (on develop e2a480a) |
+| ladybug | fix/wea-leap-year-file | 60918a8 (on master 9dd34dd) |
