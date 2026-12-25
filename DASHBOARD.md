@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-25 16:47 UTC. Submitted 45 · Merged 21 · Pending review 22 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
+Updated 2026-12-25 20:34 UTC. Submitted 45 · Merged 22 · Pending review 21 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -47,7 +47,7 @@ Updated 2026-12-25 16:47 UTC. Submitted 45 · Merged 21 · Pending review 22 · 
 | spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | open 2026-12-25 | |
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, **the user has to sign the CLA** | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
-| python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | open 2026-12-25 | none |
+| python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; python-chess exporter, polyglot, variation-index after #1254.
