@@ -1,0 +1,80 @@
+From 1b5698fa584911b03a1a5af71378c446b984ab62 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 19:46:36 +0300
+Subject: [PATCH] Write small and large floats without an exponent
+
+str() of a Decimal below 1e-6 has an exponent, which isn't allowed in
+PDF, so PdfFileReader could not read the file again. Whole numbers of
+more than 28 digits raised decimal.InvalidOperation.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ pkgs/pyhanko/src/pyhanko/pdf_utils/generic.py |  5 +--
+ pkgs/pyhanko/tests/test_internal_utils.py     | 34 +++++++++++++++++++
+ 2 files changed, 37 insertions(+), 2 deletions(-)
+
+diff --git a/pkgs/pyhanko/src/pyhanko/pdf_utils/generic.py b/pkgs/pyhanko/src/pyhanko/pdf_utils/generic.py
+index 2ac6375..d94ee24 100644
+--- a/pkgs/pyhanko/src/pyhanko/pdf_utils/generic.py
++++ b/pkgs/pyhanko/src/pyhanko/pdf_utils/generic.py
+@@ -709,9 +709,10 @@ class FloatObject(decimal.Decimal, PdfObject):
+ 
+     def __repr__(self):
+         if self == self.to_integral():
+-            return str(self.quantize(decimal.Decimal(1)))
++            return str(int(self))
+         else:
+-            return str(self)
++            # str() uses an exponent for small values, which PDF doesn't allow
++            return format(self, 'f')
+ 
+     def as_numeric(self):
+         """
+diff --git a/pkgs/pyhanko/tests/test_internal_utils.py b/pkgs/pyhanko/tests/test_internal_utils.py
+index 9771ac4..c1ea41f 100644
+--- a/pkgs/pyhanko/tests/test_internal_utils.py
++++ b/pkgs/pyhanko/tests/test_internal_utils.py
+@@ -1023,6 +1023,40 @@ def test_pdf_num_precision():
+     assert repr(generic.FloatObject('32')) == '32'
+ 
+ 
++@pytest.mark.parametrize(
++    'value, expected',
++    [
++        ('0.0000001', b'0.0000001'),
++        ('-0.00000012', b'-0.00000012'),
++        (1e-7, b'0.0000001'),
++        ('1.50', b'1.50'),
++        ('0.0000000', b'0'),
++        (1e30, b'1' + b'0' * 30),
++        (
++            '-123456789012345678901234567890.0',
++            b'-123456789012345678901234567890',
++        ),
++    ],
++)
++def test_pdf_float_without_exponent(value, expected):
++    float_obj = generic.FloatObject(value)
++    out = BytesIO()
++    float_obj.write_to_stream(out)
++    assert out.getvalue() == expected
++    out.seek(0)
++    assert generic.NumberObject.read_from_stream(out) == float_obj
++
++
++def test_copy_file_with_small_float():
++    r = PdfFileReader(BytesIO(MINIMAL))
++    w = writer.copy_into_new_writer(r)
++    w.root['/Test'] = generic.ArrayObject([generic.FloatObject('0.0000001')])
++    out = BytesIO()
++    w.write(out)
++    r = PdfFileReader(out)
++    assert r.root['/Test'][0] == generic.FloatObject('0.0000001')
++
++
+ @pytest.mark.parametrize(
+     'arr_str', [b'[1 1 1]', b'[1 1 1\x00\x00\x00]', b'[1\x00\x001 1 ]']
+ )
+-- 
+2.45.1.windows.1
+

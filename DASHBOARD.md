@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-25 16:36 UTC. Submitted 45 · Merged 21 · Pending review 22 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-25 16:47 UTC. Submitted 45 · Merged 21 · Pending review 22 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -120,3 +120,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | csvw | fix/float-number-format | 601ed9e (on master 832c47e) |
 | csvw | fix/date-timezone | 2339e6e (on master 832c47e) |
 | python-osc | fix/reply-four-integers | 7ea5482 (on main 322c31e) |
+| pyHanko | fix/float-exponent | 1b5698f (on master 47f11da), **no PR yet: the user has to agree to the DCO** |
