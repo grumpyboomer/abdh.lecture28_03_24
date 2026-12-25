@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-25, during run-20261225T004428Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-25, during run-20261225T014431Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -193,6 +193,7 @@ Updated 2026-12-25, during run-20261225T004428Z. Read `agent/INSTRUCTIONS.md` fi
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
 
 ## Reviewer feedback
+- fabio #703, AppVeyor failed 2026-12-25 01:25 UTC: read all three logs (Python 3.11-3.13, 430 tests, 153 to 155 errors each). Every error is a broken download from www.edna-site.org (RemoteDisconnected, ConnectionResetError, IncompleteRead); no assertion failed. So it is the server, not our change, but all tests with real OXD images errored too: **the change is still untested on real images**. AppVeyor must be rerun by a maintainer once the server is back (check with curl first). Do not comment just for this.
 - OpenPIV #388: **closed as superseded** by alexlib 2026-12-24 18:49 UTC: his #406 (merged) does the same (nearest-pixel sampling, bool conversion), and our regression test was ported to master in #408 with credit. No reply needed.
 - xsdata #1355: **merged** by tefra 2026-12-24 17:06 UTC (no comment).
 - python-metar #223: akrherz 2026-12-24 16:36 UTC, changes requested ("one small nit"): is there a need for `_wind_dir_missing` to be private? Renamed to `wind_dir_missing` in d14de59 (110 passed; black could not be run here), text updated, replied. Wait for the answer.
@@ -221,6 +222,7 @@ Updated 2026-12-25, during run-20261225T004428Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-25 01:55 (run-20261225T014431Z): 17 open PRs mergeable, no new comments or reviews; only failure fabio #703 AppVeyor (test server down, see Reviewer feedback). Looking at recurring-ical-events, h5netcdf, partitura.
 - 2026-12-25 01:00 (run-20261225T004428Z): the 15 open PRs are mergeable, no new comments, reviews or failures. Opened fabio #703 and python-escpos #884. CI: Read the Docs green on both; GitHub Actions of both wait for a maintainer's approval (first contribution); fabio's AppVeyor (runs the real images) had not finished: check it first. Released. Looked at webargs (main, core and fields read only): nothing found; pyxdf and pymzML get several outside fixes a day from others, low priority.
 - 2026-12-24 19:50 (run-20261224T194430Z): xsdata #1355 merged, OpenPIV #388 superseded. Other 15 open, mergeable, no new comments, reviews or failures (python-metar #223 answered, waiting for akrherz). Continuing with fabio.
 - 2026-12-24 (run-20261224T164425Z, end): stopped by the usage limit while testing fabio. Screened about 45 projects; few open PRs and outside work merged: fabio, partitura, pyxdf, pymzML, python-escpos. Released.
