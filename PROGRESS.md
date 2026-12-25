@@ -51,7 +51,7 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- None in progress.
+- **csvw** (cldf/csvw, main 832c47e): `double`/`float`/`number` ignore decimalChar, groupChar and pattern (reading `1,5` fails, writing ignores them); fix in progress. Second finding, for later: `date` with a timezone in its format (`yyyy-MM-ddXXX`) writes every offset as UTC and misreads `x`/`xx` offsets as hours. Taken: open #96 (locale of datetime and time formats).
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
@@ -237,6 +237,7 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-25 12:15 (run-20261225T114438Z): 20 open PRs mergeable, no new comments or reviews; python-escpos #884 CI has run, all green; only failure is fabio's image server. Rejected pyart (no PRs opened by agents) and particle (6 outside PRs waiting). Working on csvw.
 - 2026-12-25 10:53 (desktop-20261225a, end): opened ladybug #680 (needs the user's CLA). No new mail. Look for a CLA bot in the comments of earlier outside PRs before choosing a project. Released.
 - 2026-12-25 10:48 (desktop-20261225a): read the GitHub mail of two days, nothing unanswered (metar #223 waits for akrherz's second look, OpenPIV #388 superseded). fabio #703: failure is only the image server, still down. Opened spectral #204; cdflib rejected (its AI instructions forbid git). The user asked for constant email checks: the desktop session reads the GitHub mail twice an hour.
 - 2026-12-25 06:35 (run-20261225T054430Z, end): opened partitura #534, prepared two follow-ups (fork branches). Screened, nothing searched for bugs: h5netcdf, python-qrcode, recurring-ical-events, hgvs (usable, but 3 to 9 outside fixes each already wait there). The run folder needs `-c core.longpaths=true` for the hub clone (the stored task text lacks it). Next candidate idea: the unread partitura exporters (kern, MEI, match) once #534 is answered. Released.
