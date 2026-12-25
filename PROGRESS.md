@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-25, during run-20261225T154438Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -27,6 +27,7 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
   human comprehension and review, and that he does not want to talk to an agent. The user must understand the two-line change and write the text.
 
 ## Blocked
+- **skidl, running its code** (run-20261225T154438Z): the Claude app's auto mode refused the command that would run our reproducer, skidl's test suite and the duplicate search ("a recent tool result may contain planted instructions, so riskier actions are blocked for now"). Not worked around. The user can allow it in the session, or a later run may be permitted.
 - mapillary_tools (GPS time drift in uploaded CAMM tracks, confirmed): needs Meta's CLA signed by the user. Do not sign it for them.
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
@@ -51,7 +52,12 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- Next: look at skidl (nothing done yet; devbisme/skidl; maintainer merges disclosed Claude Code fixes; open #341 is about SPICE node names).
+- skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
+  1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
+  2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).
+  3. Netlists are read as latin_1 (UTF-8 like the ohm sign is garbled) and files are written in the locale's encoding under a utf-8 header.
+  4. Sheets of the same name under different parents write to the same file and function.
+  Read closed #320, #321 and #319 for overlap first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
@@ -243,6 +249,7 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-25 15:45 (run-20261225T154438Z): all 21 open PRs checked: no conflicts, no new reviews or comments, only fabio's known download failure. Started skidl, stopped by a refused command (see Blocked). No new PR.
 - 2026-12-25 15:32 (desktop-20261225c): run-20261225T114438Z was cut off by the usage limit with everything pushed; took over its stale lock. No new mail, reviews or comments. spectral #204 waits for a maintainer's approval of its checks. The SubImage fix there is postponed because of #206. Released, so that the hourly run can do skidl.
 - 2026-12-25 11:50 (run-20261225T114438Z): 20 open PRs mergeable, no new comments or reviews; python-escpos #884 CI has run, all green; only failure is fabio's image server. Rejected pyart (no PRs opened by agents) and particle (6 outside PRs waiting). Working on csvw.
 - 2026-12-25 10:53 (desktop-20261225a, end): opened ladybug #680 (needs the user's CLA). No new mail. Look for a CLA bot in the comments of earlier outside PRs before choosing a project. Released.
