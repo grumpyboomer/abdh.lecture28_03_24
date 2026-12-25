@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-25 21:19 UTC. Submitted 47 · Merged 22 · Pending review 23 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 3
+Updated 2026-12-25 21:51 UTC. Submitted 48 · Merged 23 · Pending review 23 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -40,13 +40,14 @@ Updated 2026-12-25 21:19 UTC. Submitted 47 · Merged 22 · Pending review 23 · 
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open 2026-12-24 14:20 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open, review answered 2026-12-24 17:10 | |
-| pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | open 2026-12-24 16:55 | |
+| pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | **merged 2026-12-25** | |
 | fabio | [#703](https://github.com/silx-kit/fabio/pull/703) | negative pixels of OXD (TY1) images wrap on reading | open 2026-12-25 | |
 | python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | open 2026-12-25 | |
 | partitura | [#534](https://github.com/CPJKU/partitura/pull/534) | MIDI export with time_sig_change loses time signatures | open 2026-12-25 | fix/score-midi-rests-dynamics, fix/performance-midi-programs |
 | spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | open 2026-12-25 | |
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, CLA signed by the user | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
+| FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | open 2026-12-25 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -124,3 +125,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | nexusformat | fix/nxdata-error-propagation | e65b189 (on main fcb2302) |
 | python-osc | fix/reply-four-integers | 7ea5482 (on main 322c31e) |
 | pyHanko | fix/float-exponent | 1b5698f (on master 47f11da) |
+| FinancePy | fix/tree-curve-sampling | 639773e |
