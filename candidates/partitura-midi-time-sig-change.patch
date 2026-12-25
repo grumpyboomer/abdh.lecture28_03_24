@@ -1,0 +1,186 @@
+From ad9c6fe8dc2d49edfbd3290d9510404e1921af41 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 08:52:52 +0300
+Subject: [PATCH] Fix time signatures of save_score_midi with time_sig_change
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ partitura/io/exportmidi.py | 94 +++++++++++++++++++-------------------
+ tests/test_midi_export.py  | 48 +++++++++++++++++++
+ 2 files changed, 95 insertions(+), 47 deletions(-)
+
+diff --git a/partitura/io/exportmidi.py b/partitura/io/exportmidi.py
+index 2f4e35b..310841c 100644
+--- a/partitura/io/exportmidi.py
++++ b/partitura/io/exportmidi.py
+@@ -98,6 +98,48 @@ def get_ppq(parts):
+     return ppq
+ 
+ 
++def get_measure_time_signatures(part):
++    """
++    Get the time signatures of a part, with additional time signatures for
++    the measures whose duration does not match the time signature at that
++    point (e.g. pickup measures).
++
++    Parameters
++    ----------
++    part : Part
++        The part to get the time signatures from.
++
++    Returns
++    -------
++    list
++        Tuples (t, (beats, beat_type)), sorted by t (in divs).
++    """
++    time_signatures = {
++        ts.start.t: (int(ts.beats), int(ts.beat_type))
++        for ts in part.iter_all(score.TimeSignature)
++    }
++    ts_map = part.time_signature_map
++    quarter_map = part.quarter_map
++    incomplete = {}
++    resume = {}
++    for measure in part.iter_all(score.Measure):
++        start, end = measure.start.t, measure.end.t
++        beats, beat_type = (int(x) for x in ts_map(start)[:2])
++        quarters = float(quarter_map(end) - quarter_map(start))
++        m_beats = quarters * beat_type / 4
++        if m_beats <= 0 or np.isclose(m_beats, beats):
++            continue
++        # use shorter beats if the measure is not a whole number of beats
++        while not np.isclose(m_beats, round(m_beats)) and beat_type < 128:
++            m_beats *= 2
++            beat_type *= 2
++        incomplete[start] = (max(1, round(m_beats)), beat_type)
++        # go back to the regular time signature after the measure
++        resume[end] = tuple(int(x) for x in ts_map(end)[:2])
++
++    return sorted({**resume, **time_signatures, **incomplete}.items())
++
++
+ @deprecated_alias(performed_part="performance_data")
+ def save_performance_midi(
+     performance_data: PerformanceLike,
+@@ -443,54 +485,12 @@ def save_score_midi(
+             # Change time signature to match the duration of the measure
+             # This ensure the beat and downbeats position are coherent
+             # in case of incomplete measures later in the score.
+-            all_ts = list(part.iter_all(score.TimeSignature))
+-            ts_changing_time = [ts.start.t for ts in all_ts]
+-            for measure in part.iter_all(score.Measure):
+-                m_duration_beat = part.beat_map(measure.end.t) - part.beat_map(
+-                    measure.start.t
+-                )
+-                m_ts = part.time_signature_map(measure.start.t)
+-                if m_duration_beat != m_ts[0]:
+-                    # add ts change
+-                    # TODO: add support for changing the beat type if number of beats is not integer
+-                    meta_events[part][to_ppq(measure.start.t)].append(
+-                        MetaMessage(
+-                            "time_signature",
+-                            numerator=int(m_duration_beat),
+-                            denominator=int(m_ts[1]),
+-                        )
+-                    )
+-                    ts_changing_time.append(
+-                        measure.start.t
+-                    )  # keep track of changing the ts
+-                    # now go back to original ts if there is no ts change after this measure
+-                    if not any([ts_t > measure.start.t for ts_t in ts_changing_time]):
+-                        meta_events[part][to_ppq(measure.end.t)].append(
+-                            MetaMessage(
+-                                "time_signature",
+-                                numerator=int(m_ts[0]),
+-                                denominator=int(m_ts[1]),
+-                            )
+-                        )
+-            # filter out the multiple ts changes at the same time
+-            # this happens when multiple measure in a row have wrong duration
+-            for t in meta_events[part].keys():
+-                if len(meta_events[part][t]) == 2:
+-                    meta_events[part][t] = meta_events[part][t][1:]
+-
+-            # now add the normal time signature change
+-            for ts in part.iter_all(score.TimeSignature):
+-                if ts.start.t in ts_changing_time:
+-                    # don't add if something is already added at this time to cover the case of a ts change when the first measure is shorter/longer
+-                    pass
+-                else:
+-                    meta_events[part][to_ppq(ts.start.t)].append(
+-                        MetaMessage(
+-                            "time_signature",
+-                            numerator=ts.beats,
+-                            denominator=ts.beat_type,
+-                        )
++            for t, (beats, beat_type) in get_measure_time_signatures(part):
++                meta_events[part][to_ppq(t)].append(
++                    MetaMessage(
++                        "time_signature", numerator=beats, denominator=beat_type
+                     )
++                )
+         else:  # just add the time signature that are explicit in partitura
+             for i, ts in enumerate(part.iter_all(score.TimeSignature)):
+                 if anacrusis_behavior == "pad_bar" and i == 0:
+diff --git a/tests/test_midi_export.py b/tests/test_midi_export.py
+index 145d417..6548823 100644
+--- a/tests/test_midi_export.py
++++ b/tests/test_midi_export.py
+@@ -509,6 +509,54 @@ class TestIncompleteMeasures(unittest.TestCase):
+         self.assertTrue(ts_messages[3].numerator == 1)
+         self.assertTrue(ts_messages[4].numerator == 4)
+ 
++    def _time_sig_change(self, time_signatures, measures, quarter_duration=2):
++        """
++        Export a part with the given time signatures (start, beats, beat_type)
++        and measure durations (in divs) with time_sig_change, and return the
++        time signatures in the MIDI file as (quarter, numerator, denominator)
++        """
++        part = score.Part("P1", quarter_duration=quarter_duration)
++        for start, beats, beat_type in time_signatures:
++            part.add(score.TimeSignature(beats, beat_type), start)
++        start = 0
++        for i, duration in enumerate(measures):
++            end = start + duration
++            part.add(score.Measure(number=i + 1), start, end)
++            part.add(score.Note("C", 4, voice=1, id=f"n{i}"), start, end)
++            start = end
++        mid = save_score_midi(part, None, anacrusis_behavior="time_sig_change")
++        result = []
++        ticks = 0
++        for msg in mid.tracks[0]:
++            ticks += msg.time
++            if msg.type == "time_signature":
++                result.append(
++                    (ticks / mid.ticks_per_beat, msg.numerator, msg.denominator)
++                )
++        return result
++
++    def test_timesigchange_complete_measures(self):
++        # regular time signatures have to be exported as well
++        self.assertEqual(
++            self._time_sig_change([(0, 3, 4), (12, 6, 8)], [6, 6, 6, 6]),
++            [(0, 3, 4), (6, 6, 8)],
++        )
++
++    def test_timesigchange_before_other_time_signature(self):
++        # return to 4/4 after the pickup measure and after the short measure,
++        # although there is another time signature later in the score
++        self.assertEqual(
++            self._time_sig_change([(0, 4, 4), (22, 3, 4)], [2, 8, 4, 8, 6, 6]),
++            [(0, 1, 4), (1, 4, 4), (5, 2, 4), (7, 4, 4), (11, 3, 4)],
++        )
++
++    def test_timesigchange_fraction_of_beat(self):
++        # a pickup measure of an eighth note, and a measure of 3.5 beats
++        self.assertEqual(
++            self._time_sig_change([(0, 4, 4)], [1, 8, 7, 8]),
++            [(0, 1, 8), (0.5, 4, 4), (4.5, 7, 8), (8, 4, 4)],
++        )
++
+     def test_pad_bar(self):
+         # test the behavior with the pad_bar parameter in midi export
+         score_data = load_score(MIDIEXPORT_TESTFILES[0])
+-- 
+2.45.1.windows.1
+

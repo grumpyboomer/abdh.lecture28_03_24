@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-25 01:00 UTC. Submitted 40 · Merged 21 · Pending review 17 · Closed 2 · Ready, waiting 7 · Discuss first 6 · Needs the user 3
+Updated 2026-12-25 06:25 UTC. Submitted 41 · Merged 21 · Pending review 18 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -43,9 +43,10 @@ Updated 2026-12-25 01:00 UTC. Submitted 40 · Merged 21 · Pending review 17 · 
 | pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | open 2026-12-24 16:55 | |
 | fabio | [#703](https://github.com/silx-kit/fabio/pull/703) | negative pixels of OXD (TY1) images wrap on reading | open 2026-12-25 | |
 | python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | open 2026-12-25 | |
+| partitura | [#534](https://github.com/CPJKU/partitura/pull/534) | MIDI export with time_sig_change loses time signatures | open 2026-12-25 | fix/score-midi-rests-dynamics, fix/performance-midi-programs |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day; python-chess exporter, polyglot, variation-index after #1254.
+Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; python-chess exporter, polyglot, variation-index after #1254.
 
 Needs the user: ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
@@ -107,3 +108,6 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pycdlib | fix/udf-rm-directory-non-ascii | 492be1ba (on master 5a11556) |
 | fabio | fix/ty1-negative-values | db8a835 (on main 7557d5b) |
 | python-escpos | fix/software-columns-total-width | see #884 (on master 02e9677) |
+| partitura | fix/midi-time-sig-change | ad9c6fe (on develop 4ec78ef) |
+| partitura | fix/score-midi-rests-dynamics | see patch (on develop 4ec78ef) |
+| partitura | fix/performance-midi-programs | see patch (on develop 4ec78ef) |

@@ -1,0 +1,130 @@
+From 87377a42f8158868ea38254b30dcf91fb74962bb Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 08:54:24 +0300
+Subject: [PATCH] Write programs before simultaneous notes in
+ save_performance_midi and accept lists
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ partitura/io/exportmidi.py | 26 ++++++++++++++------------
+ tests/test_midi_export.py  | 34 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 48 insertions(+), 12 deletions(-)
+
+diff --git a/partitura/io/exportmidi.py b/partitura/io/exportmidi.py
+index 2f4e35b..eccb57a 100644
+--- a/partitura/io/exportmidi.py
++++ b/partitura/io/exportmidi.py
+@@ -141,12 +141,13 @@ def save_performance_midi(
+     elif isinstance(performance_data, PerformedPart):
+         performed_parts = [performance_data]
+     elif isinstance(performance_data, Iterable):
++        performance_data = list(performance_data)
+         if not all(isinstance(pp, PerformedPart) for pp in performance_data):
+             raise ValueError(
+                 "`performance_data` should be a `Performance`, a `PerformedPart`,"
+                 " or a list of  `PerformedPart` instances"
+             )
+-        performed_parts = performed_parts
++        performed_parts = performance_data
+ 
+     else:
+         raise ValueError(
+@@ -206,6 +207,15 @@ def save_performance_midi(
+                 )
+             )
+ 
++        # programs have to be set before the notes that start at the same time
++        for p in performed_part.programs:
++            track = p.get("track", 0)
++            ch = p.get("channel", 0)
++            t = int(np.round(10**6 * ppq * p["time"] / mpq))
++            track_events[track][t].append(
++                Message("program_change", program=int(p["program"]), channel=ch)
++            )
++
+         for n in performed_part.notes:
+             track = n.get("track", 0)
+             ch = n.get("channel", 0)
+@@ -219,14 +229,6 @@ def save_performance_midi(
+                 Message("note_off", note=n["midi_pitch"], velocity=0, channel=ch)
+             )
+ 
+-        for p in performed_part.programs:
+-            track = p.get("track", 0)
+-            ch = p.get("channel", 0)
+-            t = int(np.round(10**6 * ppq * p["time"] / mpq))
+-            track_events[track][t].append(
+-                Message("program_change", program=int(p["program"]), channel=ch)
+-            )
+-
+         if len(performed_part.programs) == 0:
+             # Add default program (to each track/channel)
+             channels_and_tracks = np.array(
+@@ -243,7 +245,7 @@ def save_performance_midi(
+                     )
+                 ),
+                 dtype=int,
+-            )
++            ).reshape(-1, 2)
+ 
+             timepoints = []
+             for tr in track_events.keys():
+@@ -254,8 +256,8 @@ def save_performance_midi(
+                 channel_idxs = np.where(channels_and_tracks[:, 1] == tr)[0]
+                 track_channels = np.unique(channels_and_tracks[channel_idxs, 0])
+                 for ch in track_channels:
+-                    track_events[tr][min(timepoints)].append(
+-                        Message("program_change", program=0, channel=ch)
++                    track_events[tr][min(timepoints)].insert(
++                        0, Message("program_change", program=0, channel=ch)
+                     )
+ 
+     midi_type = 0 if len(track_events) == 1 else 1
+diff --git a/tests/test_midi_export.py b/tests/test_midi_export.py
+index 145d417..0805552 100644
+--- a/tests/test_midi_export.py
++++ b/tests/test_midi_export.py
+@@ -493,6 +493,40 @@ def generate_random_performance(n_notes=100, beat_period=0.5, n_tracks=3):
+     performed_part = PerformedPart.from_note_array(note_array)
+     return performed_part
+ 
++
++class TestPerformanceMidiSpecialCases(unittest.TestCase):
++    @staticmethod
++    def _performed_part(track=0, **kwargs):
++        note = dict(
++            midi_pitch=60, note_on=0, note_off=1, velocity=50, track=track, channel=0
++        )
++        return PerformedPart([note], **kwargs)
++
++    def test_list_of_performed_parts(self):
++        parts = [self._performed_part(track=i) for i in range(2)]
++        for performance_data in (parts, iter(parts)):
++            mid = save_performance_midi(performance_data, None)
++            self.assertEqual(len(mid.tracks), 2)
++            for track in mid.tracks:
++                self.assertEqual(sum(msg.type == "note_on" for msg in track), 1)
++
++    def test_program_before_simultaneous_notes(self):
++        programs = [dict(time=0, program=40, track=0, channel=0)]
++        for kwargs, program in ((dict(programs=programs), 40), (dict(), 0)):
++            with self.subTest(program=program):
++                mid = save_performance_midi(self._performed_part(**kwargs), None)
++                messages = [msg for msg in mid.tracks[0] if not msg.is_meta]
++                self.assertEqual(
++                    [msg.type for msg in messages],
++                    ["program_change", "note_on", "note_off"],
++                )
++                self.assertEqual(messages[0].program, program)
++
++    def test_performed_part_without_notes(self):
++        mid = save_performance_midi(PerformedPart([]), None)
++        self.assertFalse(any(msg.type == "note_on" for t in mid.tracks for msg in t))
++
++
+ class TestIncompleteMeasures(unittest.TestCase):
+     def test_timesigchange(self):
+         # test the behavior with the time_sig_change parameter in midi export
+-- 
+2.45.1.windows.1
+

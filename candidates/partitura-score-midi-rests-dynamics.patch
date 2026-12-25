@@ -1,0 +1,95 @@
+From cb2220a83abdd36852b13b526a13a2d11cadb4b8 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 08:54:24 +0300
+Subject: [PATCH] Export scores with parts without notes and notes before the
+ first dynamic to MIDI
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ partitura/io/exportmidi.py |  9 ++++++---
+ tests/test_midi_export.py  | 38 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 44 insertions(+), 3 deletions(-)
+
+diff --git a/partitura/io/exportmidi.py b/partitura/io/exportmidi.py
+index 2f4e35b..7a0cd1d 100644
+--- a/partitura/io/exportmidi.py
++++ b/partitura/io/exportmidi.py
+@@ -525,7 +525,9 @@ def save_score_midi(
+                 vel_idx = (
+                     np.searchsorted(velocities[:, 0], note.start.t, side="right") - 1
+                 )
+-                vel = int(velocities[vel_idx, 1])
++                # notes before the first dynamic keep the default velocity
++                if vel_idx >= 0:
++                    vel = int(velocities[vel_idx, 1])
+             events[key][to_ppq(note.start.t)].append(
+                 Message("note_on", note=note.midi_pitch, velocity=vel)
+             )
+@@ -551,12 +553,13 @@ def save_score_midi(
+ 
+     # add the time/key sigs to their corresponding tracks
+     for part, m_events in meta_events.items():
+-        tracks = part_track_map[part]
++        # parts without notes do not have a track
++        tracks = part_track_map.get(part, ())
+         for tr in tracks:
+             for t, me in m_events.items():
+                 events[tr][t] = me + events[tr][t]
+ 
+-    n_tracks = max(tr for tr, _ in tr_ch_map.values()) + 1
++    n_tracks = max((tr for tr, _ in tr_ch_map.values()), default=0) + 1
+     tracks = [MidiTrack() for _ in range(n_tracks)]
+ 
+     # tempo events are handled differently from key/time sigs because the have a
+diff --git a/tests/test_midi_export.py b/tests/test_midi_export.py
+index 145d417..281686c 100644
+--- a/tests/test_midi_export.py
++++ b/tests/test_midi_export.py
+@@ -493,6 +493,44 @@ def generate_random_performance(n_notes=100, beat_period=0.5, n_tracks=3):
+     performed_part = PerformedPart.from_note_array(note_array)
+     return performed_part
+ 
++
++class TestScoreMidiSpecialCases(unittest.TestCase):
++    @staticmethod
++    def _part(part_id, with_notes=True):
++        part = score.Part(part_id, quarter_duration=1)
++        part.add(score.TimeSignature(4, 4), 0)
++        part.add(score.Measure(number=1), 0, 4)
++        if with_notes:
++            for i in range(4):
++                part.add(score.Note("C", 4, voice=1, id=f"{part_id}{i}"), i, i + 1)
++        else:
++            part.add(score.Rest(voice=1, id=f"{part_id}r"), 0, 4)
++        return part
++
++    def test_part_without_notes(self):
++        parts = [self._part("P1"), self._part("P2", with_notes=False)]
++        for mode in range(6):
++            with self.subTest(mode=mode):
++                mid = save_score_midi(parts, None, part_voice_assign_mode=mode)
++                self.assertEqual(len(mid.tracks), 1)
++                messages = [msg.type for msg in mid.tracks[0]]
++                self.assertEqual(messages.count("note_on"), 4)
++                self.assertEqual(messages.count("time_signature"), 1)
++
++    def test_score_without_notes(self):
++        mid = save_score_midi(self._part("P1", with_notes=False), None)
++        self.assertEqual(len(mid.tracks), 1)
++        self.assertFalse(any(msg.type == "note_on" for msg in mid.tracks[0]))
++
++    def test_notes_before_first_dynamic(self):
++        part = self._part("P1")
++        part.add(score.Dynamic(velocity=50), 1)
++        part.add(score.Dynamic(velocity=120), 3)
++        mid = save_score_midi(part, None, velocity=64)
++        velocities = [m.velocity for m in mid.tracks[0] if m.type == "note_on"]
++        self.assertEqual(velocities, [64, 45, 45, 108])
++
++
+ class TestIncompleteMeasures(unittest.TestCase):
+     def test_timesigchange(self):
+         # test the behavior with the time_sig_change parameter in midi export
+-- 
+2.45.1.windows.1
+
