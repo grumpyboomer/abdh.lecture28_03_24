@@ -1,0 +1,84 @@
+From 6202d7e34d7192f2e599daa908a652156a26a1a2 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 03:50:45 +0300
+Subject: [PATCH 1/2] fix: keep software_columns() within the total width
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/escpos/escpos.py                          |  3 ++-
+ .../test_function_software_columns.py         | 22 +++++++++++++++++++
+ 2 files changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/src/escpos/escpos.py b/src/escpos/escpos.py
+index e85efab..ece6b45 100644
+--- a/src/escpos/escpos.py
++++ b/src/escpos/escpos.py
+@@ -1005,7 +1005,8 @@ class Escpos(object, metaclass=ABCMeta):
+         n_cols = len(text_list)
+ 
+         if isinstance(widths, int):
+-            widths = [round(widths / n_cols)]
++            # Round down, so that a row is never wider than the total width.
++            widths = [widths // n_cols]
+         widths = list(self._repeat_last(widths, max_iterations=n_cols))
+ 
+         if isinstance(align, str):
+diff --git a/test/test_functions/test_function_software_columns.py b/test/test_functions/test_function_software_columns.py
+index 1cc1a8b..e382546 100644
+--- a/test/test_functions/test_function_software_columns.py
++++ b/test/test_functions/test_function_software_columns.py
+@@ -77,3 +77,25 @@ def test_software_columns_valid_args(driver, text_list, widths, align) -> None:
+     """
+     driver.software_columns(text_list=text_list, widths=widths, align=align)
+     driver.close()
++
++
++@pytest.mark.parametrize(
++    "total_width, n_cols, row",
++    [
++        (32, 3, "         x         x         x"),
++        (48, 5, "        x        x        x        x        x"),
++        (42, 4, "         x         x         x         x"),
++        (30, 3, "         x         x         x"),
++    ],
++)
++def test_software_columns_total_width(driver, total_width, n_cols, row) -> None:
++    """
++    GIVEN a dummy printer object
++    WHEN a single total width is passed, that may not be a multiple of the number of columns
++    THEN check the columns have the same size and the row is not wider than the total width
++    """
++    driver.magic.force_encoding("CP437")
++    driver.clear()
++    driver.software_columns(text_list=["x"] * n_cols, widths=total_width, align="right")
++    assert driver.output.decode() == f"{row}\n"
++    assert len(row) <= total_width
+-- 
+2.45.1.windows.1
+
+
+From 5dbce747559ad3a5d7b7de0c1942b38d8dfe4db7 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 03:51:01 +0300
+Subject: [PATCH 2/2] docs: add grumpyboomer to the authors
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ AUTHORS | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/AUTHORS b/AUTHORS
+index 62e96c9..273badf 100644
+--- a/AUTHORS
++++ b/AUTHORS
+@@ -27,6 +27,7 @@ Elias0419
+ Florent de Labarre
+ Gerard Marull-Paretas
+ Gertjan van den Burg
++grumpyboomer
+ Hark
+ Hasan Sezer Taşan
+ ImaginaryResources
+-- 
+2.45.1.windows.1
+
