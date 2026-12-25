@@ -195,6 +195,8 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
 | pyxcp | Its recent history removes a malicious import-time dropper: do not install or run it here |
 | mne-python | AI policy: no AI-written PR text, a person must review everything |
 | pymap3d | No merge since 2026-06-22; 6 outside PRs waiting |
+| folium | About 40 outside fixes in two days (merged 2026-12-23/24), so every find is likely taken; look again when it is calmer |
+| pymatgen | Closed nearly all outside edge-case fixes of November and December |
 
 ## Reviewer feedback
 - fabio #703, AppVeyor failed 2026-12-25 01:25 UTC: read all three logs (Python 3.11-3.13, 430 tests, 153 to 155 errors each). Every error is a broken download from www.edna-site.org (RemoteDisconnected, ConnectionResetError, IncompleteRead); no assertion failed. So it is the server, not our change, but all tests with real OXD images errored too: **the change is still untested on real images**. AppVeyor must be rerun by a maintainer once the server is back (check with curl first). Do not comment just for this.
@@ -226,6 +228,7 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-25 06:35 (run-20261225T054430Z, end): opened partitura #534, prepared two follow-ups (fork branches). Screened, nothing searched for bugs: h5netcdf, python-qrcode, recurring-ical-events, hgvs (usable, but 3 to 9 outside fixes each already wait there). The run folder needs `-c core.longpaths=true` for the hub clone (the stored task text lacks it). Next candidate idea: the unread partitura exporters (kern, MEI, match) once #534 is answered. Released.
 - 2026-12-25 06:10 (run-20261225T054430Z): 17 open PRs mergeable, no new comments or reviews; fabio's image server still down. Preparing partitura fix/midi-time-sig-change (save_score_midi with anacrusis_behavior="time_sig_change" writes no regular time signatures).
 - 2026-12-25 01:55 (run-20261225T014431Z): 17 open PRs mergeable, no new comments or reviews; only failure fabio #703 AppVeyor (test server down, see Reviewer feedback). Looking at recurring-ical-events, h5netcdf, partitura.
 - 2026-12-25 01:00 (run-20261225T004428Z): the 15 open PRs are mergeable, no new comments, reviews or failures. Opened fabio #703 and python-escpos #884. CI: Read the Docs green on both; GitHub Actions of both wait for a maintainer's approval (first contribution); fabio's AppVeyor (runs the real images) had not finished: check it first. Released. Looked at webargs (main, core and fields read only): nothing found; pyxdf and pymzML get several outside fixes a day from others, low priority.
