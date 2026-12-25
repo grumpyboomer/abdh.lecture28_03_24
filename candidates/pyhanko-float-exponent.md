@@ -34,7 +34,7 @@ The last row is the other branch of the same method: `quantize()` fails for whol
 ## Checklist
 
  - [x] I have read the project's CoC and contribution guidelines.
- - [ ] I understand and agree to the terms in the [Developer Certificate of Origin](https://developercertificate.org/) as applied to this contribution.
+ - [x] I understand and agree to the terms in the [Developer Certificate of Origin](https://developercertificate.org/) as applied to this contribution.
  - [x] All new code in this PR has full test coverage.
 
 ### For bug fixes (delete if not applicable)

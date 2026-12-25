@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-25 20:46 UTC. Submitted 46 · Merged 22 · Pending review 22 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
+Updated 2026-12-25 21:19 UTC. Submitted 47 · Merged 22 · Pending review 23 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -45,7 +45,8 @@ Updated 2026-12-25 20:46 UTC. Submitted 46 · Merged 22 · Pending review 22 · 
 | python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | open 2026-12-25 | |
 | partitura | [#534](https://github.com/CPJKU/partitura/pull/534) | MIDI export with time_sig_change loses time signatures | open 2026-12-25 | fix/score-midi-rests-dynamics, fix/performance-midi-programs |
 | spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | open 2026-12-25 | |
-| ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, **the user has to sign the CLA** | |
+| ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, CLA signed by the user | |
+| pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -122,4 +123,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | csvw | fix/date-timezone | 2339e6e (on master 832c47e) |
 | nexusformat | fix/nxdata-error-propagation | e65b189 (on main fcb2302) |
 | python-osc | fix/reply-four-integers | 7ea5482 (on main 322c31e) |
-| pyHanko | fix/float-exponent | 1b5698f (on master 47f11da), **no PR yet: the user has to agree to the DCO** |
+| pyHanko | fix/float-exponent | 1b5698f (on master 47f11da) |
