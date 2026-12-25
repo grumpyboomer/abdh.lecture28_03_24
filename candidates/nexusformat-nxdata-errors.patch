@@ -1,0 +1,135 @@
+From e65b189bc5c309e787b07506b1b1e23452c7c65b Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:45:59 +0300
+Subject: [PATCH] Propagate errors if only one NXdata group has them
+
+Products and quotients kept the errors of the first group unscaled, and
+the errors of the second group were lost in all operations. Scaled
+errors are no longer negative.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/nexusformat/nexus/tree.py | 21 ++++++++++++++-----
+ tests/test_data.py            | 39 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+), 5 deletions(-)
+
+diff --git a/src/nexusformat/nexus/tree.py b/src/nexusformat/nexus/tree.py
+index ce36f5f..fbb7195 100644
+--- a/src/nexusformat/nexus/tree.py
++++ b/src/nexusformat/nexus/tree.py
+@@ -7145,6 +7145,8 @@ class NXdata(NXgroup):
+                                                   other.nxerrors**2)
+                     else:
+                         result.nxerrors = self.nxerrors
++                elif other.nxerrors:
++                    result.nxerrors = other.nxerrors
+                 if self.nxweights:
+                     if other.nxweights:
+                         result.nxweights = self.nxweights + other.nxweights
+@@ -7188,6 +7190,8 @@ class NXdata(NXgroup):
+                                                   other.nxerrors**2)
+                     else:
+                         result.nxerrors = self.nxerrors
++                elif other.nxerrors:
++                    result.nxerrors = other.nxerrors
+                 if self.nxweights:
+                     if other.nxweights:
+                         result.nxweights = self.nxweights - other.nxweights
+@@ -7233,7 +7237,10 @@ class NXdata(NXgroup):
+                                           (self.nxerrors * other.nxsignal)**2 +
+                                           (other.nxerrors * self.nxsignal)**2)
+                     else:
+-                        result.nxerrors = self.nxerrors
++                        result.nxerrors = np.abs(self.nxerrors *
++                                                 other.nxsignal)
++                elif other.nxerrors:
++                    result.nxerrors = np.abs(other.nxerrors * self.nxsignal)
+                 if self.nxweights:
+                     if other.nxweights:
+                         result.nxweights = self.nxweights * other.nxweights
+@@ -7245,7 +7252,7 @@ class NXdata(NXgroup):
+         else:
+             result[self.nxsignal.nxname] = self.nxsignal * other
+             if self.nxerrors:
+-                result.nxerrors = self.nxerrors * other
++                result.nxerrors = np.abs(self.nxerrors * other)
+             if self.nxweights:
+                 result.nxweights = self.nxweights * other
+             return result
+@@ -7299,16 +7306,20 @@ class NXdata(NXgroup):
+                              np.sqrt(
+                                 self.nxerrors ** 2 +
+                                 (result[self.nxsignal.nxname] * other.nxerrors)
+-                                ** 2) / other.nxsignal)
++                                ** 2) / np.abs(other.nxsignal))
+                     else:
+-                        result.nxerrors = self.nxerrors
++                        result.nxerrors = np.abs(self.nxerrors /
++                                                 other.nxsignal)
++                elif other.nxerrors:
++                    result.nxerrors = np.abs(result[self.nxsignal.nxname] *
++                                             other.nxerrors / other.nxsignal)
+                 return result
+         elif isinstance(other, NXgroup):
+             raise NeXusError("Cannot divide two arbitrary groups")
+         else:
+             result[self.nxsignal.nxname] = self.nxsignal / other
+             if self.nxerrors:
+-                result.nxerrors = self.nxerrors / other
++                result.nxerrors = np.abs(self.nxerrors / other)
+             if self.nxweights:
+                 result.nxweights = self.nxweights / other
+             return result
+diff --git a/tests/test_data.py b/tests/test_data.py
+index f1af910..ae74667 100644
+--- a/tests/test_data.py
++++ b/tests/test_data.py
+@@ -214,6 +214,45 @@ def test_data_errors():
+     assert np.array_equal(new_data.nxerrors, e1 * np.sqrt(1.25))
+ 
+ 
++@pytest.mark.parametrize("errors1", [None, [3.0, 6.0]])
++@pytest.mark.parametrize("errors2", [None, [0.5, 0.25]])
++def test_data_error_propagation(errors1, errors2):
++
++    s1, s2 = np.array([10.0, 20.0]), np.array([2.0, -4.0])
++    x = NXfield([0.0, 1.0], name="x")
++    data1 = NXdata(NXfield(s1, name="v"), x)
++    data2 = NXdata(NXfield(s2, name="w"), x)
++    if errors1:
++        data1.nxerrors = NXfield(errors1)
++    if errors2:
++        data2.nxerrors = NXfield(errors2)
++
++    # Values without errors are exact
++    e1 = np.array(errors1 or [0.0, 0.0])
++    e2 = np.array(errors2 or [0.0, 0.0])
++
++    for result, errors in [
++        (data1 + data2, np.hypot(e1, e2)),
++        (data1 - data2, np.hypot(e1, e2)),
++        (data1 * data2, np.hypot(e1 * s2, e2 * s1)),
++        (data1 / data2, np.hypot(e1 / s2, e2 * s1 / s2**2)),
++    ]:
++        if errors1 or errors2:
++            assert result.nxerrors.nxname == "v_errors"
++            assert np.allclose(result.nxerrors, errors)
++        else:
++            assert result.nxerrors is None
++
++
++def test_data_errors_with_negative_factor():
++
++    data = NXdata(NXfield([10.0, 20.0], name="v"), NXfield([0.0, 1.0]))
++    data.nxerrors = NXfield([1.0, 2.0])
++
++    assert np.array_equal((data * -2).nxerrors, [2.0, 4.0])
++    assert np.array_equal((data / -2).nxerrors, [0.5, 1.0])
++
++
+ def test_data_weights():
+ 
+     y1 = NXfield(np.linspace(1, 10, 10), name="y")
+-- 
+2.45.1.windows.1
+
