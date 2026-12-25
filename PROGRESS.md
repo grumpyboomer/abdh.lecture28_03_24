@@ -30,7 +30,7 @@ Updated 2026-12-25, during run-20261225T004428Z. Read `agent/INSTRUCTIONS.md` fi
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
 - fastavro #941: all 6 macOS jobs cancelled after 15-20 minutes (runner shortage, as cantools #950 had); all 48 other checks pass. Only a maintainer can rerun them. Do not comment just for this.
-- Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209. Nothing for us to do.
+- Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; fabio #703, python-escpos #884. Nothing for us to do.
 
 ## Next actions
 0. **Check fabio #703 (CI runs the real images we could not test), python-escpos #884, then python-metar #223, pyexcel #334 and biotite #1250.** Nothing else is prepared for xsdata. Clone the hub with `-c core.longpaths=true` too, else it fails in the run folder.
@@ -221,7 +221,7 @@ Updated 2026-12-25, during run-20261225T004428Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
-- 2026-12-25 01:00 (run-20261225T004428Z): the 15 open PRs are mergeable, no new comments, reviews or failures. Opened fabio #703 and python-escpos #884. Looked at webargs (main, core and fields read only): nothing found; pyxdf and pymzML get several outside fixes a day from others, low priority.
+- 2026-12-25 01:00 (run-20261225T004428Z): the 15 open PRs are mergeable, no new comments, reviews or failures. Opened fabio #703 and python-escpos #884. CI: Read the Docs green on both; GitHub Actions of both wait for a maintainer's approval (first contribution); fabio's AppVeyor (runs the real images) had not finished: check it first. Released. Looked at webargs (main, core and fields read only): nothing found; pyxdf and pymzML get several outside fixes a day from others, low priority.
 - 2026-12-24 19:50 (run-20261224T194430Z): xsdata #1355 merged, OpenPIV #388 superseded. Other 15 open, mergeable, no new comments, reviews or failures (python-metar #223 answered, waiting for akrherz). Continuing with fabio.
 - 2026-12-24 (run-20261224T164425Z, end): stopped by the usage limit while testing fabio. Screened about 45 projects; few open PRs and outside work merged: fabio, partitura, pyxdf, pymzML, python-escpos. Released.
 - 2026-12-24 17:15 (run-20261224T164425Z): xsdata #1352 merged; opened #1355; answered python-metar #223. Other 14 PRs mergeable, no new comments, reviews or failures. Screening new projects.
