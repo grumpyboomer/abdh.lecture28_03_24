@@ -1,0 +1,182 @@
+From 601ed9eaf099140c15b06e305d8ffb931fb3b9b4 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:55:56 +0300
+Subject: [PATCH] Apply number formats to float, double and number
+
+These datatypes ignored decimalChar and groupChar when reading, and the
+whole format when writing. They now use the same code as decimal.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/csvw/datatypes.py   | 79 +++++++++++++++++++++++++++--------------
+ tests/test_datatypes.py | 30 ++++++++++++++++
+ 2 files changed, 83 insertions(+), 26 deletions(-)
+
+diff --git a/src/csvw/datatypes.py b/src/csvw/datatypes.py
+index b845a93..0411497 100644
+--- a/src/csvw/datatypes.py
++++ b/src/csvw/datatypes.py
+@@ -487,6 +487,38 @@ class yearMonthDuration(duration):  # pylint: disable=invalid-name
+     name = 'yearMonthDuration'
+ 
+ 
++def _validate_number_pattern(name, v, pattern, decimalChar, groupChar):
++    # Translate both at once: a decimal comma must not replace a new group comma.
++    separators = str.maketrans({groupChar or ',': ',', decimalChar or '.': '.'})
++    if not NumberPattern(pattern).is_valid(v.translate(separators)):
++        raise ValueError(f'Invalid value "{v}" for {name} with pattern "{pattern}"')
++
++
++def _strip_number_format(v: str, pattern, decimalChar, groupChar) -> tuple:
++    """
++    Remove group separators and percent or per-mille signs, and turn the decimal separator into ".".
++
++    :return: The plain number as `str` and the factor to multiply it with.
++    """
++    if groupChar is None and pattern and ',' in pattern:
++        groupChar = ','
++    if groupChar:
++        v = v.replace(groupChar, '')
++    if decimalChar and decimalChar != '.':
++        v = v.replace(decimalChar, '.')
++    for c, factor in [('%', _decimal.Decimal('0.01')), ('‰', _decimal.Decimal('0.001'))]:
++        if c in v:
++            return v.replace(c, ''), factor
++    return v, 1
++
++
++def _format_number_pattern(v, pattern, decimalChar, groupChar) -> str:
++    # Babel rounds with the current context, the default precision is too low for large floats.
++    with _decimal.localcontext(_decimal.Context(prec=400)):
++        v = babel.numbers.format_decimal(v, pattern, 'en')
++    return v.translate(str.maketrans({',': groupChar or ',', '.': decimalChar or '.'}))
++
++
+ @register
+ class decimal(anyAtomicType):  # pylint: disable=invalid-name
+     """
+@@ -547,31 +579,15 @@ class decimal(anyAtomicType):  # pylint: disable=invalid-name
+         )):
+             raise ValueError('Invalid value for decimal')
+ 
+-        if groupChar is None and pattern and ',' in pattern:
+-            groupChar = ','
+-        if decimalChar is None and pattern and '.' in pattern:
+-            decimalChar = '.'
+         if pattern:
+-            # Translate both at once: a decimal comma must not replace a new group comma.
+-            separators = str.maketrans({groupChar or ',': ',', decimalChar or '.': '.'})
+-            if not NumberPattern(pattern).is_valid(v.translate(separators)):
+-                raise ValueError(f'Invalid value "{v}" for decimal with pattern "{pattern}"')
++            _validate_number_pattern('decimal', v, pattern, decimalChar, groupChar)
+ 
+         factor = 1
+         if isinstance(v, str):
+             if v in decimal._special:
+                 warnings.warn('Invalid special value for decimal')
+                 return _decimal.Decimal(decimal._special[v])
+-            if groupChar:
+-                v = v.replace(groupChar, '')
+-            if decimalChar and decimalChar != '.':
+-                v = v.replace(decimalChar, '.')
+-            for c, factor in [('%', _decimal.Decimal('0.01')), ('‰', _decimal.Decimal('0.001'))]:
+-                if c in v:
+-                    v = v.replace(c, '')
+-                    break
+-            else:
+-                factor = 1
++            v, factor = _strip_number_format(v, pattern, decimalChar, groupChar)
+         try:
+             return _decimal.Decimal(v) * factor
+         except (TypeError, _decimal.InvalidOperation):
+@@ -584,8 +600,7 @@ class decimal(anyAtomicType):  # pylint: disable=invalid-name
+             return decimal._reverse_special[f'{v}']
+ 
+         if pattern:
+-            v = babel.numbers.format_decimal(v, pattern, 'en')
+-            return v.translate(str.maketrans({',': groupChar or ',', '.': decimalChar or '.'}))
++            return _format_number_pattern(v, pattern, decimalChar, groupChar)
+ 
+         fmt = '{}' if groupChar is None else '{:,}'
+         v = fmt.format(v)
+@@ -832,18 +847,30 @@ class _float(anyAtomicType):  # pylint: disable=invalid-name
+         return {}
+ 
+     @staticmethod
+-    def to_python(v, pattern=None, **_):  # pylint: disable=R1710
+-        if pattern and not NumberPattern(pattern).is_valid(v):
+-            raise ValueError(f'Invalid value "{v}" for number with pattern "{pattern}"')
++    def to_python(  # pylint: disable=R1710,W0221
++            v, pattern=None, decimalChar=None, groupChar=None, **_):
++        if pattern:
++            _validate_number_pattern('number', v, pattern, decimalChar, groupChar)
+ 
+         try:
++            if isinstance(v, str):
++                v, factor = _strip_number_format(v, pattern, decimalChar, groupChar)
++                if factor != 1:
++                    v = _decimal.Decimal(v) * factor
+             return float(v)
+-        except (TypeError, ValueError):
++        except (TypeError, ValueError, _decimal.InvalidOperation):
+             _float.value_error(v)
+ 
+     @staticmethod
+-    def to_string(v, **_):  # pylint: disable=C0116
+-        return f'{v}'
++    def to_string(  # pylint: disable=C0116,W0221
++            v, pattern=None, decimalChar=None, groupChar=None, **_):
++        if not (pattern or decimalChar or groupChar) or not math.isfinite(float(v)):
++            return f'{v}'
++        if isinstance(v, str):
++            v = float(v)
++        if pattern:
++            return _format_number_pattern(v, pattern, decimalChar, groupChar)
++        return f'{v:,}'.translate(str.maketrans({',': groupChar or '', '.': decimalChar or '.'}))
+ 
+ 
+ @register
+diff --git a/tests/test_datatypes.py b/tests/test_datatypes.py
+index 3637560..4b6a888 100644
+--- a/tests/test_datatypes.py
++++ b/tests/test_datatypes.py
+@@ -141,6 +141,36 @@ def test_decimal_format_with_group_and_decimal_char(fmt, value, expected):
+     assert datatype.read(formatted) == decimal.Decimal(str(value))
+ 
+ 
++@pytest.mark.parametrize('base', ['double', 'float', 'number'])
++@pytest.mark.parametrize(
++    'fmt,value,expected',
++    [
++        ({'decimalChar': ','}, 1234.5, '1234,5'),
++        ({'decimalChar': ','}, -1.5e-7, '-1,5e-07'),
++        ({'groupChar': ' '}, 1234567.5, '1 234 567.5'),
++        ({'groupChar': '.', 'decimalChar': ','}, -1234.5, '-1.234,5'),
++        ('#,##0.00', 1234.5, '1,234.50'),
++        ({'pattern': '#,##0.00', 'groupChar': '.', 'decimalChar': ','}, 1234.5, '1.234,50'),
++        ({'pattern': '0.0##E0', 'decimalChar': ','}, 1234.0, '1,234E3'),
++        ('0.0%', 0.175, '17.5%'),
++        ({'pattern': '#,##0.0', 'groupChar': ' '}, 1e27, '1' + 9 * ' 000' + '.0'),
++        ({'decimalChar': ','}, float('-inf'), '-inf'),
++    ]
++)
++def test_float_format(base, fmt, value, expected):
++    datatype = Datatype.fromvalue({'base': base, 'format': fmt})
++    formatted = datatype.formatted(value)
++    assert formatted == expected
++    assert datatype.read(formatted) == value
++
++
++def test_float_format_invalid():
++    datatype = Datatype.fromvalue({'base': 'double', 'format': {'decimalChar': ','}})
++    for value in ['1,2,3', 'x%', '']:
++        with pytest.raises(ValueError):
++            datatype.read(value)
++
++
+ @pytest.mark.parametrize(
+     'spec',
+     [
+-- 
+2.45.1.windows.1
+
