@@ -50,7 +50,7 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- None in progress.
+- **spectral (spectralpython/spectral), fix/classification-names-colors** (desktop-20261225a, base develop e2a480a). `envi.save_classification` replaces the class names and colors of an ENVI classification image by defaults, because it looks for `class_names`/`class_colors` in the metadata and the file keys are `class names`/`class lookup`; for the other byte order it also counts the classes from swapped bytes. New tests fail without the fix; full suite, comparison and PR still to do.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
@@ -144,6 +144,7 @@ Updated 2026-12-25, during run-20261225T054430Z. Read `agent/INSTRUCTIONS.md` fi
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
 |---|---|
+| cdflib (lasp) | .github/copilot-instructions.md for AI agents: "NEVER RUN GIT COMMANDS IN THIS REPOSITORY. A human will review all code changes and merge them manually." An agent cannot commit or open a PR under that rule; not searched for bugs |
 | python-box (master ec0be74, 8.2.0) | 20000 random sequences of dict and list operations compared with plain dict and list (7 option sets): only documented differences. Not tested: camel_killer, frozen, comments, box_dots with dotted keys |
 | OWSLib | CONTRIBUTING: a human in the driver's seat for AI-assisted work |
 | cf-units | Needs the SciTools CLA |
