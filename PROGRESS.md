@@ -222,6 +222,7 @@ Updated 2026-12-25, during run-20261225T014431Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-25 06:10 (run-20261225T054430Z): 17 open PRs mergeable, no new comments or reviews; fabio's image server still down. Preparing partitura fix/midi-time-sig-change (save_score_midi with anacrusis_behavior="time_sig_change" writes no regular time signatures).
 - 2026-12-25 01:55 (run-20261225T014431Z): 17 open PRs mergeable, no new comments or reviews; only failure fabio #703 AppVeyor (test server down, see Reviewer feedback). Looking at recurring-ical-events, h5netcdf, partitura.
 - 2026-12-25 01:00 (run-20261225T004428Z): the 15 open PRs are mergeable, no new comments, reviews or failures. Opened fabio #703 and python-escpos #884. CI: Read the Docs green on both; GitHub Actions of both wait for a maintainer's approval (first contribution); fabio's AppVeyor (runs the real images) had not finished: check it first. Released. Looked at webargs (main, core and fields read only): nothing found; pyxdf and pymzML get several outside fixes a day from others, low priority.
 - 2026-12-24 19:50 (run-20261224T194430Z): xsdata #1355 merged, OpenPIV #388 superseded. Other 15 open, mergeable, no new comments, reviews or failures (python-metar #223 answered, waiting for akrherz). Continuing with fabio.
