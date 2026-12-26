@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-26, by run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-26, after run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -34,9 +34,10 @@ Updated 2026-12-26, by run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` first.
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
   asking for more was refused. The cloud task is paused. Runs now happen on the user's computer.
 - fastavro #941: all 6 macOS jobs cancelled after 15-20 minutes (runner shortage, as cantools #950 had); all 48 other checks pass. Only a maintainer can rerun them. Do not comment just for this.
-- Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
+- Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- Screened 2026-12-26, few open PRs, outside work merged, no AI refusal seen, not looked at: SasView/sasdata (7 open, busy refactoring), PMEAL/porespy (2 open, nearly all its maintainer's), biocommons/bioutils (small), ImagingDataCommons/dicomweb-client (3 edge-case fixes by itzzdev09 waiting).
 - **sfepy: setup allowed by the user, see Blocked.** Then look for a bug there (mesh I/O, mesh generators, HDF5), after searching the PRs of dylanpulver and others for duplicates.
 - Check sncosmo #437 first (CI may wait for a maintainer's approval). Screened 2026-12-26, no AI refusal seen in closed PRs, not looked at: materialsvirtuallab/monty (3 open, few outside merges), scikit-hep/hepunits, hyperspy/exspy (7 open), corteva/geocube. Too many or refused: bambi, ccdproc and photutils (Astropy bot), ACT.
 - **Load on this computer**: the user may be using it (a game was running on 2026-12-26). Run one suite at a time with 2 workers, LOWPRIO-like priority, `PYTHON_CPU_COUNT=2` and `OMP_NUM_THREADS=1`; suites that create process pools otherwise start 20 processes per worker and used up all memory.
@@ -318,6 +319,7 @@ Updated 2026-12-26, by run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` first.
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-26 23:05 (run-20261226T224452Z, end): two new PRs (pyexcel-io #138, pyclibrary #116), both waiting for workflow approval. goatools #369 CI green. A command with a needless mkdir/rmdir of C:/zz was refused by the safety check; it did not run and was dropped. Released.
 - 2026-12-26 (run-20261226T224452Z): 32 open upstream PRs mergeable, no new reviews or comments; FinancePy #641: only the 2 cancelled macOS jobs (runner shortage), fabio #703: data server closed. sfepy left alone: the recorded permission could not be confirmed by an unattended run. Opened pyexcel-io #138 and pyclibrary #116. Rejected: configupdater (6 outside fixes waiting), xskillscore and xscen (PR text by a person, xskillscore also an agreed issue first).
 - 2026-12-26 22:24 (desktop): recorded the user's permission for the sfepy setup. No other change.
 - 2026-12-26 22:06 (run-20261226T214451Z, end): opened sncosmo #437. nested-pandas fix finished but not submitted (maintainers refuse unsolicited agent PRs). sfepy blocked (see Blocked). No PR had a new review, comment or conflict. Released.
