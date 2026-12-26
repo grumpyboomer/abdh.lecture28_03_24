@@ -35,6 +35,8 @@ Updated 2026-12-26, during run-20261226T154451Z. Read `agent/INSTRUCTIONS.md` fi
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- **Load on this computer**: the user may be using it (a game was running on 2026-12-26). Run one suite at a time with 2 workers, LOWPRIO-like priority, `PYTHON_CPU_COUNT=2` and `OMP_NUM_THREADS=1`; suites that create process pools otherwise start 20 processes per worker and used up all memory.
+- Screened by API, few open PRs and outside work merged since October, not looked at: honeybee-energy (same CLA as ladybug), kikuchipy, segyio and dlisio (compiled), RDT (check the CLA), moderngl.
 - Compiled modules do not load from the deep run folder (path over 260 characters). Working answer: a `sitecustomize.py` in the venv that puts the `\\?\` prefix on the path in `importlib.machinery.ExtensionFileLoader.create_module` and `ctypes.CDLL.__init__` (only for absolute paths over 200 characters). `pip install --target ../x` with a short name is enough for shallow packages.
 0. Check pyreadr #127, ShakeNBreak #112 (does its maintainer want the changed structures?), spicelib #338, pyvcd #52, xeofs #277, FinancePy #634, nexusformat #288, biotite #1250 (answered, waits for padix-key), python-escpos #884 (approved by belono, waits for the merge), csvw #97, spectral #204, pyHanko #1005, ladybug #680 and partitura #534. **Check fabio #703 (CI runs the real images we could not test), python-escpos #884, then python-metar #223, pyexcel #334 and biotite #1250.** Nothing else is prepared for xsdata. Clone the hub with `-c core.longpaths=true` too, else it fails in the run folder.
 1. Check the open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. New on 2026-12-23 17:30 UTC: OpenPIV #388, f90nml #201, avwx-engine #95, python-can-isotp #163 (pylessard: looks like a legitimate fix, will check it against the standard by the end of December; just wait). Also pycdlib #220 (CI waits for approval; once run, check it: the genisoimage tests could not run here). Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
@@ -180,6 +182,9 @@ Updated 2026-12-26, during run-20261226T154451Z. Read `agent/INSTRUCTIONS.md` fi
 | Finding | Reason |
 |---|---|
 | astroplan (and other Astropy-coordinated packages) | A bot closes PRs from people who do not use Astropy themselves; reopening needs the user to join their Slack |
+| xclim, linopy | Policies want PR descriptions (xclim) or conversations (linopy) by a person, not an agent |
+| resfo (equinor, main 198df3b) | Read completely, 0 open PRs, no AI rule. Only marginal finds, by reading, not reproduced: strings of exactly 99 characters are refused although the message allows them; empty CHAR/LOGI arrays of formatted files are read as float64; `'` inside string values makes an unreadable formatted file |
+| sofar (pyfar) | I/O read: only a missing comma in `data_keys` of io.py (one-element Data_Delay read as a scalar) |
 | scippneutron | CONTRIBUTING: not interested in PRs made by AI agents |
 | cfdm, cf-python | Good maintainer, but every PR needs an issue first; the agent is only authorized for PRs |
 | MetPy, pdoc, oemof-solph, pyproj, pyfar, bibtexparser, CoolProp | 10 to 121 open PRs, many outside edge-case fixes |
@@ -274,7 +279,7 @@ Updated 2026-12-26, during run-20261226T154451Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
-- 2026-12-26 17:35 (run-20261226T163809Z): 27 open PRs checked: no new reviews, no conflicts, only fabio's known server failure. Rejected astroplan and scippneutron (see Rejected). Working on refnx.
+- 2026-12-26 16:59 (run-20261226T163809Z): 27 open PRs checked: no new reviews, no conflicts, only fabio's known server failure. Rejected astroplan and scippneutron (see Rejected). Working on refnx.
 - 2026-12-26 16:30 (run-20261226T154451Z, end): opened ShakeNBreak #112 and pyreadr #127. Screened: refnx, cfdm, astroplan (AGENTS.md, 1 open PR), pyfar/sofar and ezc3d have short queues and are not looked at yet; pymzML, pyxdf, pyexcel-io have 8 to 11 open PRs. skidl was not retried (see Blocked). Released.
 - 2026-12-26 16:20 (run-20261226T154451Z): 25 open PRs mergeable, no new reviews; fabio CI waits for the ESRF server (closed until 4 January). skidl not retried. Working on ShakeNBreak.
 - 2026-12-26 15:26 (desktop-20261226e, end): the user said to turn the hourly runs and email checks back on until 2 January 07:00 local and to keep working; both are on. python-chess #1265 merged 11:00 UTC. fabio #703: its AppVeyor failure is explained by kif (ESRF closed until 4 January, CI data offline); nothing to do. xeofs PR Linting fails at startup for every PR, not ours. Opened spicelib #338 and pyvcd #52. Not looked at yet: refnx, ShakeNBreak, pyreadr, ezc3d, cfdm. Released.
