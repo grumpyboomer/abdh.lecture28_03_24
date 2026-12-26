@@ -1,0 +1,107 @@
+From 296d667fd3960021d4500c947f542a253c5d45f5 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 21:06:23 +0300
+Subject: [PATCH] Place cross section markers at the right position in
+ to_geopandas
+
+The position along the section line was x / max_width. max_width is the
+width between the levee bank markers, not the length of the raw data, and
+x does not have to start at 0. Use the range of the raw x coordinates.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ CHANGELOG.md                                  |  3 +++
+ .../cross_section_collection.py               | 15 ++++++++++++---
+ tests/test_cross_section_collection.py        | 19 +++++++++++++++++++
+ 3 files changed, 34 insertions(+), 3 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 400fd24..10dcc46 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -11,6 +11,9 @@
+ - Reading a time series whose number of values differs from the result file's number of time
+   steps now raises `ArgumentException`. Before, a longer one wrote past the end of the
+   DataFrame's memory and a shorter one shifted the columns after it.
++- `CrossSectionCollection.to_geopandas(mode="markers")` placed markers at the wrong position along
++  the cross section line when the levee bank markers were not at the ends of the raw data, or when
++  its x coordinates did not start at 0.
+ 
+ ## [1.6.0] - 2026-12-09
+ 
+diff --git a/src/mikeio1d/cross_sections/cross_section_collection.py b/src/mikeio1d/cross_sections/cross_section_collection.py
+index 6810693..d812b6a 100644
+--- a/src/mikeio1d/cross_sections/cross_section_collection.py
++++ b/src/mikeio1d/cross_sections/cross_section_collection.py
+@@ -512,19 +512,28 @@ class CrossSectionCollection(MutableMapping[tuple[LocationId, Chainage, TopoId],
+ 
+         for xs in self.values():
+             base_xs = xs._m1d_cross_section.BaseCrossSection
++            if base_xs.Points.Count == 0:
++                continue
++            # The section line covers all raw points, while max_width is only the width between
++            # the levee bank markers.
++            x_values = [point.X for point in base_xs.Points]
++            x_start = min(x_values)
++            x_span = max(x_values) - x_start
++            if x_span == 0:
++                continue
+             for i, point in enumerate(base_xs.Points):
+                 markers = [m for m in base_xs.GetMarkersOfPoint(i)]
+                 if len(markers) == 0:
+                     continue
+-                if xs.max_width is None or xs.max_width == 0:
+-                    continue
+                 data["location_id"].append(xs.location_id)
+                 data["chainage"].append(xs.chainage)
+                 data["topo_id"].append(xs.topo_id)
+                 data["marker"].append(",".join(str(m) for m in markers))
+                 data["marker_label"].append(",".join(Marker.pretty(m) for m in markers))
+                 data["geometry"].append(
+-                    xs.geometry.to_shapely().interpolate(point.X / xs.max_width, normalized=True)
++                    xs.geometry.to_shapely().interpolate(
++                        (point.X - x_start) / x_span, normalized=True
++                    )
+                 )
+ 
+         gdf = gpd.GeoDataFrame(data=data)
+diff --git a/tests/test_cross_section_collection.py b/tests/test_cross_section_collection.py
+index 64c4b7a..2cb82b5 100644
+--- a/tests/test_cross_section_collection.py
++++ b/tests/test_cross_section_collection.py
+@@ -9,6 +9,7 @@ import pandas as pd
+ from mikeio1d import Xns11
+ from mikeio1d.cross_sections import CrossSection
+ from mikeio1d.cross_sections import CrossSectionCollection
++from mikeio1d.cross_sections import Marker
+ 
+ from .test_cross_section import create_xz_data
+ 
+@@ -269,6 +270,24 @@ class TestCrossSectionCollectionUnits:
+         assert gdf.marker.iloc[0] == str(expected_marker.marker[0])
+         assert gdf.marker_label.iloc[0] == expected_marker.marker_label[0]
+ 
++    @pytest.mark.optional_dependency
++    @pytest.mark.parametrize("x_start", [0, 100, -25])
++    def test_to_geopandas_markers_location(self, x_start):
++        pytest.importorskip("geopandas")
++
++        x = [x_start + dx for dx in (0, 10, 20, 30, 40, 50)]
++        z = [5, 4, 0, 1, 4, 6]
++        xs = CrossSection.from_xz(x, z, location_id="loc", chainage=0, topo_id="topo")
++        xs.set_marker(Marker.LEFT_LEVEE_BANK, x[1])
++        xs.set_marker(Marker.RIGHT_LEVEE_BANK, x[4])
++        xs.coords = [(0, 0), (0, 50)]
++
++        gdf = CrossSectionCollection([xs]).to_geopandas(mode="markers")
++
++        assert gdf.marker.to_list() == ["1", "2", "3"]
++        assert gdf.geometry.x.to_list() == pytest.approx([0, 0, 0])
++        assert gdf.geometry.y.to_list() == pytest.approx([10, 20, 40])
++
+     def test_add_xsection(self, many_dummy_cross_sections):
+         csc = CrossSectionCollection(many_dummy_cross_sections[:10])
+         added_xs = many_dummy_cross_sections[10]
+-- 
+2.45.1.windows.1
+

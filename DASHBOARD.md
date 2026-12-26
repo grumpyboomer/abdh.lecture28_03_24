@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 17:20 UTC. Submitted 56 · Merged 26 · Pending review 28 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 18:20 UTC. Submitted 57 · Merged 26 · Pending review 29 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -56,6 +56,7 @@ Updated 2026-12-26 17:20 UTC. Submitted 56 · Merged 26 · Pending review 28 · 
 | ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | open 2026-12-26 | |
 | pyreadr | [#127](https://github.com/ofajardo/pyreadr/pull/127) | large integers in object columns cannot be written | open 2026-12-26 | |
 | refnx | [#960](https://github.com/refnx/refnx/pull/960) | saving an ORSO dataset multiplies its resolution by 2.35 | open 2026-12-26 | fix/masked-data1d |
+| mikeio1d | [#275](https://github.com/DHI/mikeio1d/pull/275) | markers of cross sections exported at wrong positions | open 2026-12-26 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -135,6 +136,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | partitura | fix/performance-midi-programs | see patch (on develop 4ec78ef) |
 | spectral | fix/classification-names-colors | d7565a7 (on develop e2a480a) |
 | ladybug | fix/wea-leap-year-file | 60918a8 (on master 9dd34dd) |
+| mikeio1d | fix/marker-locations | 296d667 (on main 05d597f) |
 | csvw | fix/float-number-format | 601ed9e (on master 832c47e) |
 | csvw | fix/date-timezone | 2339e6e (on master 832c47e) |
 | nexusformat | fix/nxdata-error-propagation | e65b189 (on main fcb2302) |

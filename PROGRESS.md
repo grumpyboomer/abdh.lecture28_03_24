@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-26, during run-20261226T174455Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-26, after run-20261226T174455Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -36,9 +36,9 @@ Updated 2026-12-26, during run-20261226T174455Z. Read `agent/INSTRUCTIONS.md` fi
 
 ## Next actions
 - **Load on this computer**: the user may be using it (a game was running on 2026-12-26). Run one suite at a time with 2 workers, LOWPRIO-like priority, `PYTHON_CPU_COUNT=2` and `OMP_NUM_THREADS=1`; suites that create process pools otherwise start 20 processes per worker and used up all memory.
-- Screened by API, few open PRs and outside work merged since October, not looked at: honeybee-energy (same CLA as ladybug), kikuchipy, segyio and dlisio (compiled), RDT (check the CLA), moderngl.
+- Screened by API, few open PRs and outside work merged since October, not looked at: openff-toolkit, silx, WNTR (12 open), honeybee-energy (same CLA as ladybug), kikuchipy, segyio and dlisio (compiled), RDT (check the CLA), moderngl.
 - Compiled modules do not load from the deep run folder (path over 260 characters). Working answer: a `sitecustomize.py` in the venv that puts the `\\?\` prefix on the path in `importlib.machinery.ExtensionFileLoader.create_module` and `ctypes.CDLL.__init__` (only for absolute paths over 200 characters). `pip install --target ../x` with a short name is enough for shallow packages.
-0. Check refnx #960, pyreadr #127, ShakeNBreak #112 (does its maintainer want the changed structures?), spicelib #338, pyvcd #52, xeofs #277, FinancePy #634, nexusformat #288, biotite #1250 (answered, waits for padix-key), python-escpos #884 (approved by belono, waits for the merge), csvw #97, spectral #204, pyHanko #1005, ladybug #680 and partitura #534. **Check fabio #703 (CI runs the real images we could not test), python-escpos #884, then python-metar #223, pyexcel #334 and biotite #1250.** Nothing else is prepared for xsdata. Clone the hub with `-c core.longpaths=true` too, else it fails in the run folder.
+0. Check mikeio1d #275 (CI, review), refnx #960, pyreadr #127, ShakeNBreak #112 (does its maintainer want the changed structures?), spicelib #338, pyvcd #52, xeofs #277, FinancePy #634, nexusformat #288, biotite #1250 (answered, waits for padix-key), python-escpos #884 (approved by belono, waits for the merge), csvw #97, spectral #204, pyHanko #1005, ladybug #680 and partitura #534. **Check fabio #703 (CI runs the real images we could not test), python-escpos #884, then python-metar #223, pyexcel #334 and biotite #1250.** Nothing else is prepared for xsdata. Clone the hub with `-c core.longpaths=true` too, else it fails in the run folder.
 1. Check the open PRs with `gh`: CI, conflicts, comments, reviews. Fix real failures. New on 2026-12-23 17:30 UTC: OpenPIV #388, f90nml #201, avwx-engine #95, python-can-isotp #163 (pylessard: looks like a legitimate fix, will check it against the standard by the end of December; just wait). Also pycdlib #220 (CI waits for approval; once run, check it: the genisoimage tests could not run here). Waiting for an answer: python-hl7 #146, python-chess #1254 (mirror). cantools #950 merged 18:11 UTC. pymodbus #3203 is closed; open nothing more there unless the maintainer asks.
 2. npTDMS #397 was opened 2026-12-23 03:05 UTC: check its CI (macOS, Linux, Windows, py311-314, pycodestyle). Check CI on python-osc #207 and python-hl7 #146 when approved (pynrrd #186 is green). Wait for reviews.
 3. Ask nothing more of pydicom until the user decides on the prepared change. **One open PR per project.** The total of 15 no longer applies to new projects (user, 2026-12-24: "Open more if there are more projects"); 16 are open. Quality rules stay: a real bug, reproduced, tested, and at most two or three new PRs per run. python-metar #223 was opened 16:33 UTC. Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii (after #220), npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics, then fix/performance-midi-programs; python-chess exporter, polyglot, variation-index after #1254. The independent check is done, nothing else has to be waited for. Text: `candidates/<name>.md` (title = first line, body from line 3), patch next to it, branch on the fork. Before opening: check that upstream has not moved (else rebase and retest) and search once more for duplicates.
@@ -55,7 +55,6 @@ Updated 2026-12-26, during run-20261226T174455Z. Read `agent/INSTRUCTIONS.md` fi
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- mikeio1d (DHI/mikeio1d, main 05d597f): CrossSectionCollection.to_geopandas('markers') places markers with x / max_width; max_width is the width between the levee markers, so 42 of 55 sections of the project's xsections.xns11 are wrong. Fix (raw x range) and test written, full suite running (run-20261226T174455Z).
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
   2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).
@@ -65,6 +64,9 @@ Updated 2026-12-26, during run-20261226T174455Z. Read `agent/INSTRUCTIONS.md` fi
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **mikeio1d #275, fix/marker-locations** (opened 2026-12-26, base main 05d597f, commit 296d667). `CrossSectionCollection.to_geopandas(mode="markers")` divided x by max_width (the width between the levee markers) instead of the raw x range: 125 of 132 markers of the project's own xsections.xns11 were over 1 m off, now none. New test fails without the fix. Suite on the 1.6.0 package 811 passed, 15 skipped, 1 failed (test_dotnet_add_seconds_ticks, also without the change). CLAUDE.md in the repo, maintainers use Claude; no duplicate. Text: `candidates/mikeio1d-marker-locations.*`.
+  - Seen there, not reported: `set_marker(99, x)` for a user marker that already exists leaves the old one, and `raw` then refuses its own output as a duplicate; `CrossSectionCollection.__or__` changes the left operand (documented).
+  - How to test: no .NET SDK here, so the C# helper of the 1.6.0 wheel is used; main's Python does not fit it (`TypeError: No method matches`), so overlay changed files on the wheel's package. `pip install --target x`, PYTHONPATH=x, PYTHONNET_RUNTIME=coreclr, the sitecustomize shim, and preload `shapely.libs`/`pyproj.libs`/`pyogrio.libs` with `\\\\?\\`. Leave out test_result_reader_copier.py (crashes on 1.6.0). Two processes: 100 s each. Never use `git log -S` in a blob:none clone (fetches every blob).
 - **refnx #960, fix/orso-save-resolution** (opened 2026-12-26 17:15 UTC, base main 48a6e38, commit f22af20). `OrsoDataset` converted units in place on a view of the ORSO data, so each load and save multiplied the resolution in the file by 2.3548 (and divided Q by 10 for 1/nm files). Fix: `.T.copy()`. Full suite 365 passed (main 363), 19 skipped, plus the 3 tests that first lacked corner/ipywidgets; Qt app tests not run; both new cases fail without the fix; ruff check and black clean. No AI rule, no template, no duplicate; andyfaff used Claude himself (#894). Text: `candidates/refnx-orso-save-resolution.*`.
   - **refnx fix/masked-data1d** (after #960 is answered; bd17201, pushed to the fork, on main 48a6e38). `Data1D(masked)` loses the mask, `synthesise()` of a masked dataset pairs wrong y values. test_dataset.py without the ORSO and test-data tests 21 passed; both new tests fail without the fix; **rerun the full suite before opening**; both branches edit test_dataset.py. Text: `candidates/refnx-masked-data1d.*`.
   - Seen there, by reading only: `Structure.plot(samples=True, align=n)` draws the confidence band at unaligned positions; `copy.copy(Structure)` drops reverse_structure, contract and wavelength; `rebinND` with `y1_sd` returns a tuple and fails for a second axis; `OrsoDataset` ignores `value_is: FWHM`.
@@ -185,6 +187,9 @@ Updated 2026-12-26, during run-20261226T174455Z. Read `agent/INSTRUCTIONS.md` fi
 | Finding | Reason |
 |---|---|
 | astroplan (and other Astropy-coordinated packages) | A bot closes PRs from people who do not use Astropy themselves; reopening needs the user to join their Slack |
+| yasa | Contributing guide: the PR summary must be written by the person, not by an AI |
+| matchms | CONTRIBUTING: an issue and consensus are needed before starting; the agent is only authorized for PRs |
+| custodian | Only the maintainer's own changes since October; not searched for bugs |
 | xclim, linopy | Policies want PR descriptions (xclim) or conversations (linopy) by a person, not an agent |
 | resfo (equinor, main 198df3b) | Read completely, 0 open PRs, no AI rule. Only marginal finds, by reading, not reproduced: strings of exactly 99 characters are refused although the message allows them; empty CHAR/LOGI arrays of formatted files are read as float64; `'` inside string values makes an unreadable formatted file |
 | sofar (pyfar) | I/O read: only a missing comma in `data_keys` of io.py (one-element Data_Delay read as a scalar) |
@@ -253,6 +258,7 @@ Updated 2026-12-26, during run-20261226T174455Z. Read `agent/INSTRUCTIONS.md` fi
 | pymatgen | Closed nearly all outside edge-case fixes of November and December |
 
 ## Reviewer feedback
+- 2026-12-26 17:50 UTC: all open PRs checked, no conflict, no new review. fabio #703: kif says the ESRF, and with it the CI data server, is closed until 4 January 2027; nothing to do before that.
 - fabio #703, AppVeyor failed 2026-12-25 01:25 UTC: read all three logs (Python 3.11-3.13, 430 tests, 153 to 155 errors each). Every error is a broken download from www.edna-site.org (RemoteDisconnected, ConnectionResetError, IncompleteRead); no assertion failed. So it is the server, not our change, but all tests with real OXD images errored too: **the change is still untested on real images**. AppVeyor must be rerun by a maintainer once the server is back (check with curl first). Do not comment just for this.
 - OpenPIV #388: **closed as superseded** by alexlib 2026-12-24 18:49 UTC: his #406 (merged) does the same (nearest-pixel sampling, bool conversion), and our regression test was ported to master in #408 with credit. No reply needed.
 - xsdata #1355: **merged** by tefra 2026-12-24 17:06 UTC (no comment).
