@@ -1,0 +1,90 @@
+From dde244ca3064ce67a1946585e6206baa54244883 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 18:17:23 +0300
+Subject: [PATCH] Write AC raw files that can be read back
+
+Complex data is always written point by point, but the header still had the
+fastaccess flag, which is on by default, so the values were read back mixed
+up. Adding a complex frequency trace without a plot name raised a TypeError.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ spicelib/raw/raw_write.py                     |  12 ++++++++----
+ unittests/golden/PI_filter_rewritten_fast.raw | Bin 27454 -> 27432 bytes
+ unittests/test_raw_write.py                   |  13 +++++++++++++
+ 3 files changed, 21 insertions(+), 4 deletions(-)
+
+diff --git a/spicelib/raw/raw_write.py b/spicelib/raw/raw_write.py
+index 344d207..47adbeb 100644
+--- a/spicelib/raw/raw_write.py
++++ b/spicelib/raw/raw_write.py
+@@ -91,6 +91,10 @@ class RawWrite:
+         self._imported_data = []
+         self._new_axis = None
+ 
++    def _uses_fastaccess(self) -> bool:
++        # Don't know why, but complex RAW files aren't converted to FastAccess
++        return self.flag_fastaccess and self.flag_numtype != 'complex'
++
+     def _str_flags(self):
+         flags = [self.flag_numtype]
+         if self.flag_forward:
+@@ -99,7 +103,7 @@ class RawWrite:
+             flags.append('log')
+         if self.flag_stepped:
+             flags.append('stepped')
+-        if self.flag_fastaccess:
++        if self._uses_fastaccess():
+             flags.append('fastaccess')
+         return ' '.join(flags)
+ 
+@@ -118,7 +122,8 @@ class RawWrite:
+                 self.plot_name = self.plot_name or 'Transient Analysis'
+                 flag_numtype = 'real'
+             elif trace.whattype == 'frequency':
+-                if (trace.numerical_type != 'complex' and self.flag_numtype != 'complex') or 'Noise' in self.plot_name:
++                if (trace.numerical_type != 'complex' and self.flag_numtype != 'complex') \
++                        or 'Noise' in (self.plot_name or ''):
+                     self.plot_name = self.plot_name or 'Noise Spectral Density - (V/Hz½ or A/Hz½)'
+                     flag_numtype = 'real'
+                 else:
+@@ -165,8 +170,7 @@ class RawWrite:
+             f.write(f"\t{i}\t{trace.name}\t{trace.whattype}\n".encode(self.encoding))
+         total_bytes = 0
+         f.write("Binary:\n".encode(self.encoding))
+-        if self.flag_fastaccess and self.flag_numtype != 'complex':  # Don't know why, but complex RAW files aren't
+-            # converted to FastAccess
++        if self._uses_fastaccess():
+             for trace in self._traces:
+                 f.write(trace.data.tobytes())
+         else:
+diff --git a/unittests/golden/PI_filter_rewritten_fast.raw b/unittests/golden/PI_filter_rewritten_fast.raw
+index 1b6a6cd..c3c8262 100644
+Binary files a/unittests/golden/PI_filter_rewritten_fast.raw and b/unittests/golden/PI_filter_rewritten_fast.raw differ
+diff --git a/unittests/test_raw_write.py b/unittests/test_raw_write.py
+index 06fe7e2..578addd 100644
+--- a/unittests/test_raw_write.py
++++ b/unittests/test_raw_write.py
+@@ -219,6 +219,19 @@ class TestRawWrite(unittest.TestCase):
+         LW.save(temp_dir + "PI_filter_rewritten_fast.raw")
+         self.equal_raw_files(golden_dir + "PI_filter_rewritten_fast.raw", temp_dir + "PI_filter_rewritten_fast.raw")
+ 
++    def test_write_ac_default_access(self):
++        """Complex data is never written in fast access format, so the header can't say that it is"""
++        freq = np.array([1, 10, 100, 1000], dtype=complex)
++        LW = RawWrite(numtype='complex')
++        LW.add_trace(Trace('frequency', freq, numerical_type='complex'))
++        LW.add_trace(Trace('V(out)', freq * (1 + 2j), numerical_type='complex'))
++        LW.save(temp_dir + "ac.raw")
++        LR = RawRead(temp_dir + "ac.raw")
++        self.assertEqual('AC Analysis', LR.get_plot_name())
++        self.assertNotIn('fastaccess', LR.get_raw_property('Flags'))
++        np.testing.assert_array_equal(LR.get_axis(), freq)
++        np.testing.assert_array_equal(LR.get_wave('V(out)'), freq * (1 + 2j))
++
+     def test_write_tran(self):
+         LR = RawRead(testfiles_dir + "TRAN - STEP.raw")
+         LW = RawWrite()
+-- 
+2.45.1.windows.1
+
