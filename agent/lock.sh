@@ -6,7 +6,7 @@
 #   lock.sh release <run-id>
 set -uo pipefail
 BRANCH=claude/oss-agent-progress
-EXPIRES=2026-12-26T04:00:00Z   # two hours before the weekly reset
+EXPIRES=2027-01-02T04:00:00Z   # two hours before the weekly reset
 STALE=5400                     # seconds without a heartbeat before a lock is taken over
 cd "$(git rev-parse --show-toplevel)" || exit 1
 cmd=${1:?command}; id=${2:?run id}; now=$(date -u +%s)

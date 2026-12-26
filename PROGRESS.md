@@ -253,6 +253,7 @@ Updated 2026-12-25, during run-20261225T154438Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-26 10:25 (desktop-20261226c): the user said "Keep working" after the weekly reset: lock expiry moved to 2027-01-02 04:00 UTC, two hours before the next reset. The hourly task ended by its dates on 25 December and stays off until the user decides. python-chess #1254 merged. No new mail or reviews.
 - 2026-12-25 21:51 (desktop-20261226b, end): pyexcel #334 was merged. Opened FinancePy #634. Rejected: bio2zarr (a person must review everything), rio-tiler (agents must not write PR text), cftime (6 outside PRs waiting), gtfparse, numpy-groupies, psd-tools (very busy maintainers). Next possible: pydash (merges disclosed AI fixes daily). Released.
 - 2026-12-25 21:19 (desktop-20261226a, end): the user agreed to the pyHanko DCO and signed the Ladybug CLA; opened pyHanko #1005. Released.
 - 2026-12-25 20:46 (desktop-20261225f, end): opened nexusformat #288. Rejected: python-plyfile and lmfit (AI-written PRs not wanted; lmfit wants an issue first), pysubs2 (tired of AI PRs), marko (a human must attest to have read the code), schwifty (7 outside PRs waiting). bitstring 5.x: fuzzed bit and Array operations against str and list, no difference. Released.

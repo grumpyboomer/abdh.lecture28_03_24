@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-25 21:51 UTC. Submitted 48 · Merged 23 · Pending review 23 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 10:25 UTC. Submitted 48 · Merged 24 · Pending review 22 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Updated 2026-12-25 21:51 UTC. Submitted 48 · Merged 23 · Pending review 23 · 
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | **closed** 2026-12-22: the maintainer explained that coils have no readonly state | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | |
-| python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | open 2026-12-22 21:20 | exporter, polyglot, variation-index |
+| python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | **merged 2026-12-25** | exporter, polyglot, variation-index |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | **merged** 2026-12-22 21:01 | |
 | berserk | [#184](https://github.com/lichess-org/berserk/pull/184) | `division` parameter for game exports (#79) | open 2026-12-22 21:50 | |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | **merged** 2026-12-23 10:12 | |
