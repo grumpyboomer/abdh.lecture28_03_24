@@ -1,0 +1,151 @@
+From fad892cec620c9c2297e25532a86233ef3de7377 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 21:58:25 +0300
+Subject: [PATCH] Fix reading captures of Non-Conforming Datasets
+
+The header was skipped twice, and the byte boundaries of the last capture
+were wrong when the dataset size is given.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sigmf/archivereader.py |  1 +
+ sigmf/sigmffile.py     | 25 ++++++++++++++++++-------
+ tests/test_capture.py  | 18 ++++++++++--------
+ tests/test_ncd.py      | 21 +++++++++++++++++++++
+ 4 files changed, 50 insertions(+), 15 deletions(-)
+
+diff --git a/sigmf/archivereader.py b/sigmf/archivereader.py
+index a7daa6c..6c5c7f3 100644
+--- a/sigmf/archivereader.py
++++ b/sigmf/archivereader.py
+@@ -247,6 +247,7 @@ class SigMFArchiveReader:
+ 
+         # memmap directly into the tar file at the data offset
+         offset, size_bytes = self._ncd_byte_bounds(data_size_bytes)
++        self.sigmffile._container_offset = data_offset
+         self.sigmffile.set_data_file(
+             data_file=path,
+             skip_checksum=True,
+diff --git a/sigmf/sigmffile.py b/sigmf/sigmffile.py
+index 72643bf..9a72bd2 100644
+--- a/sigmf/sigmffile.py
++++ b/sigmf/sigmffile.py
+@@ -239,6 +239,7 @@ class SigMFFile(SigMFMetafile):
+         self.data_buffer = None
+         self.sample_count = 0
+         self._memmap = None
++        self._container_offset = 0  # start of the dataset within `data_file`, non-zero inside of an archive
+         self.is_complex_data = False  # numpy.iscomplexobj(self._memmap) is not adequate for fixed-point complex case
+         self.autoscale = autoscale
+ 
+@@ -448,6 +449,16 @@ class SigMFFile(SigMFMetafile):
+ 
+         return 0
+ 
++    def _get_skipped_header_bytes(self):
++        """
++        Return how many `core:header_bytes` of the first capture `data_offset` already skips.
++
++        This is all of them for NCDs that reference a non-SigMF file, otherwise zero.
++        """
++        captures = self.get_captures()
++        header_bytes = captures[0].get(keys.HEADER_BYTES_KEY, 0) if captures else 0
++        return header_bytes if self.data_offset - self._container_offset >= header_bytes else 0
++
+     def get_schema(self):
+         """
+         Return a schema object valid for the current metadata
+@@ -606,14 +617,12 @@ class SigMFFile(SigMFMetafile):
+         end_byte = start_byte
+         if index == len(self.get_captures()) - 1:  # last captures...data is the rest of the file
+             if self.data_size_bytes is not None:
+-                file_size = self.data_size_bytes
+-            elif self.data_file is not None:
+-                file_size = self.data_file.stat().st_size
+-            elif self.data_buffer is not None:
+-                file_size = len(self.data_buffer.getbuffer())
++                # excludes trailing bytes and the header bytes skipped by data_offset
++                end_byte = self._get_skipped_header_bytes() + self.data_size_bytes
++            elif self.data_file is not None or self.data_buffer is not None:
++                end_byte = self._get_total_byte_count() - self.get_global_field(keys.TRAILING_BYTES_KEY, 0)
+             else:
+                 raise SigMFFileError("Neither data_file nor data_buffer is available")
+-            end_byte = file_size - self.get_global_field(keys.TRAILING_BYTES_KEY, 0)
+         else:
+             end_byte += (
+                 (self.get_capture_start(index + 1) - self.get_capture_start(index))
+@@ -976,7 +985,9 @@ class SigMFFile(SigMFMetafile):
+                 "an integer number of samples across channels. It may be invalid."
+             )
+ 
+-        return self._read_datafile(cb[0], (cb[1] - cb[0]) // self.get_sample_size())
++        # byte boundaries count from the start of the dataset, but reads start at data_offset
++        first_byte = cb[0] - self._get_skipped_header_bytes()
++        return self._read_datafile(first_byte, (cb[1] - cb[0]) // self.get_sample_size())
+ 
+     def read_samples(self, start_index=0, count=-1):
+         """
+diff --git a/tests/test_capture.py b/tests/test_capture.py
+index c4b4a5f..4d37a54 100644
+--- a/tests/test_capture.py
++++ b/tests/test_capture.py
+@@ -190,14 +190,16 @@ class TestCaptures(unittest.TestCase):
+ 
+     def test_capture_byte_boundaries(self) -> None:
+         """capture byte boundaries from pairs & archives"""
+-        # get a meta pair and archive
+-        meta = self.prepare(TEST_U8_DATA3, TEST_U8_META3, np.uint8)
+-        arc_path = self.temp_dir / "arc.sigmf"
+-        meta.tofile(arc_path)
+-        arc = sigmf.fromfile(arc_path)
+-        for bdx in range(3):
+-            self.assertEqual(meta.get_capture_byte_boundaries(bdx), arc.get_capture_byte_boundaries(bdx))
+-            self.assertTrue(np.array_equal(meta.read_samples_in_capture(bdx), arc.read_samples_in_capture(bdx)))
++        # without and with trailing bytes
++        for idx, (data, metadata) in enumerate([(TEST_U8_DATA3, TEST_U8_META3), (TEST_U8_DATA1, TEST_U8_META1)]):
++            # get a meta pair and archive
++            meta = self.prepare(data, metadata, np.uint8)
++            arc_path = self.temp_dir / f"arc{idx}.sigmf"
++            meta.tofile(arc_path)
++            arc = sigmf.fromfile(arc_path)
++            for bdx in range(len(meta.get_captures())):
++                self.assertEqual(meta.get_capture_byte_boundaries(bdx), arc.get_capture_byte_boundaries(bdx))
++                self.assertTrue(np.array_equal(meta.read_samples_in_capture(bdx), arc.read_samples_in_capture(bdx)))
+ 
+     def test_add_capture(self):
+         """test basic capture addition"""
+diff --git a/tests/test_ncd.py b/tests/test_ncd.py
+index c024a37..6df8d98 100644
+--- a/tests/test_ncd.py
++++ b/tests/test_ncd.py
+@@ -169,6 +169,27 @@ class TestHeaderFooter(unittest.TestCase):
+         loopback = fromfile(archive_path)
+         np.testing.assert_array_equal(self.samples, loopback.read_samples())
+ 
++    def test_read_capture(self) -> None:
++        """captures of an NCD start after the header, in every way to open it"""
++        split = len(self.samples) // 3
++        for header_bytes, trailing_bytes in ((44, 0), (44, 10), (512, 3)):
++            ncd = self._make_ncd(header_bytes, trailing_bytes)
++            ncd.add_capture(split)
++            recordings = {"object": ncd}
++            for ext in (".sigmf-meta", ".sigmf", ".sigmf.zip"):
++                path = Path(ncd.data_file).with_name(f"ncd{ext}")
++                ncd.tofile(path)
++                recordings[ext] = fromfile(path)
++            split_byte = header_bytes + split * self.samples.itemsize
++            for name, meta in recordings.items():
++                with self.subTest(source=name, header_bytes=header_bytes, trailing_bytes=trailing_bytes):
++                    self.assertEqual((header_bytes, split_byte), meta.get_capture_byte_boundaries(0))
++                    self.assertEqual(
++                        (split_byte, header_bytes + self.samples.nbytes), meta.get_capture_byte_boundaries(1)
++                    )
++                    np.testing.assert_array_equal(self.samples[:split], meta.read_samples_in_capture(0))
++                    np.testing.assert_array_equal(self.samples[split:], meta.read_samples_in_capture(1))
++
+     def test_oversized_trailing_bytes(self) -> None:
+         """metadata that skips more bytes than the dataset holds must raise"""
+         ncd_path = self.temp_dir / "dat.bin"
+-- 
+2.45.1.windows.1
+

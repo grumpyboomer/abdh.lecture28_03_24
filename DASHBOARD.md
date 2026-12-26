@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 18:08 UTC. Submitted 57 · Merged 26 · Pending review 29 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 19:05 UTC. Submitted 58 · Merged 26 · Pending review 30 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -57,6 +57,7 @@ Updated 2026-12-26 18:08 UTC. Submitted 57 · Merged 26 · Pending review 29 · 
 | pyreadr | [#127](https://github.com/ofajardo/pyreadr/pull/127) | large integers in object columns cannot be written | open 2026-12-26 | |
 | refnx | [#960](https://github.com/refnx/refnx/pull/960) | saving an ORSO dataset multiplies its resolution by 2.35 | open 2026-12-26 | fix/masked-data1d |
 | mikeio1d | [#275](https://github.com/DHI/mikeio1d/pull/275) | markers of cross sections exported at wrong positions | open 2026-12-26 | |
+| sigmf-python | [#170](https://github.com/sigmf/sigmf-python/pull/170) | captures of WAV and BLUE files read at the wrong position | open 2026-12-26 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -99,6 +100,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | refnx | fix/orso-save-resolution | f22af20 (on main 48a6e38) |
 | refnx | fix/masked-data1d | bd17201 (on main 48a6e38), waits for #960 |
 | pyvcd | fix/event-at-initial-time | on master 9f480bb |
+| sigmf-python | fix/ncd-capture-reads | fad892c (on main ccb9635) |
 | python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
 | canmatrix | fix/dbf-cycle-times | 6649f3e3d1 |
