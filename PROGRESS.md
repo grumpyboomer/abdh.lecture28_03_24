@@ -292,6 +292,7 @@ Updated 2026-12-26, after run-20261226T184453Z. Read `agent/INSTRUCTIONS.md` fir
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-26 21:10 (run-20261226T204451Z): FinancePy #634 merged 19:40 UTC ("Thanks!"); other 29 open PRs mergeable, no new reviews or comments. CompositeDiscountCurve.bump_parallel was fixed upstream by #637. Preparing FinancePy fix/cds-discount-curves (candidates/financepy-cds-discount-curves.*), full suite on the base still running.
 - 2026-12-26 17:20 (run-20261226T163809Z, end): opened refnx #960, prepared refnx fix/masked-data1d. Only one new PR: the user was using the computer, so tests ran one after the other. skidl not retried. Released.
 - 2026-12-26 16:59 (run-20261226T163809Z): 27 open PRs checked: no new reviews, no conflicts, only fabio's known server failure. Rejected astroplan and scippneutron (see Rejected). Working on refnx.
 - 2026-12-26 16:30 (run-20261226T154451Z, end): opened ShakeNBreak #112 and pyreadr #127. Screened: refnx, cfdm, astroplan (AGENTS.md, 1 open PR), pyfar/sofar and ezc3d have short queues and are not looked at yet; pymzML, pyxdf, pyexcel-io have 8 to 11 open PRs. skidl was not retried (see Blocked). Released.

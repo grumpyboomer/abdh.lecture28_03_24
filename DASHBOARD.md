@@ -49,7 +49,7 @@ Updated 2026-12-26 19:05 UTC. Submitted 58 · Merged 26 · Pending review 30 · 
 | spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | open 2026-12-25 | |
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, CLA signed by the user | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
-| FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | open 2026-12-25 | |
+| FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | **merged** 2026-12-26 19:40 | |
 | xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | spicelib | [#338](https://github.com/nunobrum/spicelib/pull/338) | merging raw files loses points and mixes up values | open 2026-12-26 | |
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | open 2026-12-26 | |
