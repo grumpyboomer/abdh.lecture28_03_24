@@ -16,6 +16,6 @@ The fix does the conversion on a copy. The new test checks for both Q units that
 
 Files that have already been re-saved with a previous version keep the wrong resolution.
 
-TESTS_PLACEHOLDER
+Tests (Windows, Python 3.13, compiled modules from the 0.1.68 wheel): 368 passed, 19 skipped (optional packages such as jax are not installed here); the Qt app tests were not run. `ruff check` and `black --check` are clean for `refnx/dataset`.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.

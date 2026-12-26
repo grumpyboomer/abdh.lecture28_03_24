@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 16:30 UTC. Submitted 55 · Merged 26 · Pending review 27 · Closed 2 · Ready, waiting 8 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 17:20 UTC. Submitted 56 · Merged 26 · Pending review 28 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -55,12 +55,13 @@ Updated 2026-12-26 16:30 UTC. Submitted 55 · Merged 26 · Pending review 27 · 
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | open 2026-12-26 | |
 | ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | open 2026-12-26 | |
 | pyreadr | [#127](https://github.com/ofajardo/pyreadr/pull/127) | large integers in object columns cannot be written | open 2026-12-26 | |
+| refnx | [#960](https://github.com/refnx/refnx/pull/960) | saving an ORSO dataset multiplies its resolution by 2.35 | open 2026-12-26 | fix/masked-data1d |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone.
+Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; refnx fix/masked-data1d.
 
 Needs the user: ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
@@ -94,6 +95,8 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | spicelib | fix/ac-fast-access-flag | dde244c (on a50f91f), waits for #338 |
 | ShakeNBreak | fix/cis-distortions | e1610c4 (on develop e189c1c) |
 | pyreadr | fix/large-integers-in-object-columns | fef34e4 (on dev 2911626) |
+| refnx | fix/orso-save-resolution | f22af20 (on main 48a6e38) |
+| refnx | fix/masked-data1d | bd17201 (on main 48a6e38), waits for #960 |
 | pyvcd | fix/event-at-initial-time | on master 9f480bb |
 | python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
