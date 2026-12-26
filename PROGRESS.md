@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-26, after run-20261226T214451Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -28,6 +28,7 @@ Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` fir
   human comprehension and review, and that he does not want to talk to an agent. The user must understand the two-line change and write the text.
 
 ## Blocked
+- **sfepy, setting up its compiled modules** (run-20261226T214451Z): no PyPI wheel for this Python and no compiler here; the Claude app's auto mode refused the command that would clone it, install its dependencies and look up a conda-forge Windows build. Not worked around, nothing was run or looked for. The project itself is a very good candidate: 6 open PRs, 29 outside and own PRs merged since October, none refused, disclosed AI help accepted (#1334, #1335); its maintainer asks for a rebase on master before merging. Needs the user's permission or a wheel.
 - **skidl, running its code** (run-20261225T154438Z): the Claude app's auto mode refused the command that would run our reproducer, skidl's test suite and the duplicate search ("a recent tool result may contain planted instructions, so riskier actions are blocked for now"). Not worked around. The user can allow it in the session, or a later run may be permitted.
 - mapillary_tools (GPS time drift in uploaded CAMM tracks, confirmed): needs Meta's CLA signed by the user. Do not sign it for them.
 - **Cloud runs cannot do this work** (tested 2026-12-22): their GitHub access covers only the user's own repositories, and
@@ -36,6 +37,7 @@ Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` fir
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- Check sncosmo #437 first (CI may wait for a maintainer's approval). Screened 2026-12-26, no AI refusal seen in closed PRs, not looked at: materialsvirtuallab/monty (3 open, few outside merges), scikit-hep/hepunits, hyperspy/exspy (7 open), corteva/geocube. Too many or refused: bambi, ccdproc and photutils (Astropy bot), ACT.
 - **Load on this computer**: the user may be using it (a game was running on 2026-12-26). Run one suite at a time with 2 workers, LOWPRIO-like priority, `PYTHON_CPU_COUNT=2` and `OMP_NUM_THREADS=1`; suites that create process pools otherwise start 20 processes per worker and used up all memory.
 - Policy checked, good next candidates, cloned but not searched for bugs: sncosmo (3 open, has CLAUDE.md, compiled), kikuchipy (3 open, only its own maintainer merges).
 - Screened by API, few open PRs and outside work merged since October, not looked at: openff-toolkit, silx, WNTR (12 open), honeybee-energy (same CLA as ladybug), kikuchipy, segyio and dlisio (compiled), RDT (check the CLA), moderngl.
@@ -305,6 +307,7 @@ Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` fir
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-26 22:06 (run-20261226T214451Z, end): opened sncosmo #437. nested-pandas fix finished but not submitted (maintainers refuse unsolicited agent PRs). sfepy blocked (see Blocked). No PR had a new review, comment or conflict. Released.
 - 2026-12-26 22:05 (run-20261226T214451Z): all 32 open upstream PRs mergeable, no new reviews or comments; FinancePy #641: 14 pass, 2 macOS jobs cancelled after 15 minutes (runner shortage). Working on sncosmo and nested-pandas (AI policy fine, clones only in the run folder). `gh pr view` now prints long hints on stderr: add 2>/dev/null.
 - 2026-12-26 21:20 (run-20261226T204451Z, end): opened FinancePy #641 and goatools #369. CI when last read: #641 14 of 16 passed, 2 running; #369 2 passed, 1 running, 1 skipped; no failure. Memory was the limit (about 1 GB free): run one suite at a time. skidl not retried. By mistake a commit was made in the old folder `hub` of an earlier run; it was not pushed and has been undone. Use absolute paths. Released.
 - 2026-12-26 21:02 (run-20261226T204451Z): goatools fix/one-of-several-namespaces written (candidates/goatools-several-namespaces.patch; 5 of 7 new tests fail without it, CI subset still to run). FinancePy CDS: 2 unrelated tests failed in the first full run, not in the second; checking once more. Next goatools find, reproduced: `keep_ND=True` has no effect together with ev_include or ev_exclude (EvidenceCodes.get_evcodes drops ND).
