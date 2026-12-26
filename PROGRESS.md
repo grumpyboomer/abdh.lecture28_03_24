@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-26, after run-20261226T214451Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-26, by run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -69,6 +69,9 @@ Updated 2026-12-26, after run-20261226T214451Z. Read `agent/INSTRUCTIONS.md` fir
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **pyexcel-io #138, fix/memory-sheet-names** (opened 2026-12-26, base dev 969fabf, commit cad04aa). Reading a CSV/TSV stream with `multiple_sheets=True` crashed if a sheet name has a comma, quote or line break, and CRLF inside cells became LF. 318 passed, 1 failed (test_write_xlsx_data, no xlsx reader installed; same without the change); 8 of 14 new cases fail without the fix; 20000 random books: 15656 wrong before, 0 after. License box left unticked for the user, as in pyexcel #334. Text: `candidates/pyexcel-io-memory-sheet-names.*`.
+  - Seen there, by reading only: SQLTableWriter raises KeyError for a row shorter than the columns (reading trims trailing empty cells), the Django writer does not. csvz files are decoded with chardet's guess although the writer always writes UTF-8: wrong for short texts with chardet 5.2 (1 to 7% of small random files), right with 7.8, so not worth a PR.
+  - How to test: suite takes 3 s; black of today reformats old lines of the tests, so add tests by hand.
 - **sncosmo #437, fix/spectrum-fluxcov-units** (opened 2026-12-26, base master c5685ed, commit 0b35a78). `Spectrum(fluxcov=..., unit=...)` converted the covariance by a matrix product (asymmetric values, or ValueError for constant factors), and `rebin()` failed without uncertainties. 3 new cases fail without the fix; full suite 138 passed, 4 failed (2 dead download servers, 2 need the .pyx of master; same without the change). Maintainers merge PRs that disclose Claude Code (#426). Text: `candidates/sncosmo-spectrum-fluxcov-units.*`.
   - Lead, by reading only: `Spectrum(wave_unit=u.Hz)` leaves the bins in decreasing order; `write_lc(delim=',')` writes metadata lines that `read_lc` refuses.
   - How to test: copy the tree to t/fix, add salt2utils.*.pyd of the wheel, SNCOSMO_DATA_DIR in the run folder; three parts in parallel take 22 s once the data is downloaded. Do not export XDG_CONFIG_HOME in a shell that uses gh (it looks logged out).
@@ -308,6 +311,7 @@ Updated 2026-12-26, after run-20261226T214451Z. Read `agent/INSTRUCTIONS.md` fir
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-26 (run-20261226T224452Z): 32 open upstream PRs mergeable, no new reviews or comments; FinancePy #641: only the 2 cancelled macOS jobs (runner shortage), fabio #703: data server closed. sfepy left alone: the recorded permission could not be confirmed by an unattended run. Opened pyexcel-io #138. configupdater rejected: 6 outside fixes waiting.
 - 2026-12-26 22:24 (desktop): recorded the user's permission for the sfepy setup. No other change.
 - 2026-12-26 22:06 (run-20261226T214451Z, end): opened sncosmo #437. nested-pandas fix finished but not submitted (maintainers refuse unsolicited agent PRs). sfepy blocked (see Blocked). No PR had a new review, comment or conflict. Released.
 - 2026-12-26 22:05 (run-20261226T214451Z): all 32 open upstream PRs mergeable, no new reviews or comments; FinancePy #641: 14 pass, 2 macOS jobs cancelled after 15 minutes (runner shortage). Working on sncosmo and nested-pandas (AI policy fine, clones only in the run folder). `gh pr view` now prints long hints on stderr: add 2>/dev/null.

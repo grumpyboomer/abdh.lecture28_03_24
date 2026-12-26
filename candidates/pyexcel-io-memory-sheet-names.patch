@@ -1,0 +1,162 @@
+From cad04aa6fe971deb5fbe9fd680ec6bef75387533 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:51:50 +0300
+Subject: [PATCH] Read sheet names with commas or quotes from a CSV stream
+
+csv.writer quotes such names, but the reader matched the raw line and
+crashed. CRLF inside the cells of a multi-sheet stream is kept as well.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ changelog.yml                       |  6 +++++
+ memory.md                           |  2 +-
+ pyexcel_io/readers/csv_in_memory.py | 35 +++++++++++++++++++++++------
+ tests/test_new_csv_book.py          | 35 +++++++++++++++++++++++++++++
+ 4 files changed, 70 insertions(+), 8 deletions(-)
+
+diff --git a/changelog.yml b/changelog.yml
+index 66e24f5..04a6f8f 100644
+--- a/changelog.yml
++++ b/changelog.yml
+@@ -1,6 +1,12 @@
+ name: pyexcel-io
+ organisation: pyexcel
+ releases:
++- changes:
++  - action: fixed
++    details:
++    - Read multiple sheets from a CSV or TSV stream when a sheet name contains a delimiter, a quote or a line break, and keep CRLF inside their cells.
++  version: 0.6.10
++  date: tbd
+ - changes:
+   - action: updated
+     details:
+diff --git a/memory.md b/memory.md
+index 872284d..d00b576 100644
+--- a/memory.md
++++ b/memory.md
+@@ -15,7 +15,7 @@ Read [AGENT.md](AGENT.md) for the mandatory memory workflow and existing changel
+ ## Plugin registration and layout
+ - The CSVZ and TSVZ reader skips encoding detection for empty archive entries and returns an empty sheet.
+ - Package import calls `plugins.load_plugins` to scan `pyexcel_` packages via lml, excluding `pyexcel_io`, `pyexcel_webio`, and `pyexcel_text`, and explicitly includes built-in readers, writers, and database plugins. `plugins.py` contains old and v2 managers plus `IOPluginInfoChain` and `IOPluginInfoChainV2`; v2 keys combine location and file type.
+-- `readers/__init__.py` and `writers/__init__.py` register CSV/TSV as text and CSVZ/TSVZ as binary; implementations live alongside those registrations. The UTF-8 memory-mapped reader preserves physical line endings and blank lines for the CSV parser. `database/__init__.py` registers Django and SQLAlchemy readers/writers and a queryset reader; adapters live in `database/exporters/` and `database/importers/`.
++- `readers/__init__.py` and `writers/__init__.py` register CSV/TSV as text and CSVZ/TSVZ as binary; implementations live alongside those registrations. The UTF-8 memory-mapped reader preserves physical line endings and blank lines for the CSV parser. With `multiple_sheets`, the in-memory reader parses each sheet's `---pyexcel:name---` row as CSV, because the writer quotes names when needed, and passes the remaining text on unchanged. `database/__init__.py` registers Django and SQLAlchemy readers/writers and a queryset reader; adapters live in `database/exporters/` and `database/importers/`.
+ - When changing a plugin, check its declared locations and stream type as well as dispatch and resource cleanup. Known plugin lists in `utils.py` influence missing-plugin messages and do not alone establish that a plugin is installed.
+ 
+ ## Tests and generated files
+diff --git a/pyexcel_io/readers/csv_in_memory.py b/pyexcel_io/readers/csv_in_memory.py
+index eb8ba1d..6c8412e 100644
+--- a/pyexcel_io/readers/csv_in_memory.py
++++ b/pyexcel_io/readers/csv_in_memory.py
+@@ -1,4 +1,5 @@
+ import re
++import csv
+ 
+ import pyexcel_io._compact as compact
+ from pyexcel_io import constants
+@@ -7,6 +8,16 @@ from pyexcel_io.plugin_api import IReader
+ from pyexcel_io.readers.csv_sheet import CSVinMemoryReader
+ 
+ DEFAULT_SHEET_SEPARATOR_FORMATTER = f"---{constants.DEFAULT_NAME}---%s"
++CSV_FORMAT_KEYWORDS = (
++    "dialect",
++    "delimiter",
++    "doublequote",
++    "escapechar",
++    "quotechar",
++    "quoting",
++    "skipinitialspace",
++    "strict",
++)
+ 
+ 
+ class MemoryReader(IReader):
+@@ -38,13 +49,7 @@ class MemoryReader(IReader):
+                 if sheet == "":  # skip empty named sheet
+                     continue
+ 
+-                lines = sheet.split(self.__line_terminator)
+-                result = re.match(constants.SEPARATOR_MATCHER, lines[0])
+-                new_content = "\n".join(lines[1:])
+-                new_sheet = NamedContent(
+-                    result.group(1), compact.StringIO(new_content)
+-                )
+-                named_contents.append(new_sheet)
++                named_contents.append(self.__get_named_content(sheet))
+             self.content_array = named_contents
+ 
+         else:
+@@ -52,6 +57,22 @@ class MemoryReader(IReader):
+                 file_stream.seek(0)
+             self.content_array = [NamedContent(self.file_type, file_stream)]
+ 
++    def __get_named_content(self, sheet):
++        if not self.__line_terminator.endswith("\n"):
++            # csv.reader reads line by line, so it needs real line breaks
++            sheet = sheet.replace(self.__line_terminator, "\n")
++        stream = compact.StringIO(sheet)
++        # csv.writer quotes the sheet name if it has a delimiter or a quote,
++        # hence the first row has to be parsed as csv too
++        csv_format = {
++            key: value
++            for key, value in self.keywords.items()
++            if key in CSV_FORMAT_KEYWORDS
++        }
++        header = next(csv.reader(stream, **csv_format))
++        result = re.match(constants.SEPARATOR_MATCHER, header[0], re.DOTALL)
++        return NamedContent(result.group(1), compact.StringIO(stream.read()))
++
+     def read_sheet(self, index):
+         reader = CSVinMemoryReader(self.content_array[index], **self.keywords)
+         self.handles.append(reader)
+diff --git a/tests/test_new_csv_book.py b/tests/test_new_csv_book.py
+index 1c63bff..d1694c3 100644
+--- a/tests/test_new_csv_book.py
++++ b/tests/test_new_csv_book.py
+@@ -1,4 +1,5 @@
+ import os
++from io import StringIO
+ from textwrap import dedent
+ from unittest import TestCase
+ 
+@@ -455,3 +456,37 @@ def test_multiple_sheets_non_numeric_suffix_fallback(tmp_path):
+     assert result["gamma"] == [[2]]
+     assert result["beta"] == [[10]]
+     assert result["extra"] == [[99]]
++
++
++@pytest.mark.parametrize("file_type", ["csv", "tsv"])
++@pytest.mark.parametrize(
++    "name", ["Sales, 2026", 'the "best"', "a\tb", "two\nlines", "---x---"]
++)
++def test_sheet_names_in_a_stream_are_unquoted(file_type, name):
++    data = {name: [["a, b", 1], ["c\td", 2]], "Sheet 2": [[3]]}
++    stream = StringIO()
++    save_data(stream, data, file_type=file_type)
++
++    result = get_data(stream, file_type=file_type, multiple_sheets=True)
++    assert result == data
++
++    result = get_data(
++        stream.getvalue(), file_type=file_type, multiple_sheets=True
++    )
++    assert result == data
++
++
++def test_sheet_names_in_a_stream_with_custom_delimiter():
++    data = {"a:b": [[1, "x:y"]], "c;d": [[2]]}
++    stream = StringIO()
++    save_data(stream, data, delimiter=":")
++    result = get_data(stream, multiple_sheets=True, delimiter=":")
++    assert result == data
++
++
++@pytest.mark.parametrize("line_break", ["\n", "\r\n", "\r"])
++def test_multiple_sheets_in_a_stream_keep_line_breaks_in_cells(line_break):
++    data = {"a": [["x%sy" % line_break, 1]], "b": [[2]]}
++    stream = StringIO()
++    save_data(stream, data)
++    assert get_data(stream, multiple_sheets=True) == data
+-- 
+2.45.1.windows.1
+
