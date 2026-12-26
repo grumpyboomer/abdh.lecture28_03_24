@@ -1,0 +1,47 @@
+From 5d555193e6036b0f7b9ef9f7c582a7c7cd789c40 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 05:40:51 +0300
+Subject: [PATCH] Raise IndexError for negative polyglot indexes out of range
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ chess/polyglot.py      | 2 ++
+ tests/test_polyglot.py | 9 +++++++++
+ 2 files changed, 11 insertions(+)
+
+diff --git a/chess/polyglot.py b/chess/polyglot.py
+index 9cebb528..7fe3b3a2 100644
+--- a/chess/polyglot.py
++++ b/chess/polyglot.py
+@@ -356,6 +356,8 @@ class MemoryMappedReader:
+     def __getitem__(self, index: int) -> Entry:
+         if index < 0:
+             index = len(self) + index
++            if index < 0:
++                raise IndexError()
+ 
+         try:
+             key, raw_move, weight, learn = ENTRY_STRUCT.unpack_from(self.mmap, index * ENTRY_STRUCT.size)
+diff --git a/tests/test_polyglot.py b/tests/test_polyglot.py
+index 483e2d0a..486b83e1 100644
+--- a/tests/test_polyglot.py
++++ b/tests/test_polyglot.py
+@@ -69,6 +69,15 @@ class PolyglotTestCase(unittest.TestCase):
+             entries = book.find_all(chess.Board())
+             self.assertEqual(len(list(entries)), 0)
+ 
++    def test_index_bounds(self):
++        with chess.polyglot.open_reader("data/polyglot/lasker-trap.bin") as book:
++            self.assertEqual(book[-len(book)], book[0])
++            self.assertEqual(book[-1], book[len(book) - 1])
++            with self.assertRaises(IndexError):
++                book[-len(book) - 1]
++            with self.assertRaises(IndexError):
++                book[len(book)]
++
+     def test_reversed(self):
+         with chess.polyglot.open_reader("data/polyglot/performance.bin") as book:
+             # Last is first of reversed.
+-- 
+2.45.1.windows.1
+

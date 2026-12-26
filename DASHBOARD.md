@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 10:56 UTC. Submitted 50 · Merged 24 · Pending review 24 · Closed 2 · Ready, waiting 8 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 10:57 UTC. Submitted 51 · Merged 25 · Pending review 24 · Closed 2 · Ready, waiting 7 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -12,7 +12,8 @@ Updated 2026-12-26 10:56 UTC. Submitted 50 · Merged 24 · Pending review 24 · 
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | |
 | python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | **merged 2026-12-25** |  |
-| python-chess | [#1263](https://github.com/niklasf/python-chess/pull/1263) | has_variation() crashes for a missing index | open 2026-12-26 | polyglot |
+| python-chess | [#1263](https://github.com/niklasf/python-chess/pull/1263) | has_variation() crashes for a missing index | **merged 2026-12-26** | |
+| python-chess | [#1265](https://github.com/niklasf/python-chess/pull/1265) | polyglot index before the start returns a wrong entry | open 2026-12-26 | |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | **merged** 2026-12-22 21:01 | |
 | berserk | [#184](https://github.com/lichess-org/berserk/pull/184) | `division` parameter for game exports (#79) | open 2026-12-22 21:50 | |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | **merged** 2026-12-23 10:12 | |
@@ -55,7 +56,7 @@ Updated 2026-12-26 10:56 UTC. Submitted 50 · Merged 24 · Pending review 24 · 
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; python-chess polyglot after #1263.
+Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone.
 
 Needs the user: ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
@@ -82,7 +83,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pynrrd | fix/key-value-escapes | 711603ede6 |
 | python-chess | fix/mirror | 08a106914a (rebased on main 5206cda) |
 | python-chess | fix/pockets | d14263cb39 |
-| python-chess | fix/polyglot | 2122f30784 (rebased on main 7610dbe) |
+| python-chess | fix/polyglot | 5d555193 (on main 275b44c6) |
 | python-chess | fix/variation-index | e70cc95e (on main ec2abb33) |
 | xeofs | fix/opa-negative-decorrelation | db3bf19 (on main b3f003b) |
 | python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
