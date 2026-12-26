@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 15:26 UTC. Submitted 53 · Merged 26 · Pending review 25 · Closed 2 · Ready, waiting 8 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 17:00 UTC. Submitted 54 · Merged 26 · Pending review 26 · Closed 2 · Ready, waiting 8 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -53,6 +53,7 @@ Updated 2026-12-26 15:26 UTC. Submitted 53 · Merged 26 · Pending review 25 · 
 | xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | spicelib | [#338](https://github.com/nunobrum/spicelib/pull/338) | merging raw files loses points and mixes up values | open 2026-12-26 | |
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | open 2026-12-26 | |
+| ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | open 2026-12-26 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -90,6 +91,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | xeofs | fix/opa-negative-decorrelation | db3bf19 (on main b3f003b) |
 | spicelib | fix/raw-merge-axis | a50f91f (on main b495a69) |
 | spicelib | fix/ac-fast-access-flag | dde244c (on a50f91f), waits for #338 |
+| ShakeNBreak | fix/cis-distortions | e1610c4 (on develop e189c1c) |
 | pyvcd | fix/event-at-initial-time | on master 9f480bb |
 | python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
