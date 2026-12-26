@@ -62,6 +62,8 @@ Updated 2026-12-26, during run-20261226T154451Z. Read `agent/INSTRUCTIONS.md` fi
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **refnx fix/orso-save-resolution** (in work, run-20261226T163809Z, base main 48a6e38). `OrsoDataset._set_internals` converts units in place on a view of the ORSO data, so every load and save multiplies the resolution in the file by 2.3548 (and divides Q by 10 for 1/nm files). Fix: `.T.copy()`. Reproduced; two new tests; full suite running. No AI rule, no duplicate; andyfaff used Claude himself (#894).
+  - Follow-ups there, reproduced: `Data1D(masked Data1D)` loses the mask (set and then overwritten by None), `Data1D.synthesise()` of a masked dataset pairs the wrong y values with x.
 - **pyreadr #127, fix/large-integers-in-object-columns** (opened 2026-12-26 16:26 UTC, base dev 2911626, commit fef34e4). Object columns with integers over 32 bits raised OverflowError, -2147483648 became NA. basic 57, narwhalified 105 (pandas) and 95 (polars) passed; new test fails without the fix; 3509 random frames right. Not checked with R; HTTP tests not run. No AI rule; the maintainer merged a similar outside fix (#124) in a day. Text: `candidates/pyreadr-large-object-integers.*`.
   - How to test: copy the .pyd of the 0.5.9 wheel into a copy of the tree and preload the DLLs in pyreadr.libs. **The tests write to `~`: set USERPROFILE and HOME to a folder of the run** (one round here ran without it; the tests removed their files again), one per parallel suite.
   - Seen, not reported: np.float64 and np.bool_ values in object columns are written as text. The rest of the writer is clean (about 7800 random frames).
@@ -177,6 +179,10 @@ Updated 2026-12-26, during run-20261226T154451Z. Read `agent/INSTRUCTIONS.md` fi
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
 |---|---|
+| astroplan (and other Astropy-coordinated packages) | A bot closes PRs from people who do not use Astropy themselves; reopening needs the user to join their Slack |
+| scippneutron | CONTRIBUTING: not interested in PRs made by AI agents |
+| cfdm, cf-python | Good maintainer, but every PR needs an issue first; the agent is only authorized for PRs |
+| MetPy, pdoc, oemof-solph, pyproj, pyfar, bibtexparser, CoolProp | 10 to 121 open PRs, many outside edge-case fixes |
 | xarray-spatial | AI policy forbids any AI attribution, so our disclosure is not possible |
 | xraylarch | AI policy: no PRs submitted by an agent, no AI-written text |
 | antropy, preliz, scikit-spatial, demandlib | Several outside edge-case fixes already waiting for a small team |
@@ -268,6 +274,7 @@ Updated 2026-12-26, during run-20261226T154451Z. Read `agent/INSTRUCTIONS.md` fi
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-26 17:35 (run-20261226T163809Z): 27 open PRs checked: no new reviews, no conflicts, only fabio's known server failure. Rejected astroplan and scippneutron (see Rejected). Working on refnx.
 - 2026-12-26 16:30 (run-20261226T154451Z, end): opened ShakeNBreak #112 and pyreadr #127. Screened: refnx, cfdm, astroplan (AGENTS.md, 1 open PR), pyfar/sofar and ezc3d have short queues and are not looked at yet; pymzML, pyxdf, pyexcel-io have 8 to 11 open PRs. skidl was not retried (see Blocked). Released.
 - 2026-12-26 16:20 (run-20261226T154451Z): 25 open PRs mergeable, no new reviews; fabio CI waits for the ESRF server (closed until 4 January). skidl not retried. Working on ShakeNBreak.
 - 2026-12-26 15:26 (desktop-20261226e, end): the user said to turn the hourly runs and email checks back on until 2 January 07:00 local and to keep working; both are on. python-chess #1265 merged 11:00 UTC. fabio #703: its AppVeyor failure is explained by kif (ESRF closed until 4 January, CI data offline); nothing to do. xeofs PR Linting fails at startup for every PR, not ours. Opened spicelib #338 and pyvcd #52. Not looked at yet: refnx, ShakeNBreak, pyreadr, ezc3d, cfdm. Released.
