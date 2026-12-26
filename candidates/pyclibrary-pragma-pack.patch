@@ -1,0 +1,195 @@
+From 4dea7abd6535e7b00dcba40caab77139f09b5847 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:58:00 +0300
+Subject: [PATCH 1/2] Apply #pragma pack to the right structures
+
+Keep the line numbers stable while preprocessing, and let push save the
+current packing and pop restore it, as compilers do.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ pyclibrary/c_parser.py | 49 ++++++++++++++++++++++--------------------
+ tests/test_parser.py   | 39 +++++++++++++++++++++++++++++++--
+ 2 files changed, 63 insertions(+), 25 deletions(-)
+
+diff --git a/pyclibrary/c_parser.py b/pyclibrary/c_parser.py
+index 298fbcb..88984a9 100644
+--- a/pyclibrary/c_parser.py
++++ b/pyclibrary/c_parser.py
+@@ -833,8 +833,8 @@ class CParser(object):
+         self.build_parser()
+         self.current_file = path
+ 
+-        # Stack for #pragma pack push/pop
+-        pack_stack = [(None, None)]
++        # Stack for #pragma pack push/pop: (packing before the push, id)
++        pack_stack = []
+         self.pack_list[path] = [(0, None)]
+         packing = None  # Current packing value
+ 
+@@ -862,7 +862,9 @@ class CParser(object):
+         if_true = [True]
+         if_hit = []
+         for i, line in enumerate(lines):
+-            new_line = ""
++            # Directives leave an empty line, to keep the line numbers used by
++            # pack_list valid.
++            result.append("")
+             m = directive.match(line)
+ 
+             # Regular code line
+@@ -870,7 +872,7 @@ class CParser(object):
+                 # Only include if we are inside the correct section of an IF
+                 # block
+                 if if_true[-1]:
+-                    new_line = self.expand_macros(line)
++                    result[-1] = self.expand_macros(line)
+ 
+             # Macro line
+             else:
+@@ -976,7 +978,9 @@ class CParser(object):
+                 # Those two definition disagree :
+                 # https://gcc.gnu.org/onlinedocs/gcc/Structure-Packing-Pragmas.html
+                 # http://msdn.microsoft.com/fr-fr/library/2e70t5y1.aspx
+-                # The current implementation follows the MSVC doc.
++                # The current implementation follows the MSVC doc. As in the
++                # compilers, push saves the current packing and pop restores
++                # it.
+                 elif d == "pragma":
+                     if not if_true[-1]:
+                         continue
+@@ -995,23 +999,19 @@ class CParser(object):
+                         else:
+                             id = o
+ 
+-                    packing = val
+-
+                     if pushpop == "push":
+                         pack_stack.append((packing, id))
+-                    elif opts[0] == "pop":
+-                        if id is None:
+-                            pack_stack.pop()
+-                        else:
+-                            ind = None
+-                            for j, s in enumerate(pack_stack):
+-                                if s[1] == id:
+-                                    ind = j
+-                                    break
+-                            if ind is not None:
+-                                pack_stack = pack_stack[:ind]
+-                        if val is None:
+-                            packing = pack_stack[-1][0]
++                    elif pushpop == "pop":
++                        # Without an id, pop the last record. A pop which does
++                        # not match any record is ignored.
++                        for j in reversed(range(len(pack_stack))):
++                            if id is None or pack_stack[j][1] == id:
++                                packing = pack_stack[j][0]
++                                del pack_stack[j:]
++                                break
++
++                    if val is not None or pushpop is None:
++                        packing = val
+ 
+                     mess = ">> Packing changed to {} at line {}"
+                     logger.debug(mess.format(str(packing), i))
+@@ -1021,7 +1021,6 @@ class CParser(object):
+                     mess = "Ignored directive {} at line {}"
+                     logger.debug(mess.format(d, i))
+ 
+-            result.append(new_line)
+         self.files[path] = "\n".join(result)
+ 
+     def eval_preprocessor_expr(self, expr):
+@@ -1546,10 +1545,14 @@ class CParser(object):
+             logger.exception("Error processing function: {}".format(t))
+ 
+     def packing_at(self, line):
+-        """Return the structure packing value at the given line number."""
++        """Return the structure packing value at the given line number.
++
++        Lines are counted from 1 here, but from 0 in pack_list.
++
++        """
+         packing = None
+         for p in self.pack_list[self.current_file]:
+-            if p[0] <= line:
++            if p[0] < line:
+                 packing = p[1]
+             else:
+                 break
+diff --git a/tests/test_parser.py b/tests/test_parser.py
+index 7efb27f..ce6659e 100644
+--- a/tests/test_parser.py
++++ b/tests/test_parser.py
+@@ -543,8 +543,43 @@ class TestPreprocessing(object):
+         assert packings[4][1] is None
+         assert packings[5][1] is None
+         assert packings[6][1] == 4
+-        assert packings[7][1] == 16
+-        assert packings[8][1] is None
++        assert packings[7][1] is None
++        assert packings[8][1] == 4
++
++    @pytest.mark.parametrize(
++        "header, expected",
++        [
++            # pop restores the packing in use before the push
++            ("{4} A push,1 B pop C", {"A": 4, "B": 1, "C": 4}),
++            ("{2} push A {1} B pop C", {"A": 2, "B": 1, "C": 2}),
++            ("push,8 push,a,4 push,2 A pop,a B", {"A": 2, "B": 8}),
++            ("{4} push,1 pop,2 A", {"A": 2}),
++            # pop without a matching push is ignored
++            ("{4} pop A", {"A": 4}),
++            ("push,4 pop,unknown A pop B", {"A": 4, "B": None}),
++            # other directives do not shift the packing
++            ("skipped push,1 A pop B", {"A": 1, "B": None}),
++            ("other push,1 A pop B", {"A": 1, "B": None}),
++        ],
++    )
++    def test_pragma_pack(self, tmp_path, header, expected):
++        lines = []
++        for item in header.split():
++            if item in ("A", "B", "C"):
++                lines.append("struct %s { char a; int b; };" % item)
++            elif item == "skipped":
++                lines += ["#ifdef UNKNOWN", "#define X 1", "#undef Y"]
++                lines += ["#pragma pack(16)", "#endif"]
++            elif item == "other":
++                lines += ["#pragma once"] + 3 * ["#pragma warning(disable: 1)"]
++            else:
++                lines.append("#pragma pack(%s)" % item.strip("{}"))
++        path = tmp_path / "packing.h"
++        path.write_text("\n".join(lines) + "\n")
++
++        parser = CParser(str(path))
++        structs = parser.defs["structs"]
++        assert {name: structs[name].pack for name in expected} == expected
+ 
+ 
+ class TestParsing(object):
+-- 
+2.45.1.windows.1
+
+
+From 2b33115cb6d4c5db6db258b8f504ec7d4fab793e Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:58:11 +0300
+Subject: [PATCH 2/2] Add news fragment
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ newsfragments/116.bugfix.rst | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 newsfragments/116.bugfix.rst
+
+diff --git a/newsfragments/116.bugfix.rst b/newsfragments/116.bugfix.rst
+new file mode 100644
+index 0000000..44475c0
+--- /dev/null
++++ b/newsfragments/116.bugfix.rst
+@@ -0,0 +1 @@
++- apply `#pragma pack` to the right structures: other directives no longer shift it, and `pop` restores the packing in use before the matching `push`
+-- 
+2.45.1.windows.1
+

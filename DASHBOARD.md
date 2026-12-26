@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 22:06 UTC. Submitted 62 · Merged 27 · Pending review 33 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-26, run-20261226T224452Z. Submitted 63 · Merged 27 · Pending review 34 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@ Updated 2026-12-26 22:06 UTC. Submitted 62 · Merged 27 · Pending review 33 · 
 | sigmf-python | [#170](https://github.com/sigmf/sigmf-python/pull/170) | captures of WAV and BLUE files read at the wrong position | open 2026-12-26 | |
 | sncosmo | [#437](https://github.com/sncosmo/sncosmo/pull/437) | covariance of spectra converted wrongly between flux units; rebin fails without uncertainties | open 2026-12-26 | |
 | pyexcel-io | [#138](https://github.com/pyexcel/pyexcel-io/pull/138) | sheet names with commas or quotes in a CSV stream cannot be read | open 2026-12-26 | |
+| pyclibrary | [#116](https://github.com/MatthieuDartiailh/pyclibrary/pull/116) | `#pragma pack` applied to the wrong structures | open 2026-12-26 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -153,3 +154,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | goatools | fix/one-of-several-namespaces | eae10fa (on main 0fb2e3c) |
 | sncosmo | fix/spectrum-fluxcov-units | 0b35a78 (on master c5685ed) |
 | pyexcel-io | fix/memory-sheet-names | cad04aa (on dev 969fabf) |
+| pyclibrary | fix/pragma-pack | 2b33115 (on main 4b01195) |
