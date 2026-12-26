@@ -1,0 +1,106 @@
+From 0b35a7820224c1a2e1ca296bb3f703e7a2d6774f Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 00:56:58 +0300
+Subject: [PATCH] Fix unit conversion of Spectrum covariance and rebinning
+ without uncertainties
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sncosmo/spectrum.py            |  9 +++++---
+ sncosmo/tests/test_spectrum.py | 40 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 46 insertions(+), 3 deletions(-)
+
+diff --git a/sncosmo/spectrum.py b/sncosmo/spectrum.py
+index d7cdae5..63066be 100644
+--- a/sncosmo/spectrum.py
++++ b/sncosmo/spectrum.py
+@@ -164,14 +164,15 @@ class Spectrum(object):
+         # Internally, flux is in F_lambda:
+         if unit != FLAMBDA_UNIT:
+             unit_scale = unit.to(
+-                FLAMBDA_UNIT, equivalencies=u.spectral_density(u.AA, self.wave)
++                FLAMBDA_UNIT,
++                equivalencies=u.spectral_density(self.wave * u.AA)
+             )
+             self.flux = unit_scale * self.flux
+             if self._fluxerr is not None:
+                 self._fluxerr = unit_scale * self._fluxerr
+             if self._fluxcov is not None:
+                 self._fluxcov = np.outer(unit_scale, unit_scale) \
+-                    .dot(self._fluxcov)
++                    * self._fluxcov
+         self._unit = FLAMBDA_UNIT
+ 
+         self.time = time
+@@ -267,7 +268,9 @@ class Spectrum(object):
+         weight_matrix = overlaps / total_overlaps[:, None]
+ 
+         new_flux = weight_matrix.dot(self.flux)
+-        new_fluxcov = weight_matrix.dot(self.fluxcov.dot(weight_matrix.T))
++        new_fluxcov = None
++        if self.has_uncertainties():
++            new_fluxcov = weight_matrix.dot(self.fluxcov.dot(weight_matrix.T))
+ 
+         return Spectrum(
+             bin_edges=new_bin_edges,
+diff --git a/sncosmo/tests/test_spectrum.py b/sncosmo/tests/test_spectrum.py
+index 4e46669..8cc2df8 100644
+--- a/sncosmo/tests/test_spectrum.py
++++ b/sncosmo/tests/test_spectrum.py
+@@ -1,6 +1,7 @@
+ import numpy as np
+ import pytest
+ 
++import astropy.units as u
+ from astropy.table import Table
+ from numpy.testing import assert_allclose
+ 
+@@ -42,6 +43,45 @@ def test_bin_edges_log():
+     assert_allclose(wave, spec.wave, rtol=1.e-5)
+ 
+ 
++@pytest.mark.parametrize('unit', [
++    u.Jy,  # conversion to F_lambda depends on the wavelength
++    u.W / u.m**2 / u.um,  # conversion is the same for all wavelengths
++])
++def test_unit_conversion_fluxcov(unit):
++    """The covariance has to be converted like products of two fluxes."""
++    wave = np.linspace(4000., 8000., 5)
++    flux = np.array([1., 2., 3., 4., 5.])
++    fluxcov = 0.01 * np.outer(flux, flux) + np.diag(0.1 * flux)
++
++    spec = sncosmo.Spectrum(wave, flux, fluxcov=fluxcov, unit=unit)
++
++    scale = (np.ones(5) * unit).to_value(
++        u.erg / u.s / u.cm**2 / u.AA, u.spectral_density(wave * u.AA))
++    assert_allclose(spec.flux, scale * flux)
++    assert_allclose(spec.fluxcov, scale * scale[:, None] * fluxcov)
++
++    # Uncorrelated uncertainties are the same in either form.
++    fluxerr = 0.1 * flux
++    spec_err = sncosmo.Spectrum(wave, flux, fluxerr=fluxerr, unit=unit)
++    spec_cov = sncosmo.Spectrum(wave, flux, fluxcov=np.diag(fluxerr**2),
++                                unit=unit)
++    assert_allclose(spec_cov.fluxcov, spec_err.fluxcov)
++
++
++def test_rebin_without_uncertainties():
++    """Uncertainties are optional, also for rebinning."""
++    bin_edges = np.array([4000., 4100., 4200., 4300., 4400.])
++    flux = np.array([1., 3., 5., 9.])
++    new_bin_edges = np.array([4000., 4200., 4400.])
++
++    spec = sncosmo.Spectrum(bin_edges=bin_edges, flux=flux, time=3.)
++    rebinned = spec.rebin(bin_edges=new_bin_edges)
++
++    assert_allclose(rebinned.flux, [2., 7.])
++    assert rebinned.time == 3.
++    assert not rebinned.has_uncertainties()
++
++
+ @pytest.mark.might_download
+ class TestSpectrum:
+     def setup_class(self):
+-- 
+2.45.1.windows.1
+

@@ -56,6 +56,7 @@ Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` fir
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
+- nested-pandas (lincc-frameworks, main b5bc9ec; no AI rule, has CLAUDE.md): reproduced: with a repeated index `NestedFrame.fillna`, `.nest[mask]` and `.nest.query` merge the nested rows of different rows (query, dropna, sort_values of the frame are right). No duplicate found; #272, #332 and #350 fixed the same elsewhere. Being fixed.
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
   2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).
@@ -65,6 +66,9 @@ Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` fir
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **sncosmo #437, fix/spectrum-fluxcov-units** (opened 2026-12-26, base master c5685ed, commit 0b35a78). `Spectrum(fluxcov=..., unit=...)` converted the covariance by a matrix product (asymmetric values, or ValueError for constant factors), and `rebin()` failed without uncertainties. 3 new cases fail without the fix; full suite 138 passed, 4 failed (2 dead download servers, 2 need the .pyx of master; same without the change). Maintainers merge PRs that disclose Claude Code (#426). Text: `candidates/sncosmo-spectrum-fluxcov-units.*`.
+  - Lead, by reading only: `Spectrum(wave_unit=u.Hz)` leaves the bins in decreasing order; `write_lc(delim=',')` writes metadata lines that `read_lc` refuses.
+  - How to test: copy the tree to t/fix, add salt2utils.*.pyd of the wheel, SNCOSMO_DATA_DIR in the run folder; three parts in parallel take 22 s once the data is downloaded. Do not export XDG_CONFIG_HOME in a shell that uses gh (it looks logged out).
 - **FinancePy #641, fix/cds-discount-curves** (opened 2026-12-26, base master e367055, commit ccf2f21; #634 merged). `CDS.prot_leg_pv()` and `rpv01()` read the stored curve times directly, so every interpolation or day count but flat forward ACT/365F was ignored (piecewise flat curve: 1.8% off) and CompositeDiscountCurve raised. Both use `tree_dfs()` now, which no longer creates a Date per day. 3365 unit tests pass; 14 of 16 new cases fail without the fix; 12 CDS regression scripts give the same numbers. Text: `candidates/financepy-cds-discount-curves.*`.
   - Two unit tests (test_bond_perpetual repr, test_ois_refit check) fail on master as well if test_calendar.py or test_date.py runs before them in the same process (date format left set); with xdist that depends on the distribution. Not a flaw of ours.
   - Left: CreditLinkedNote fails with a CompositeDiscountCurve (`libor_curve._times`, said in the PR). CompositeDiscountCurve.bump_parallel was fixed upstream (#637).
