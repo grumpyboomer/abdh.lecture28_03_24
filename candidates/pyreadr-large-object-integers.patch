@@ -1,0 +1,102 @@
+From fef34e4b55c5c2dd554512ac99e459cb64c0308a Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 19:26:07 +0300
+Subject: [PATCH] Write integers outside of the 32 bit range in object columns
+
+They are numeric now, as in int64 columns, instead of raising OverflowError.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ change_log.md              |  1 +
+ pyreadr/_pyreadr_writer.py | 15 ++++++++++-----
+ tests/test_narwhalified.py | 21 +++++++++++++++++++++
+ 3 files changed, 32 insertions(+), 5 deletions(-)
+
+diff --git a/change_log.md b/change_log.md
+index 697ac5b..12940e3 100644
+--- a/change_log.md
++++ b/change_log.md
+@@ -1,6 +1,7 @@
+ # 0.6.0 (github, pypi and conda: 2027.xx.xx)
+ * fixing writing missing values in narrow integer columns (e.g. UInt8) and integer categoricals (#124)
+ * fixing writing missing values in numeric and boolean categoricals (NA instead of NaN, no error)
++* fixing writing integers outside of the 32 bit range in object columns: they are numeric, as in int64 columns
+ 
+ # 0.5.9 (github, pypi and conda: 2026.11.01)
+ * faster reading into polars (about 4-10x for numeric, integer, logical, date and factor data) with 2-3x less memory: polars columns are built from the data as given by librdata instead of from python lists
+diff --git a/pyreadr/_pyreadr_writer.py b/pyreadr/_pyreadr_writer.py
+index 3869450..c539f5a 100644
+--- a/pyreadr/_pyreadr_writer.py
++++ b/pyreadr/_pyreadr_writer.py
+@@ -31,6 +31,7 @@ pyreadr_to_librdata_types = {"INTEGER": "INTEGER", "NUMERIC": "NUMERIC",
+                         "DATETIME":"CHARACTER", "FACTOR": "INTEGER"}
+ 
+ librdata_min_integer = -2147483648
++librdata_max_integer = 2147483647
+ # R's NA for doubles (NA_real_): a NaN with 1954 in the low word. A plain NaN is NaN in R, not NA
+ r_na_real = struct.unpack("<d", struct.pack("<Q", 0x7FF00000000007A2))[0]
+ 
+@@ -134,7 +135,9 @@ def get_pyreadr_column_types(nw_df):
+                 continue
+             if curtype in (int, np.int8, np.int16, np.int32, np.int64,
+                            np.uint8, np.uint16, np.uint32, np.uint64):
+-                result[col_name] = "INTEGER"
++                # R integers have 32 bits and the lowest one is NA, others are numeric as in Int64 columns
++                fits = all(librdata_min_integer < x <= librdata_max_integer for x in typed)
++                result[col_name] = "INTEGER" if fits else "NUMERIC"
+             elif curtype == float:
+                 result[col_name] = "NUMERIC"
+             elif curtype == bool:
+@@ -182,11 +185,13 @@ def transform_data(nw_series, dtype, has_missing, dateformat, datetimeformat):
+         return nw_series.cast(nw.Int32).fill_null(librdata_min_integer).to_list()
+ 
+     elif dtype == "NUMERIC":
+-        # missing (polars null, pd.NA, None) is R's NA, NaN stays NaN. Exception: in a categorical NaN is how
+-        # pandas shows a missing value
++        # missing (polars null, pd.NA, None) is R's NA, NaN stays NaN. Exception: in a categorical and in an object
++        # column of (large) integers NaN is how pandas shows a missing value
+         lst = nw_series.to_list()
+-        categorical = nw_series.dtype == nw.Categorical or isinstance(nw_series.dtype, nw.Enum)
+-        return [r_na_real if is_missing(x) or (categorical and is_nan(x)) else x for x in lst]
++        nan_is_na = (nw_series.dtype == nw.Categorical or isinstance(nw_series.dtype, nw.Enum)
++                     or (is_object_column(nw_series)
++                         and not all(is_missing(x) or isinstance(x, float) for x in lst)))
++        return [r_na_real if is_missing(x) or (nan_is_na and is_nan(x)) else x for x in lst]
+ 
+     elif dtype == "LOGICAL":
+         if is_object_column(nw_series) or nw_series.dtype in (nw.Unknown, nw.Categorical):
+diff --git a/tests/test_narwhalified.py b/tests/test_narwhalified.py
+index d90e791..2529c9a 100644
+--- a/tests/test_narwhalified.py
++++ b/tests/test_narwhalified.py
+@@ -1277,6 +1277,27 @@ class TestNarwhalified(unittest.TestCase):
+         self.assertEqual(col.dtype, pl.Boolean)
+         self.assertListEqual(col.to_list(), [True, None, False])
+ 
++    def test_write_large_integers_in_object_columns(self):
++        # integers that R cannot hold as integer are numeric, as in int64 columns; missing is NA, not NaN
++        if self.backend != "pandas":
++            self.skipTest("object columns are pandas only")
++        data = {'large': [5000000000, None, 1], 'nan': [5000000000, np.nan, 1], 'negative': [-5000000000, pd.NA, 1],
++                'numpy': [np.int64(5000000000), None, np.int64(1)], 'max': [2147483648, None, 1],
++                # R uses this value for NA
++                'min': [-2147483648, None, 1]}
++        df = pd.DataFrame({k: pd.Series(v, dtype=object) for k, v in data.items()})
++        df['fits'] = pd.Series([-2147483647, None, 2147483647], dtype=object)
++        path = os.path.join(self.write_data_folder, "test_nw_large_integers_object.Rds")
++        if os.path.isfile(path):
++            os.remove(path)
++        pyreadr.write_rds(path, df)
++        res = pyreadr.read_r(path, output_format="polars")[None]
++        for k, v in data.items():
++            self.assertEqual(res[k].dtype, pl.Float64)
++            self.assertListEqual(res[k].to_list(), [float(v[0]), None, 1.0])
++        self.assertEqual(res['fits'].dtype, pl.Int32)
++        self.assertListEqual(res['fits'].to_list(), [-2147483647, None, 2147483647])
++
+     def test_write_all_missing(self):
+         # untyped columns with only missing values are logical in R (as c(NA, NA)); declared string columns stay
+         # character. Read back with polars: logical -> Boolean, character -> String, numeric -> Float64
+-- 
+2.45.1.windows.1
+
