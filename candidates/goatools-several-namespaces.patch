@@ -1,0 +1,148 @@
+From eae10fa0443456508c53c888080ba22038de9a41 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 00:02:05 +0300
+Subject: [PATCH] Return only the specified branch if several namespaces were
+ loaded
+
+get_id2gos('BP') returned all loaded annotations if the reader was
+created with two or all three namespaces.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ CHANGELOG.md                          |  2 +
+ goatools/anno/annoreader_base.py      | 11 ++++
+ makefile                              |  1 +
+ tests/test_anno_several_namespaces.py | 74 +++++++++++++++++++++++++++
+ 4 files changed, 88 insertions(+)
+ create mode 100644 tests/test_anno_several_namespaces.py
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 72a22de..666c12a 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -69,6 +69,8 @@
+     which they used to ignore silently [#304](https://github.com/tanghaibao/goatools/issues/304).
+   * `GOEnrichmentStudy` counts each population ID once. A population list with repeated IDs used to
+     inflate `pop_n`, and so the Fisher table and p-values, while the study IDs were already deduplicated.
++  * `get_id2gos('BP')` returns only the BP annotations if a reader was created with two or all three
++    `namespaces`, e.g. `namespaces={'BP', 'MF'}`. It used to return all of the loaded annotations.
+ 
+ ## Release 2021-05-22 1.1.5
+ 
+diff --git a/goatools/anno/annoreader_base.py b/goatools/anno/annoreader_base.py
+index 6a54953..0e54e6a 100755
+--- a/goatools/anno/annoreader_base.py
++++ b/goatools/anno/annoreader_base.py
+@@ -152,6 +152,17 @@ class AnnoReaderBase(object):
+             if namespace_usr is not None and nspc != namespace_usr:
+                 logger.warning("IGNORING %s; ONLY %s WAS LOADED", namespace_usr, nspc)
+             return nspc, self.associations
++        # If several namespaces were loaded, return the user-specified one
++        if namespace_usr in set(NAMESPACE2NS.values()):
++            if namespace_usr not in self.namespaces:
++                logger.warning(
++                    "%s WAS NOT LOADED; ONLY %s WERE LOADED",
++                    namespace_usr,
++                    " ".join(sorted(self.namespaces)),
++                )
++            return namespace_usr, [
++                nt for nt in self.associations if nt.NS == namespace_usr
++            ]
+         if namespace_usr is None:
+             logger.error(
+                 "get_id2gos: GODAG NOT LOADED. USING: %s",
+diff --git a/makefile b/makefile
+index d30cacc..24a286b 100755
+--- a/makefile
++++ b/makefile
+@@ -308,6 +308,7 @@ chk_parsers:
+ CI_TESTS = \
+     tests/test_altid_godag.py \
+     tests/test_altid_gosubdag.py \
++    tests/test_anno_several_namespaces.py \
+     tests/test_annotations_gaf.py::test_gaf_read_fb \
+     tests/test_cli_write_hierarchy.py \
+     tests/test_combine_nt_lists.py \
+diff --git a/tests/test_anno_several_namespaces.py b/tests/test_anno_several_namespaces.py
+new file mode 100644
+index 0000000..98c572b
+--- /dev/null
++++ b/tests/test_anno_several_namespaces.py
+@@ -0,0 +1,74 @@
++"""get_id2gos returns the specified branch, even if several namespaces were loaded."""
++
++__copyright__ = "Copyright (C) 2016-present, DV Klopfenstein, H Tang. All rights reserved."
++
++import pytest
++
++from goatools.anno.gaf_reader import GafReader
++from goatools.anno.genetogo_reader import Gene2GoReader
++
++# One gene in each branch, one gene in two branches
++ANNOS = [
++    ("1", "GO:0000001", "BP"),
++    ("2", "GO:0000002", "MF"),
++    ("3", "GO:0000003", "CC"),
++    ("4", "GO:0000001", "BP"),
++    ("4", "GO:0000002", "MF"),
++]
++NS2ID2GOS = {
++    "BP": {"1": {"GO:0000001"}, "4": {"GO:0000001"}},
++    "MF": {"2": {"GO:0000002"}, "4": {"GO:0000002"}},
++    "CC": {"3": {"GO:0000003"}},
++}
++
++
++def _read_gaf(tmp_path, namespaces):
++    """Read the annotations from a GAF file"""
++    aspect = {"BP": "P", "MF": "F", "CC": "C"}
++    lines = ["!gaf-version: 2.1"]
++    for gene, goid, nspc in ANNOS:
++        lines.append("\t".join([
++            "DB", gene, "SYM" + gene, "", goid, "PMID:1", "IDA", "", aspect[nspc],
++            "", "", "protein", "taxon:9606", "20260101", "DB", "", ""]))
++    fin = tmp_path / "test.gaf"
++    fin.write_text("\n".join(lines) + "\n")
++    return GafReader(str(fin), namespaces=namespaces)
++
++
++def _read_gene2go(tmp_path, namespaces):
++    """Read the annotations from an NCBI gene2go file"""
++    category = {"BP": "Process", "MF": "Function", "CC": "Component"}
++    lines = ["#tax_id\tGeneID\tGO_ID\tEvidence\tQualifier\tGO_term\tPubMed\tCategory"]
++    for gene, goid, nspc in ANNOS:
++        lines.append("\t".join(
++            ["9606", gene, goid, "IDA", "-", "name", "1", category[nspc]]))
++    fin = tmp_path / "gene2go"
++    fin.write_text("\n".join(lines) + "\n")
++    return Gene2GoReader(str(fin), taxid=9606, namespaces=namespaces)
++
++
++def _strkeys(id2gos):
++    """NCBI gene IDs are read as integers"""
++    return {str(gene): gos for gene, gos in id2gos.items()}
++
++
++@pytest.mark.parametrize("read", [_read_gaf, _read_gene2go])
++@pytest.mark.parametrize("loaded", [None, {"BP", "MF"}, {"BP", "MF", "CC"}])
++def test_get_one_of_the_loaded_namespaces(tmp_path, read, loaded):
++    """The specified branch is returned, however many were loaded"""
++    annoobj = read(tmp_path, loaded)
++    for nspc in sorted(loaded or NS2ID2GOS):
++        assert _strkeys(annoobj.get_id2gos(nspc)) == NS2ID2GOS[nspc]
++        assert _strkeys(annoobj.get_ns2assc()[nspc]) == NS2ID2GOS[nspc]
++
++
++def test_all_and_not_loaded(tmp_path):
++    """'all' returns every loaded branch; a branch that was not loaded is empty"""
++    annoobj = _read_gaf(tmp_path, {"BP", "MF"})
++    assert annoobj.get_id2gos("all") == {
++        "1": {"GO:0000001"},
++        "2": {"GO:0000002"},
++        "4": {"GO:0000001", "GO:0000002"},
++    }
++    assert annoobj.get_id2gos("all") == annoobj.get_id2gos_nss()
++    assert annoobj.get_id2gos("CC") == {}
+-- 
+2.45.1.windows.1
+

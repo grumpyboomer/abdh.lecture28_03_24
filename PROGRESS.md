@@ -292,6 +292,7 @@ Updated 2026-12-26, after run-20261226T184453Z. Read `agent/INSTRUCTIONS.md` fir
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-26 22:10 (run-20261226T204451Z): goatools fix/one-of-several-namespaces written (candidates/goatools-several-namespaces.patch; 5 of 7 new tests fail without it, CI subset still to run). FinancePy CDS: 2 unrelated tests failed in the first full run, not in the second; checking once more. Next goatools find, reproduced: `keep_ND=True` has no effect together with ev_include or ev_exclude (EvidenceCodes.get_evcodes drops ND).
 - 2026-12-26 21:10 (run-20261226T204451Z): FinancePy #634 merged 19:40 UTC ("Thanks!"); other 29 open PRs mergeable, no new reviews or comments. CompositeDiscountCurve.bump_parallel was fixed upstream by #637. Preparing FinancePy fix/cds-discount-curves (candidates/financepy-cds-discount-curves.*), full suite on the base still running.
 - 2026-12-26 17:20 (run-20261226T163809Z, end): opened refnx #960, prepared refnx fix/masked-data1d. Only one new PR: the user was using the computer, so tests ran one after the other. skidl not retried. Released.
 - 2026-12-26 16:59 (run-20261226T163809Z): 27 open PRs checked: no new reviews, no conflicts, only fabio's known server failure. Rejected astroplan and scippneutron (see Rejected). Working on refnx.
