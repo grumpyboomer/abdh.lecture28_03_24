@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 19:05 UTC. Submitted 58 · Merged 26 · Pending review 30 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 21:20 UTC. Submitted 60 · Merged 27 · Pending review 31 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -50,6 +50,8 @@ Updated 2026-12-26 19:05 UTC. Submitted 58 · Merged 26 · Pending review 30 · 
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, CLA signed by the user | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
 | FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | **merged** 2026-12-26 19:40 | |
+| FinancePy | [#641](https://github.com/FinancePy-Org/FinancePy/pull/641) | CDS legs ignore the interpolation and day count of the discount curve | open 2026-12-26 | |
+| goatools | [#369](https://github.com/tanghaibao/goatools/pull/369) | get_id2gos returns all branches if several namespaces were loaded | open 2026-12-26 | |
 | xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | spicelib | [#338](https://github.com/nunobrum/spicelib/pull/338) | merging raw files loses points and mixes up values | open 2026-12-26 | |
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | open 2026-12-26 | |
@@ -145,3 +147,5 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-osc | fix/reply-four-integers | 7ea5482 (on main 322c31e) |
 | pyHanko | fix/float-exponent | 1b5698f (on master 47f11da) |
 | FinancePy | fix/tree-curve-sampling | 639773e |
+| FinancePy | fix/cds-discount-curves | ccf2f21 (on master e367055) |
+| goatools | fix/one-of-several-namespaces | eae10fa (on main 0fb2e3c) |

@@ -23,8 +23,10 @@ Both legs now use `tree_dfs()`, as the short rate trees do since #634. Flat forw
 
 **Speed:** building a curve from five CDS takes as long as before with a flat forward curve (3 to 4 ms). With the other curves it is slower: about 7 to 11 ms with the O'Kane-Turnbull model and 50 ms with the ISDA model, and 100 to 160 ms with `PWFDiscountCurve`, whose `df_t()` is a Python loop.
 
-**Tests:** the new test compares both legs with those from daily discount factors, for 8 curves and both CDS models. 14 of the 16 cases fail without the change; the other two are the flat forward curve. @@SUITE@@ The 12 CDS regression scripts write the same numbers as before, apart from the timings.
+**Tests:** the new test compares both legs with those from daily discount factors, for 8 curves and both CDS models. 14 of the 16 cases fail without the change; the other two are the flat forward curve. All 3365 unit tests pass (Windows, Python 3.13). In two of three parallel runs, `test_perpetual_bond_repr_and_print` and `test_ois_curve_check_still_rejects_off_market_swap` failed: they fail on master too if `test_calendar.py` or `test_date.py` runs before them in the same process, because these leave another date format set. The 12 CDS regression scripts write the same numbers as before, apart from the timings.
 
 **Not changed here:** `CreditLinkedNote` also reads `libor_curve._times`, but only to choose its integration grid. It still fails with a `CompositeDiscountCurve`.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
