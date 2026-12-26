@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 22:30 UTC. Submitted 61 · Merged 27 · Pending review 32 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 22:30 UTC. Submitted 61 · Merged 27 · Pending review 32 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -68,7 +68,7 @@ Updated 2026-12-26 22:30 UTC. Submitted 61 · Merged 27 · Pending review 32 · 
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; refnx fix/masked-data1d.
 
-Needs the user: ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
+Needs the user: nested-pandas repeated indexes (`candidates/nested-pandas-repeated-index.md`; its maintainers refuse unsolicited agent PRs). ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
 Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
 collisions, trimesh sweep twist.

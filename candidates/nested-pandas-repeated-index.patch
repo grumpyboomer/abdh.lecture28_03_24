@@ -1,0 +1,151 @@
+From ef9dac16c303dd2e89545af818989186678b04e7 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:04:43 +0300
+Subject: [PATCH] Keep nested rows apart in fillna, query and masking for
+ repeated indexes
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/nested_pandas/nestedframe/core.py         |  4 ++-
+ src/nested_pandas/series/accessor.py          | 30 +++++++++++--------
+ .../nestedframe/test_nestedframe.py           | 13 ++++++++
+ tests/nested_pandas/series/test_accessor.py   | 27 +++++++++++++++++
+ 4 files changed, 60 insertions(+), 14 deletions(-)
+
+diff --git a/src/nested_pandas/nestedframe/core.py b/src/nested_pandas/nestedframe/core.py
+index 74664b4..fae16e4 100644
+--- a/src/nested_pandas/nestedframe/core.py
++++ b/src/nested_pandas/nestedframe/core.py
+@@ -1647,7 +1647,9 @@ class NestedFrame(pd.DataFrame):
+             else:
+                 nested_value = value
+             nested_df = nested_df.fillna(value=nested_value, axis=axis, inplace=False, limit=None)
+-            filled_df = filled_df.join_nested(nested_df, nest_col)
++            # Pack with the "ordinal" index, because the original one may have repeated values
++            nested_df = nested_df.set_axis(self[nest_col].array.get_list_index())
++            filled_df[nest_col] = pack_sorted_df_into_struct(nested_df).reindex(range(len(self))).array
+ 
+         if inplace:
+             self._update_inplace(filled_df)
+diff --git a/src/nested_pandas/series/accessor.py b/src/nested_pandas/series/accessor.py
+index 0657da2..c41b75f 100644
+--- a/src/nested_pandas/series/accessor.py
++++ b/src/nested_pandas/series/accessor.py
+@@ -385,15 +385,18 @@ class NestSeriesAccessor(Mapping):
+         4    [{t: 0.547752, flux: 75.014431, flux_error: 1....
+         dtype: nested<t: [double], flux: [double], flux_error: [double], band: [large_string]>
+         """
+-        flat = self.to_flat().query(query)
++        flat = self.to_flat()
++        mask = flat.eval(query)
++        # Select and pack with the "ordinal" index like [0, 0, 0, 1, 1, 2, 2, 2], because the original
++        # index may be unsorted or have repeated values.
++        list_index = self._series.array.get_list_index()
++        flat = flat.set_axis(list_index)[mask.set_axis(list_index)]
+ 
+         if len(flat) == 0:
+-            return NestedSeries(
+-                [],
+-                dtype=self._series.dtype,
+-                index=pd.Index([], dtype=flat.index.dtype, name=flat.index.name),
+-            )
+-        return pack_sorted_df_into_struct(flat)
++            return NestedSeries([], dtype=self._series.dtype, index=self._series.index[:0])
++        result = pack_sorted_df_into_struct(flat)
++        result.index = self._series.index[result.index]
++        return result
+ 
+     def __getitem__(self, key: str | list[str]) -> NestedSeries:
+         # Allow boolean masking given a Series of booleans
+@@ -401,12 +404,13 @@ class NestSeriesAccessor(Mapping):
+             flat_df = self.to_flat()  # Use the flat representation
+             if not key.index.equals(flat_df.index):
+                 raise ValueError("Boolean mask must have the same index as the flattened nested dataframe.")
+-            # Apply the mask to the series
+-            return NestedSeries(
+-                pack_flat(flat_df[key]),
+-                index=self._series.index,
+-                name=self._series.name,
+-            )
++            # Apply the mask and pack with the "ordinal" index like [0, 0, 0, 1, 1, 2, 2, 2], because the
++            # original index may have repeated values.
++            list_index = self._series.array.get_list_index()
++            packed = pack_sorted_df_into_struct(flat_df.set_axis(list_index)[key.set_axis(list_index)])
++            result = NestedSeries(packed, index=pd.RangeIndex(len(self._series)), name=self._series.name)
++            result.index = self._series.index
++            return result
+ 
+         # A list of fields may return a pd.Series or a NestedSeries depending
+         # on the number of fields requested and their dtypes
+diff --git a/tests/nested_pandas/nestedframe/test_nestedframe.py b/tests/nested_pandas/nestedframe/test_nestedframe.py
+index a8dba35..2689874 100644
+--- a/tests/nested_pandas/nestedframe/test_nestedframe.py
++++ b/tests/nested_pandas/nestedframe/test_nestedframe.py
+@@ -2524,6 +2524,19 @@ def test_fillna():
+     assert (base["nested.c"] == expected6).all()
+ 
+ 
++@pytest.mark.parametrize("index", [[0, 0, 1], [0, 1, 0], [2, 0, 1]])
++def test_fillna_repeated_or_unsorted_index(index):
++    """Test that NestedFrame.fillna keeps the nested rows of each row, whatever the index is"""
++    nf = NestedFrame({"a": [1.0, np.nan, 3.0], "c": [[1.0, np.nan], [np.nan], [4.0, 5.0, 6.0]]}, index=index)
++    nf = nf.nest_lists(["c"], "nested")
++
++    filled = nf.fillna(0)
++
++    assert filled.index.tolist() == index
++    assert filled["a"].tolist() == [1.0, 0.0, 3.0]
++    assert [df["c"].tolist() for df in filled["nested"]] == [[1.0, 0.0], [0.0], [4.0, 5.0, 6.0]]
++
++
+ def test_eval():
+     """
+     Test basic behavior of NestedFrame.eval, and that it can handle nested references
+diff --git a/tests/nested_pandas/series/test_accessor.py b/tests/nested_pandas/series/test_accessor.py
+index 730d001..17abece 100644
+--- a/tests/nested_pandas/series/test_accessor.py
++++ b/tests/nested_pandas/series/test_accessor.py
+@@ -577,6 +577,20 @@ def test_query_empty_rows():
+     assert_series_equal(filtered, desired)
+ 
+ 
++@pytest.mark.parametrize("index", [[0, 0, 1], [0, 1, 0], [2, 0, 1]])
++def test_query_repeated_or_unsorted_index(index):
++    """Test that .nest.query() does not mix up rows with the same index"""
++    series = pack_seq([pd.DataFrame({"a": [1, 2]}), pd.DataFrame({"a": [1]}), pd.DataFrame({"a": [3, 4]})])
++    series.index = pd.Index(index, name="idx")
++
++    filtered = series.nest.query("a > 1")
++
++    # The second row is empty now, so it is removed
++    assert filtered.index.equals(series.index[[0, 2]])
++    assert filtered.index.name == "idx"
++    assert [df["a"].tolist() for df in filtered] == [[2], [3, 4]]
++
++
+ def test_query_with_empty_result():
+     """Make sure the index is properly set for empty result cases"""
+     base = npd.NestedFrame({"a": []}, index=pd.Index([], dtype=np.float64))
+@@ -799,6 +813,19 @@ def test___getitem___series_masking():
+         _ = nf["nested"].nest[mask[0:23]]
+ 
+ 
++@pytest.mark.parametrize("index", [[0, 0, 1], [0, 1, 0], [2, 0, 1]])
++def test___getitem___series_masking_repeated_or_unsorted_index(index):
++    """Test that masking does not mix up rows with the same index"""
++    series = pack_seq([pd.DataFrame({"a": [1, 2]}), pd.DataFrame({"a": [1]}), pd.DataFrame({"a": [3, 4]})])
++    series.index = index
++
++    masked = series.nest[series.nest["a"] > 1]
++
++    assert masked.index.tolist() == index
++    assert masked.isna().tolist() == [False, True, False]
++    assert [df["a"].tolist() for df in masked.iloc[[0, 2]]] == [[2], [3, 4]]
++
++
+ def test___setitem__():
+     """Test that the .nest["column"] = ... works for a single column."""
+     struct_array = pa.StructArray.from_arrays(
+-- 
+2.45.1.windows.1
+

@@ -15,6 +15,7 @@ Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` fir
 - scikit-rf #1542 (someone else's) edits the same reader. If it is merged first, ours may need a rebase.
 
 ## Only the user can do
+- **nested-pandas: repeated indexes merge nested rows** (`candidates/nested-pandas-repeated-index.*`, tested, nothing submitted). The maintainers refuse unsolicited agent PRs and want the approach agreed on an issue first (#591). Do not open or comment as an agent. An unused fork exists under grumpyboomer.
 - ladybug #680: the user signed the CLA on 2026-12-25 (license/cla is green). It waits for review.
 - **pydicom: multi-line text with Korean/Chinese code extensions** (`candidates/pydicom-multiline-escape.patch` and `.md`,
   fork branch `grumpyboomer/pydicom:fix/multiline-escape`, commit 2a1f626548, upstream main cce2e794). Ready and tested,
@@ -56,7 +57,6 @@ Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` fir
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- nested-pandas (lincc-frameworks, main b5bc9ec; no AI rule, has CLAUDE.md): reproduced: with a repeated index `NestedFrame.fillna`, `.nest[mask]` and `.nest.query` merge the nested rows of different rows (query, dropna, sort_values of the frame are right). No duplicate found; #272, #332 and #350 fixed the same elsewhere. Being fixed.
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
   2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).
@@ -201,6 +201,7 @@ Updated 2026-12-26, after run-20261226T204451Z. Read `agent/INSTRUCTIONS.md` fir
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
 |---|---|
+| nested-pandas | Maintainer on #591: no unsolicited agent-generated PRs, regardless of quality. Its CLAUDE.md does not say so. **Lesson: read the maintainers' comments on closed outside PRs before cloning** |
 | pastas | Closed its last three outside PRs; mostly maintainers' own work |
 | astroplan (and other Astropy-coordinated packages) | A bot closes PRs from people who do not use Astropy themselves; reopening needs the user to join their Slack |
 | yasa | Contributing guide: the PR summary must be written by the person, not by an AI |
