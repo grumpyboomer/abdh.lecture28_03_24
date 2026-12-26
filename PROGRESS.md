@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-26, during run-20261226T163809Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-26, during run-20261226T174455Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -55,6 +55,7 @@ Updated 2026-12-26, during run-20261226T163809Z. Read `agent/INSTRUCTIONS.md` fi
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
+- mikeio1d (DHI/mikeio1d, main 05d597f): CrossSectionCollection.to_geopandas('markers') places markers with x / max_width; max_width is the width between the levee markers, so 42 of 55 sections of the project's xsections.xns11 are wrong. Fix (raw x range) and test written, full suite running (run-20261226T174455Z).
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
   2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).
