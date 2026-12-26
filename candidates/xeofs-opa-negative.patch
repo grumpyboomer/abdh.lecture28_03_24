@@ -1,0 +1,134 @@
+From db3bf195c3e44173aea1b1c1c83d391ace806d95 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 13:44:19 +0300
+Subject: [PATCH] fix: keep the sign of the decorrelation times in OPA
+
+The symmetric eigenvalue problem was solved with an SVD, which returns
+the absolute eigenvalues. Patterns with a negative decorrelation time
+were reported and sorted as if they were persistent.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tests/models/single/test_opa.py | 44 +++++++++++++++++++++++++++++++++
+ xeofs/single/opa.py             | 40 ++++++++++++++++++++----------
+ 2 files changed, 71 insertions(+), 13 deletions(-)
+
+diff --git a/tests/models/single/test_opa.py b/tests/models/single/test_opa.py
+index 5c5d5ed..75914a2 100644
+--- a/tests/models/single/test_opa.py
++++ b/tests/models/single/test_opa.py
+@@ -58,6 +58,50 @@ def test_decorrelation_time(dim, mock_data_array, opa_model):
+     assert (decorrelation_time > 0).all()
+ 
+ 
++@pytest.mark.parametrize("use_dask", [False, True])
++def test_negative_decorrelation_time(use_dask):
++    """An oscillation with a negative decorrelation time is the least persistent"""
++    rng = np.random.default_rng(1)
++    n_samples, tau_max = 1000, 10
++    time = np.arange(n_samples)
++    noise = rng.normal(size=(n_samples, 2))
++    # AR(1) process with a decorrelation time of about 2
++    red_noise = np.zeros(n_samples)
++    for i in range(1, n_samples):
++        red_noise[i] = 0.6 * red_noise[i - 1] + noise[i, 0]
++    oscillation = np.cos(2 * np.pi * time / 14)
++    signals = np.stack([oscillation, red_noise, noise[:, 1]], axis=1)
++    signals = (signals - signals.mean(0)) / signals.std(0)
++    data = xr.DataArray(
++        signals @ np.linalg.qr(rng.normal(size=(3, 3)))[0].T,
++        dims=("time", "x"),
++        coords={"time": time, "x": np.arange(3)},
++    )
++    if use_dask:
++        data = data.chunk({"time": 250})
++
++    model = OPA(n_modes=3, tau_max=tau_max, n_pca_modes=3, solver="full")
++    model.fit(data, "time")
++
++    # Most persistent first: red noise, white noise, oscillation
++    scores = model.scores().transpose("time", "mode").values
++    corr = abs(np.corrcoef(scores.T, signals.T)[:3, 3:])
++    assert corr.argmax(axis=1).tolist() == [1, 2, 0]
++
++    # The decorrelation times are those of the time series of the patterns
++    weights = np.ones(tau_max + 1)
++    weights[[0, -1]] = 0.5
++    expected = [
++        sum(
++            w * (s[: n_samples - tau] @ s[tau:]) / (n_samples - tau - 1)
++            for tau, w in enumerate(weights)
++        )
++        for s in scores.T
++    ]
++    np.testing.assert_allclose(model.decorrelation_time().values, expected, rtol=1e-6)
++    assert expected[2] < 0
++
++
+ @pytest.mark.parametrize(
+     "dim",
+     [
+diff --git a/xeofs/single/opa.py b/xeofs/single/opa.py
+index f318ee4..302e2b0 100644
+--- a/xeofs/single/opa.py
++++ b/xeofs/single/opa.py
+@@ -129,6 +129,12 @@ class OPA(BaseModelSingleSet):
+             dask="allowed",
+         )
+ 
++    @staticmethod
++    def _eigh_descending(X):
++        """Eigenvalues and eigenvectors of a symmetric matrix, largest eigenvalue first."""
++        eigenvalues, eigenvectors = np.linalg.eigh(X)
++        return eigenvalues[::-1], eigenvectors[:, ::-1]
++
+     def _fit_algorithm(self, X: DataArray) -> Self:
+         assert_not_complex(X)
+ 
+@@ -202,22 +208,30 @@ class OPA(BaseModelSingleSet):
+         # -> target (feature1 x dummy)
+ 
+         # Solve the symmetric eigenvalue problem
+-        eigensolver = Decomposer(
+-            n_modes=self._params["n_modes"], flip_signs=False, solver="full"
++        # NOTE: the eigenvalues can be negative (e.g. for oscillations), so they
++        # must not be replaced by the singular values of the target matrix
++        n_pca_modes = target.sizes["feature1"]
++        lbda, U = xr.apply_ufunc(
++            self._eigh_descending,
++            target,
++            input_core_dims=[("feature1", "dummy")],
++            output_core_dims=[("mode",), ("feature1", "mode")],
++            dask="parallelized",
++            output_dtypes=[target.dtype, target.dtype],
++            dask_gufunc_kwargs={
++                "output_sizes": {"mode": n_pca_modes},
++                "allow_rechunk": True,
++            },
++        )
++        mode_coords = np.arange(1, n_pca_modes + 1)
++        U = U.assign_coords(mode=mode_coords).sel(
++            mode=slice(1, self._params["n_modes"])
+         )
+-        eigensolver.fit(target, dims=("feature1", "dummy"))
+-        U = eigensolver.U_
+         # -> U (feature1 x mode)
+-        lbda = eigensolver.s_
++        lbda = lbda.assign_coords(mode=mode_coords).sel(
++            mode=slice(1, self._params["n_modes"])
++        )
+         # -> lbda (mode)
+-        # U, lbda, ct = xr.apply_ufunc(
+-        #     np.linalg.svd,
+-        #     target,
+-        #     input_core_dims=[("feature1", "dummy")],
+-        #     output_core_dims=[("feature1", "mode"), ("mode",), ("mode", "dummy")],
+-        #     vectorize=False,
+-        #     dask="allowed",
+-        # )
+         # Compute the filter patterns
+         V = C0_sqrt_inv.rename({"mode": "mode1"}).dot(
+             U.rename({"mode": "mode2"}), dims="feature1"
+-- 
+2.45.1.windows.1
+

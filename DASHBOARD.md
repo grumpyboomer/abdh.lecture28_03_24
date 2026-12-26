@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-26 10:25 UTC. Submitted 48 · Merged 24 · Pending review 22 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 3
+Updated 2026-12-26 10:56 UTC. Submitted 50 · Merged 24 · Pending review 24 · Closed 2 · Ready, waiting 8 · Discuss first 6 · Needs the user 3
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -11,7 +11,8 @@ Updated 2026-12-26 10:25 UTC. Submitted 48 · Merged 24 · Pending review 22 · 
 | pymodbus | [#3203](https://github.com/pymodbus-dev/pymodbus/pull/3203) | readonly coils | **closed** 2026-12-22: the maintainer explained that coils have no readonly state | |
 | python-chess | [#1250](https://github.com/niklasf/python-chess/pull/1250) | Crazyhouse pockets | **merged** 2026-12-22 | |
 | python-chess | [#1251](https://github.com/niklasf/python-chess/pull/1251) | XBoard options with spaces | **merged** 2026-12-22 | |
-| python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | **merged 2026-12-25** | exporter, polyglot, variation-index |
+| python-chess | [#1254](https://github.com/niklasf/python-chess/pull/1254) | apply_mirror() swaps checks and pockets | **merged 2026-12-25** |  |
+| python-chess | [#1263](https://github.com/niklasf/python-chess/pull/1263) | has_variation() crashes for a missing index | open 2026-12-26 | polyglot |
 | berserk | [#183](https://github.com/lichess-org/berserk/pull/183) | empty PGN stream items | **merged** 2026-12-22 21:01 | |
 | berserk | [#184](https://github.com/lichess-org/berserk/pull/184) | `division` parameter for game exports (#79) | open 2026-12-22 21:50 | |
 | canmatrix | [#980](https://github.com/ebroecker/canmatrix/pull/980) | dbf cycle times | **merged** 2026-12-23 10:12 | |
@@ -48,12 +49,13 @@ Updated 2026-12-26 10:25 UTC. Submitted 48 · Merged 24 · Pending review 22 · 
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, CLA signed by the user | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
 | FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | open 2026-12-25 | |
+| xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; python-chess exporter, polyglot, variation-index after #1254.
+Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; python-chess polyglot after #1263.
 
 Needs the user: ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
@@ -78,11 +80,11 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pymodbus | fix/readonly-coils | 1e3dd29df5 |
 | python-can | fix/sqlite-stop | e622868004 |
 | pynrrd | fix/key-value-escapes | 711603ede6 |
-| python-chess | fix/exporter | 6051891684 (rebased on main 7610dbe) |
 | python-chess | fix/mirror | 08a106914a (rebased on main 5206cda) |
 | python-chess | fix/pockets | d14263cb39 |
 | python-chess | fix/polyglot | 2122f30784 (rebased on main 7610dbe) |
-| python-chess | fix/variation-index | 6d9787d804 (rebased on main 7610dbe) |
+| python-chess | fix/variation-index | e70cc95e (on main ec2abb33) |
+| xeofs | fix/opa-negative-decorrelation | db3bf19 (on main b3f003b) |
 | python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
 | canmatrix | fix/dbf-cycle-times | 6649f3e3d1 |
