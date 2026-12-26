@@ -1,0 +1,71 @@
+From f22af20226ef50096e9710dee00931bb225be4dc Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 20:01:52 +0300
+Subject: [PATCH] BUG: don't modify ORSO data when loading an OrsoDataset
+
+OrsoDataset converted the resolution to FWHM, and Q to reciprocal
+angstrom, in-place on a view of the data held by the ORSO dataset. The
+converted values were then written by OrsoDataset.save, so the resolution
+in a file grew by a factor of 2.3548 with each load/save.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ refnx/dataset/reflectdataset.py     |  4 +++-
+ refnx/dataset/tests/test_dataset.py | 26 ++++++++++++++++++++++++++
+ 2 files changed, 29 insertions(+), 1 deletion(-)
+
+diff --git a/refnx/dataset/reflectdataset.py b/refnx/dataset/reflectdataset.py
+index 827e554..f81e5df 100644
+--- a/refnx/dataset/reflectdataset.py
++++ b/refnx/dataset/reflectdataset.py
+@@ -215,7 +215,9 @@ class OrsoDataset(Data1D):
+         """
+         header = self.orso[0].info
+ 
+-        _data = self.orso[0].data[:, :4].T
++        # work on a copy, otherwise the unit conversions below are also applied
++        # to the data held by the ORSO dataset, which is what gets saved.
++        _data = self.orso[0].data[:, :4].T.copy()
+ 
+         # figure out if data was in 1/nm or 1/angstrom
+         # internally refnx uses reciprocal angstrom
+diff --git a/refnx/dataset/tests/test_dataset.py b/refnx/dataset/tests/test_dataset.py
+index 1992817..1c4aa16 100644
+--- a/refnx/dataset/tests/test_dataset.py
++++ b/refnx/dataset/tests/test_dataset.py
+@@ -435,6 +435,32 @@ class TestOrtDataset:
+         s2, _model2, _objective2 = ds2.setup_analysis()
+         np.testing.assert_allclose(s2[1].thick.value, 2000)
+ 
++    @pytest.mark.parametrize("q_unit", ["1/angstrom", "1/nm"])
++    def test_save_preserves_orso_data(self, q_unit):
++        # The unit conversions done when loading ORSO data should not leak into
++        # the ORSO dataset, otherwise they're applied again each time the
++        # dataset is saved and reloaded.
++        x = np.linspace(0.01, 0.3, 20)
++        data = np.c_[x, x**-4, 0.05 * x**-4, 0.02 * x]
++
++        header = fio.orso.Orso.empty()
++        header.columns = [
++            fio.base.Column(name="Qz", unit=q_unit),
++            fio.base.Column(name="R"),
++            fio.base.ErrorColumn(error_of="R", value_is="sigma"),
++            fio.base.ErrorColumn(error_of="Qz", value_is="sigma"),
++        ]
++        orso = fio.orso.OrsoDataset(header, data.copy())
++
++        ds = OrsoDataset(orso)
++        assert_equal(orso.data, data)
++
++        ds.save(self.tmp_path / "resaved.ort")
++        ds2 = OrsoDataset(self.tmp_path / "resaved.ort")
++        np.testing.assert_allclose(ds2.orso[0].data, data)
++        np.testing.assert_allclose(ds2.x, ds.x)
++        np.testing.assert_allclose(ds2.x_err, ds.x_err)
++
+     def test_ort_load(self):
+         f = self.pth / "ORSO_data.ort"
+         assert f.exists()
+-- 
+2.45.1.windows.1
+

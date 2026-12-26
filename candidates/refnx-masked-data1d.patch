@@ -1,0 +1,83 @@
+From bd17201cb3e7ae0ed482bf1af5247e85681e183c Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 20:02:42 +0300
+Subject: [PATCH] BUG: respect the mask when copying or synthesising a Data1D
+
+Data1D(data) dropped the mask of the dataset it copied, and
+Data1D.synthesise paired the x-values of the unmasked points with
+y-values from the start of the full dataset.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ refnx/dataset/data1d.py             |  6 +++---
+ refnx/dataset/tests/test_dataset.py | 22 ++++++++++++++++++++++
+ 2 files changed, 25 insertions(+), 3 deletions(-)
+
+diff --git a/refnx/dataset/data1d.py b/refnx/dataset/data1d.py
+index b7c6a5d..61088e0 100644
+--- a/refnx/dataset/data1d.py
++++ b/refnx/dataset/data1d.py
+@@ -67,6 +67,7 @@ class Data1D:
+         self._y = np.zeros(0)
+         self._y_err = None
+         self._x_err = None
++        self._mask = None
+         self.weighted = False
+ 
+         # if it's a file then open and load the file.
+@@ -97,7 +98,6 @@ class Data1D:
+             if len(data) > 3:
+                 self._x_err = np.array(data[3], dtype=float)
+ 
+-        self._mask = None
+         if mask is not None:
+             self._mask = np.broadcast_to(mask, self._y.shape)
+ 
+@@ -595,9 +595,9 @@ class Data1D:
+             )
+ 
+         rng = check_random_state(random_state)
+-        gnoise = rng.standard_normal(size=self._y_err.shape)
++        gnoise = rng.standard_normal(size=self.y_err.shape)
+ 
+-        new_y = self._y + gnoise * self._y_err
++        new_y = self.y + gnoise * self.y_err
+         data = list(self.data)
+         data.pop(1)
+         data.insert(1, new_y)
+diff --git a/refnx/dataset/tests/test_dataset.py b/refnx/dataset/tests/test_dataset.py
+index 1992817..b60381f 100644
+--- a/refnx/dataset/tests/test_dataset.py
++++ b/refnx/dataset/tests/test_dataset.py
+@@ -279,6 +279,28 @@ class TestReflectDataset:
+         new_dataset2 = self.data.synthesise(random_state=1)
+         assert_equal(new_dataset.y, new_dataset2.y)
+ 
++    def test_synthesise_masked(self):
++        # the synthesised y values have to belong to the unmasked points
++        x = np.linspace(1.0, 10.0, 10)
++        mask = x > 5
++        data = Data1D((x, 100 * x, np.full_like(x, 1e-3)), mask=mask)
++
++        dataset = data.synthesise(random_state=1)
++        assert_equal(dataset.x, x[mask])
++        np.testing.assert_allclose(dataset.y, 100 * x[mask], atol=0.01)
++
++    def test_copy_keeps_mask(self):
++        x = np.linspace(1.0, 10.0, 10)
++        mask = x > 5
++        data = Data1D((x, 2 * x, x), mask=mask)
++
++        copied = Data1D(data)
++        assert_equal(copied.mask, mask)
++        assert_equal(copied.x, x[mask])
++
++        # an explicit mask takes precedence
++        assert_equal(Data1D(data, mask=~mask).x, x[~mask])
++
+     def test_mask(self):
+         # if you mask all points there should be none left
+         self.data.mask = np.full_like(self.data.y, False, bool)
+-- 
+2.45.1.windows.1
+
