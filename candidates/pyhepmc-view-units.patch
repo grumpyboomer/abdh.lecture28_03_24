@@ -1,0 +1,101 @@
+From 3ef43a745389a04fd9c1eb6d0ad3561cd07b223d Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 16:56:41 +0300
+Subject: [PATCH] Use the units of the event in to_dot and accept events
+ without energy
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/pyhepmc/view.py | 13 ++++++++-----
+ tests/test_view.py  | 39 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 47 insertions(+), 5 deletions(-)
+
+diff --git a/src/pyhepmc/view.py b/src/pyhepmc/view.py
+index a47b17e..710709d 100644
+--- a/src/pyhepmc/view.py
++++ b/src/pyhepmc/view.py
+@@ -114,14 +114,17 @@ def to_dot(
+     d.graph_attr["size"] = size_s
+ 
+     GeV = 1 if evt.momentum_unit == Units.GEV else 1e3
++    # tooltips show the values as stored in the event
++    momentum_unit = "GeV" if evt.momentum_unit == Units.GEV else "MeV"
++    length_unit = "mm" if evt.length_unit == Units.MM else "cm"
+ 
+     for v in evt.vertices:
+-        d.node(f"{v.id}", tooltip=f"{v.position} mm\nstatus = {v.status}")
++        d.node(f"{v.id}", tooltip=f"{v.position} {length_unit}\nstatus = {v.status}")
+ 
+-    enmax = max(p.momentum.e / GeV for p in evt.particles)
++    enmax = max((p.momentum.e / GeV for p in evt.particles), default=0)
+     for p in evt.particles:
+         en = p.momentum.e / GeV
+-        penwidth = str(max(0.5, 4 * en / enmax))
++        penwidth = str(max(0.5, 4 * en / enmax) if enmax > 0 else 0.5)
+ 
+         unit = "GeV"
+         if en > 1e2:
+@@ -137,8 +140,8 @@ def to_dot(
+         pname = prettify.get(p.pid, None)
+         tooltip = [
+             f"PDGID = {p.pid}",
+-            f"{p.momentum} GeV",
+-            f"m = {p.generated_mass:.4g} GeV",
++            f"{p.momentum} {momentum_unit}",
++            f"m = {p.generated_mass:.4g} {momentum_unit}",
+             f"status = {p.status}",
+         ]
+ 
+diff --git a/tests/test_view.py b/tests/test_view.py
+index f0bb6a3..e2020cd 100644
+--- a/tests/test_view.py
++++ b/tests/test_view.py
+@@ -70,6 +70,45 @@ def test_to_dot_3(evt):
+     assert d.graph_attr["size"] == "5,6"
+ 
+ 
++@pytest.mark.parametrize("momentum_unit", ("GeV", "MeV"))
++@pytest.mark.parametrize("length_unit", ("mm", "cm"))
++def test_to_dot_units(momentum_unit, length_unit):
++    ev = pyhepmc.GenEvent(
++        getattr(pyhepmc.Units, momentum_unit.upper()),
++        getattr(pyhepmc.Units, length_unit.upper()),
++    )
++    p = pyhepmc.GenParticle((0, 0, 3, 5), pid=11, status=4)
++    p.generated_mass = 4
++    q = pyhepmc.GenParticle((0, 0, 3, 5), pid=11, status=1)
++    q.generated_mass = 4
++    v = pyhepmc.GenVertex((1, 2, 3, 4))
++    v.add_particle_in(p)
++    v.add_particle_out(q)
++    ev.add_vertex(v)
++
++    d = view.to_dot(ev)
++    vertex = d.nodes[f"{v.id}"]
++    assert vertex["tooltip"].startswith(f"FourVector(1, 2, 3, 4) {length_unit}\n")
++    assert len(d.edges) == 2
++    for edge in d.edges.values():
++        assert edge["label"].endswith(f" 5 {momentum_unit}")
++        assert f"FourVector(0, 0, 3, 5) {momentum_unit}\n" in edge["tooltip"]
++        assert f"m = 4 {momentum_unit}\n" in edge["tooltip"]
++
++
++def test_to_dot_empty_event():
++    d = view.to_dot(pyhepmc.GenEvent())
++    assert not d.nodes
++    assert not d.edges
++
++
++def test_to_dot_zero_energy():
++    ev = pyhepmc.GenEvent()
++    ev.add_particle(pyhepmc.GenParticle((0, 0, 0, 0), pid=22, status=1))
++    (edge,) = view.to_dot(ev).edges.values()
++    assert edge["penwidth"] == "0.5"
++
++
+ def test_Digraph_pipe(graph):
+     if DOT_IS_AVAILABLE:
+         with pytest.raises(ValueError):
+-- 
+2.45.1.windows.1
+

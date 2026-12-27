@@ -1,0 +1,91 @@
+From 8add16c8b43907b7728cf51343c4d3b29ea4dd36 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 16:52:42 +0300
+Subject: [PATCH] Accept normal vectors of any length in the oriented angle
+ functions
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ skrobot/coordinates/math.py                   | 11 +++++-----
+ .../coordinates_tests/test_math.py            | 22 +++++++++++++++++++
+ 2 files changed, 28 insertions(+), 5 deletions(-)
+
+diff --git a/skrobot/coordinates/math.py b/skrobot/coordinates/math.py
+index e3e8009..e6e9be1 100644
+--- a/skrobot/coordinates/math.py
++++ b/skrobot/coordinates/math.py
+@@ -2764,7 +2764,7 @@ def counter_clockwise_angle_between_vectors(v1, v2, normal_vector=None):
+     v2 : numpy.ndarray, list[float] or tuple(float)
+         input vector.
+     normal_vector : numpy.ndarray, list[float] or tuple(float) or None
+-        Base plane's normal vector.
++        Base plane's normal vector. It does not have to be of unit length.
+         If None, use the normalized cross product of v1 and v2.
+ 
+     Returns
+@@ -2774,7 +2774,8 @@ def counter_clockwise_angle_between_vectors(v1, v2, normal_vector=None):
+         Return values in [0 radian, 2 * np.pi radian].
+     """
+     if normal_vector is None:
+-        normal_vector = normalize_vector(np.cross(v1, v2))
++        normal_vector = np.cross(v1, v2)
++    normal_vector = normalize_vector(normal_vector)
+     # https://stackoverflow.com/questions/14066933/direct-way-of-computing-clockwise-angle-between-2-vectors  # NOQA
+     det = triple_product(normal_vector, v1, v2)
+     dot = np.dot(v1, v2)
+@@ -2794,7 +2795,7 @@ def clockwise_angle_between_vectors(v1, v2, normal_vector=None):
+     v2 : numpy.ndarray, list[float] or tuple(float)
+         input vector.
+     normal_vector : numpy.ndarray, list[float] or tuple(float) or None
+-        Base plane's normal vector.
++        Base plane's normal vector. It does not have to be of unit length.
+         If None, use the normalized cross product of v1 and v2.
+ 
+     Returns
+@@ -2804,8 +2805,8 @@ def clockwise_angle_between_vectors(v1, v2, normal_vector=None):
+         Return values in [0 radian, 2 * np.pi radian].
+     """
+     if normal_vector is None:
+-        normal_vector = normalize_vector(np.cross(v1, v2))
+-    normal_vector = - np.array(normal_vector)
++        normal_vector = np.cross(v1, v2)
++    normal_vector = - normalize_vector(normal_vector)
+     det = triple_product(normal_vector, v1, v2)
+     dot = np.dot(v1, v2)
+     angle = np.arctan2(-det, -dot) + np.pi
+diff --git a/tests/skrobot_tests/coordinates_tests/test_math.py b/tests/skrobot_tests/coordinates_tests/test_math.py
+index dc5d92b..1abf9f7 100644
+--- a/tests/skrobot_tests/coordinates_tests/test_math.py
++++ b/tests/skrobot_tests/coordinates_tests/test_math.py
+@@ -91,6 +91,28 @@ def test_oriented_angle_with_default_normal(
+         atol=1e-14)
+ 
+ 
++@pytest.mark.parametrize('angle_function, sign', [
++    (counter_clockwise_angle_between_vectors, 1),
++    (clockwise_angle_between_vectors, -1),
++])
++@pytest.mark.parametrize('normal_vector', [
++    [0, 0, 2],
++    (0, 0, 0.1),
++    np.array([0, 0, -5]),
++])
++def test_oriented_angle_does_not_depend_on_normal_length(
++        angle_function, sign, normal_vector):
++    v1 = [2, 0, 0]
++    for degree in [30, 90, 135, 210, 300]:
++        angle = np.deg2rad(degree)
++        v2 = [np.cos(angle), np.sin(angle), 0]
++        expected_angle = (sign * np.sign(normal_vector[2]) * angle
++                          ) % (2 * np.pi)
++        testing.assert_allclose(
++            angle_function(v1, v2, normal_vector), expected_angle,
++            atol=1e-14)
++
++
+ class TestMath(unittest.TestCase):
+ 
+     def test__check_valid_rotation(self):
+-- 
+2.45.1.windows.1
+

@@ -38,6 +38,7 @@ Updated 2026-12-27, run-20261227T134400Z. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- Check pyhepmc #139 (CI waits for approval, `action_required`; review by afedynitch). After it is answered: savefig (see Prepared).
 - Check floris #1226 and chemiscope #634 (CI may wait for approval, review). After #1226 is answered: floris fix/integer-thrust (patch in `candidates/`, one line and a test, on develop 80aabb5).
 - Clone the hub with `git clone -c core.longpaths=true ...`: without it the clone in the run folder fails ("Filename too long").
 - Check scikit-robot #1053 (CI, review). #1049 was merged 2026-12-27 12:44 UTC. Nothing else is prepared there.
@@ -92,6 +93,10 @@ Updated 2026-12-27, run-20261227T134400Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **pyhepmc #139, fix/view-units-empty-events** (opened 2026-12-27, base main da1662e, commit 3ef43a7). `to_dot()` labelled momenta GeV and positions mm for events in MeV or cm, and crashed for events without particles or without energy. 110 passed, 8 skipped, 7 failed (the same 7 without the change: they need newer C++ code than the wheel); 5 of 6 new cases fail without the fix; ruff clean, mypy not run. No AI rule in CONTRIBUTING, disclosed AI help was merged (#131, #137). Text: `candidates/pyhepmc-view-units.*`.
+  - Next there, after #139 is answered (reproduced): `savefig(evt, "a_1.5TeV.svg")` takes `5TeV.svg` as the format and raises ValueError, because all suffixes are joined; the joining is needed for formats like `xdot1.4`, so look for the longest supported suffix. It also empties and then deletes an existing file of that name.
+  - By reading only: quotes in tool names are not escaped in the DOT text; an event without particles in the middle of a file ends the iteration (a known workaround in io.py).
+  - How to test: copy the installed wheel's `pyhepmc` folder, put main's `src/pyhepmc/*.py` over it, PYTHONPATH to it, PYTHONUTF8=1; the suite takes 35 s.
 - **scikit-robot #1053, fix/oriented-angle-normal-length** (opened 2026-12-27, base main 63d241b, commit 8add16c). The clockwise and counter clockwise angle functions gave wrong angles for normal vectors that are not of unit length (49 instead of 30 degrees). coordinates tests 160 passed, 6 new cases fail without the fix, ruff and flake8 clean, rest of the suite not run.
 - **chemiscope #634, fix/mda-atom-properties** (opened 2026-12-27, base main 5b134e8, commit 8493641). For MDAnalysis atom groups, `extract_properties()` gave (structures, atoms, 3) arrays that `create_input()` refuses, crashed with environments, and `all_atomic_environments()` counted the whole universe. 43 passed in 7 test files; openmm, explore (torch) and headless tests not run; 5 of 7 tests of mda_structures.py fail without the fix; ruff clean. The open #625 (EricBoittier) fixes hetatom and bonds of selections in the same file: both apply together. No AI rule in Contributing.md, AGENTS.md is only about using the package. Text: `candidates/chemiscope-mda-atom-properties.*`.
   - Leads there, by reading only: `ellipsoid_from_tensor()` does not restore the numpy error settings when it raises; `_extract_key_from_ase()` catches IndexError where a dict raises KeyError.
@@ -295,7 +300,7 @@ Updated 2026-12-27, run-20261227T134400Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Rejected (do not repeat without new evidence)
 - 2026-12-27: signac (contributor agreement must be accepted, only bot updates merged lately), pyomeca (5 fixes of one person open), chgnet and muon (3 to 4 outside fixes open), bitstruct (small, 3 outside PRs open).
-- pyuvdata: has docs/ai_policy.md, not read yet; 4 outside fixes open.
+- pyuvdata: docs/ai_policy.md closes PRs of autonomous agents.
 - 2026-12-27: dymos (its CLAUDE.md tells agents not to run `git commit`), python-snap7 (no AI attribution allowed, so no disclosure), MontePy (agents must not open PRs), scikit-fem (its CLAUDE.md: never push or open pull requests). Too many outside fixes waiting: seisbench, scikit-gstat, eyeD3, hl7apy, mendeleev.
 - Screened 2026-12-27, no AI refusal seen, not searched for bugs: scikit-hep/formulate (0 open, 100% coverage, property tests and an AI review: little to find), lab-cosmo/chemiscope (5 open), inducer/meshpy (compiled).
 - tsam: AGENTS.md wants the intent of a PR written by a person, and no AI-drafted description.
@@ -424,6 +429,7 @@ Updated 2026-12-27, run-20261227T134400Z. Read `agent/INSTRUCTIONS.md` first.
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-27 (run-20261227T134400Z, end): 54 open PRs checked, all mergeable, nothing to answer (failures only MidiTok docs, FinancePy and fabio, all known). scikit-robot #1049 merged. Opened scikit-robot #1053 and pyhepmc #139. Screened about 75 projects by API; best of the rest: ezc3d (2 open, 3 outside merges, C++), sleap-io and pyfstat are mostly their own teams. The app answered the two publishing commands first with a request to send the identical command once more; both then ran.
 - 2026-12-27 (run-20261227T124401Z, end): 52 open PRs checked, all mergeable, nothing to answer (failures only MidiTok docs, FinancePy and fabio, all known). Opened floris #1226 and chemiscope #634. Screened about 150 projects. tespy and sfepy left alone (permission cannot be confirmed in an unattended run). Released.
 - 2026-12-27 (run-20261227T114357Z): all 51 open upstream PRs mergeable, no new reviews to answer, only the known failures (MidiTok #302, FinancePy #641, fabio #703). Prepared tespy fix/water-vapor-viscosity; publishing it was refused by auto mode. Opened scikit-robot #1049. The first clone of the hub failed (path length) and was repeated with core.longpaths.
 - 2026-12-27 11:19 (desktop-20261227d, email check): pyclibrary #116: maintainer's request done (190f0ea). Released.

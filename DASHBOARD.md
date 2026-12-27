@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T134400Z. Submitted 87 · Merged 31 · Pending review 54 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-27, run-20261227T134400Z. Submitted 88 · Merged 31 · Pending review 55 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -85,6 +85,7 @@ Updated 2026-12-27, run-20261227T134400Z. Submitted 87 · Merged 31 · Pending r
 | pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
 | scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | **merged** 2026-12-27 12:44 | |
 | scikit-robot | [#1053](https://github.com/iory/scikit-robot/pull/1053) | oriented angles wrong for normal vectors not of unit length | open 2026-12-27 | |
+| pyhepmc | [#139](https://github.com/scikit-hep/pyhepmc/pull/139) | event graphs: wrong units in tooltips, empty and zero-energy events crash | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
@@ -200,6 +201,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pyvisa-sim | fix/gpib-usb-attributes | 8d0a028 (on main 935124a) |
 | scikit-robot | fix/sdf-moved-union-and-grid-bounds | ee98332 (on main 38a00ac) |
 | scikit-robot | fix/oriented-angle-normal-length | 8add16c (on main 63d241b) |
+| pyhepmc | fix/view-units-empty-events | 3ef43a7 (on main da1662e) |
 | chemiscope | fix/mda-atom-properties | 8493641 (on main 5b134e8) |
 | floris | fix/load-optimization-exponents | cb39142 (on develop 80aabb5) |
 | pyNastran | fix/matt-card-fields | 24ac24e1f (on main 77fff4e43) |
