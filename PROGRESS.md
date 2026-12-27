@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261226T234454Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T024453Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -297,6 +297,8 @@ Updated 2026-12-27, run-20261226T234454Z. Read `agent/INSTRUCTIONS.md` first.
 | pymatgen | Closed nearly all outside edge-case fixes of November and December |
 
 ## Reviewer feedback
+- avwx-engine #95: itzzdev09 (not a maintainer) 2026-12-27: `BKN///CB` lost its cloud type (true, fixed with a test in 49dd4b3; tests/parsing, current, forecast 1084 passed), and mixed layers (`SCT020 OVC///`) still drop the one without a height. Left alone, because the existing case `["BKN", "FEW020"]` expects it; said so in a reply 2026-12-27. Wait for the maintainer; fix/pirep-previous-day may need a rebase afterwards.
+- pyclibrary #116: CI approved and green 2026-12-27.
 - 2026-12-26 17:50 UTC: all open PRs checked, no conflict, no new review. fabio #703: kif says the ESRF, and with it the CI data server, is closed until 4 January 2027; nothing to do before that.
 - fabio #703, AppVeyor failed 2026-12-25 01:25 UTC: read all three logs (Python 3.11-3.13, 430 tests, 153 to 155 errors each). Every error is a broken download from www.edna-site.org (RemoteDisconnected, ConnectionResetError, IncompleteRead); no assertion failed. So it is the server, not our change, but all tests with real OXD images errored too: **the change is still untested on real images**. AppVeyor must be rerun by a maintainer once the server is back (check with curl first). Do not comment just for this.
 - OpenPIV #388: **closed as superseded** by alexlib 2026-12-24 18:49 UTC: his #406 (merged) does the same (nearest-pixel sampling, bool conversion), and our regression test was ported to master in #408 with credit. No reply needed.
@@ -327,6 +329,7 @@ Updated 2026-12-27, run-20261226T234454Z. Read `agent/INSTRUCTIONS.md` first.
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-27 (run-20261227T024453Z): took over the stale lock of run-20261227T004457Z, which left no notes. 35 open upstream PRs mergeable; answered avwx-engine #95. Looking at biocommons/bioutils.
 - 2026-12-27 00:17 (desktop-20261227b, user's session): recorded the user's licence agreement for pyexcel-io #138. Released.
 - 2026-12-27 00:07 (run-20261226T234454Z): 34 open upstream PRs mergeable, no new reviews or comments; only known failures (FinancePy #641 two macOS jobs that ran out of time, fabio #703 data server). sfepy left alone (needs the user in the session). Opened sasdata #291; porespy #1276.
 - 2026-12-27 00:10 (run-20261226T234454Z, end): two new PRs, sasdata #291 and porespy #1276. sasdata: CodeScene green, GitHub Actions not started when last read. Rejected lmfit. Released.
