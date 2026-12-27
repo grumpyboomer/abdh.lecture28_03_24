@@ -1,0 +1,163 @@
+From 8d0a028fc7cd0591957f58d052181c5c2215aae1 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:56:17 +0300
+Subject: [PATCH] Fix the attributes of GPIB and USB sessions
+
+GPIB sessions stored the board number as the termination character and
+always reported interface 0. USB sessions reported the board as the USB
+interface number, and the manufacturer id and model code as strings, so
+that reading them through PyVISA raised a ValueError.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../gpib/+session-attributes.bugfix.rst       |  2 +
+ .../usb/+session-attributes.bugfix.rst        |  2 +
+ pyvisa_sim/sessions/gpib.py                   |  4 +-
+ pyvisa_sim/sessions/usb.py                    | 20 ++++++-
+ .../testsuite/test_session_attributes.py      | 57 +++++++++++++++++++
+ 5 files changed, 81 insertions(+), 4 deletions(-)
+ create mode 100644 newsfragments/gpib/+session-attributes.bugfix.rst
+ create mode 100644 newsfragments/usb/+session-attributes.bugfix.rst
+ create mode 100644 pyvisa_sim/testsuite/test_session_attributes.py
+
+diff --git a/newsfragments/gpib/+session-attributes.bugfix.rst b/newsfragments/gpib/+session-attributes.bugfix.rst
+new file mode 100644
+index 0000000..9df10b0
+--- /dev/null
++++ b/newsfragments/gpib/+session-attributes.bugfix.rst
+@@ -0,0 +1,2 @@
++Report the board as the interface number of GPIB sessions instead of using it as the
++termination character.
+diff --git a/newsfragments/usb/+session-attributes.bugfix.rst b/newsfragments/usb/+session-attributes.bugfix.rst
+new file mode 100644
+index 0000000..0cffb39
+--- /dev/null
++++ b/newsfragments/usb/+session-attributes.bugfix.rst
+@@ -0,0 +1,2 @@
++Report the manufacturer id and model code of USB sessions as integers, and the USB
++interface number given in the resource name.
+diff --git a/pyvisa_sim/sessions/gpib.py b/pyvisa_sim/sessions/gpib.py
+index 794b052..85a1a62 100644
+--- a/pyvisa_sim/sessions/gpib.py
++++ b/pyvisa_sim/sessions/gpib.py
+@@ -16,7 +16,9 @@ class GPIBInstrumentSession(session.MessageBasedSession):
+     parsed: rname.GPIBInstr
+ 
+     def after_parsing(self) -> None:
+-        self.attrs[constants.ResourceAttribute.termchar] = int(self.parsed.board)
++        self.attrs[constants.ResourceAttribute.interface_number] = int(
++            self.parsed.board
++        )
+         self.attrs[constants.ResourceAttribute.gpib_primary_address] = int(
+             self.parsed.primary_address
+         )
+diff --git a/pyvisa_sim/sessions/usb.py b/pyvisa_sim/sessions/usb.py
+index efd13ae..b02fe64 100644
+--- a/pyvisa_sim/sessions/usb.py
++++ b/pyvisa_sim/sessions/usb.py
+@@ -13,6 +13,18 @@ from pyvisa import constants, rname
+ from . import session
+ 
+ 
++def _parse_id(value: str) -> Union[int, str]:
++    """Convert a manufacturer id or model code, usually written as 0x1234, to an int.
++
++    Values that are not numbers are returned unchanged.
++
++    """
++    try:
++        return int(value, 16 if value.lower().startswith("0x") else 10)
++    except ValueError:
++        return value
++
++
+ class BaseUSBSession(session.MessageBasedSession):
+     parsed: Union[rname.USBInstr, rname.USBRaw]
+ 
+@@ -20,15 +32,17 @@ class BaseUSBSession(session.MessageBasedSession):
+         self.attrs[constants.ResourceAttribute.interface_number] = int(
+             self.parsed.board
+         )
+-        self.attrs[constants.ResourceAttribute.manufacturer_id] = (
++        self.attrs[constants.ResourceAttribute.manufacturer_id] = _parse_id(
+             self.parsed.manufacturer_id
+         )
+-        self.attrs[constants.ResourceAttribute.model_code] = self.parsed.model_code
++        self.attrs[constants.ResourceAttribute.model_code] = _parse_id(
++            self.parsed.model_code
++        )
+         self.attrs[constants.ResourceAttribute.usb_serial_number] = (
+             self.parsed.serial_number
+         )
+         self.attrs[constants.ResourceAttribute.usb_interface_number] = int(
+-            self.parsed.board
++            self.parsed.usb_interface_number
+         )
+ 
+ 
+diff --git a/pyvisa_sim/testsuite/test_session_attributes.py b/pyvisa_sim/testsuite/test_session_attributes.py
+new file mode 100644
+index 0000000..8505e09
+--- /dev/null
++++ b/pyvisa_sim/testsuite/test_session_attributes.py
+@@ -0,0 +1,57 @@
++# -*- coding: utf-8 -*-
++import pytest
++
++import pyvisa
++from pyvisa import rname
++from pyvisa.constants import ResourceAttribute
++from pyvisa_sim.sessions.session import Session
++
++
++def _session(resource_name):
++    parsed = rname.parse_resource_name(resource_name)
++    cls = Session.get_session_class(parsed.interface_type_const, parsed.resource_class)
++    return cls(0, resource_name, parsed)
++
++
++@pytest.mark.parametrize("board", [0, 2])
++def test_gpib_attributes(board):
++    session = _session(f"GPIB{board}::8::3::INSTR")
++
++    assert session.get_attribute(ResourceAttribute.interface_number)[0] == board
++    assert session.get_attribute(ResourceAttribute.gpib_primary_address)[0] == 8
++    assert session.get_attribute(ResourceAttribute.gpib_secondary_address)[0] == 3
++    # The termination character does not depend on the board: default is line feed.
++    assert session.get_attribute(ResourceAttribute.termchar)[0] == ord("\n")
++
++
++@pytest.mark.parametrize("resource_class", ["INSTR", "RAW"])
++@pytest.mark.parametrize(
++    "manufacturer, model, expected",
++    [
++        ("0x1AB1", "0x04CE", (0x1AB1, 0x04CE)),
++        ("6833", "0012", (6833, 12)),
++        ("MANUFACTURER", "MODEL", ("MANUFACTURER", "MODEL")),
++    ],
++)
++def test_usb_attributes(resource_class, manufacturer, model, expected):
++    session = _session(f"USB1::{manufacturer}::{model}::SN42::3::{resource_class}")
++
++    assert session.get_attribute(ResourceAttribute.interface_number)[0] == 1
++    assert session.get_attribute(ResourceAttribute.usb_interface_number)[0] == 3
++    assert session.get_attribute(ResourceAttribute.usb_serial_number)[0] == "SN42"
++    assert (
++        session.get_attribute(ResourceAttribute.manufacturer_id)[0],
++        session.get_attribute(ResourceAttribute.model_code)[0],
++    ) == expected
++
++
++def test_attributes_of_opened_resources(resource_manager):
++    with resource_manager.open_resource(
++        "USB0::0x1111::0x2222::0x1234::0::INSTR"
++    ) as usb:
++        assert usb.manufacturer_id == 0x1111
++        assert usb.model_code == 0x2222
++
++    with resource_manager.open_resource("GPIB0::8::INSTR") as gpib:
++        attribute = pyvisa.constants.ResourceAttribute.termchar
++        assert gpib.get_visa_attribute(attribute) == ord("\n")
+-- 
+2.45.1.windows.1
+

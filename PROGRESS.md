@@ -73,6 +73,7 @@ Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
+- pyNastran (main 77fff4e43, run-20261227T104355Z): branch fix/matt-card-fields almost ready (MATT1/3/5/9 tables in wrong fields). Second change waiting to be written: ACCEL.add_card reads each VALi from the LOCi field.
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
   2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).
@@ -82,6 +83,8 @@ Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **pyvisa-sim #258, fix/gpib-usb-attributes** (opened 2026-12-27, base main 935124a, commit 8d0a028; repository is now pyvisa/pyvisa-sim). GPIB sessions stored the board as termchar, USB sessions gave ids as strings (`inst.manufacturer_id` raised ValueError) and the board as USB interface number. 140 passed, 9 new cases fail without the fix, ruff and mypy clean. No AI rule; MatthieuDartiailh merges in days. Text: `candidates/pyvisa-sim-session-attributes.*`.
+  - Next there, after #258 is answered (reproduced): setters accept a channel that is not in `ids` (`CH5:V 3.0` answers OK, `CH5:V?` gives the error). By reading only: a serial read with `asrl_end_in=last_bit` and an empty buffer raises IndexError instead of a timeout.
 - **conllu #174, fix/zero-metadata** (opened 2026-12-27, base master b44900c, commit 36e4b40). A metadata value of 0 (sent_id counted from 0) was written as `# sent_id` and lost when parsed again. 173 passed, 1 failed (test_readme, Windows file lock, also without the change); 1 of 2 new tests fails without the fix, the other records old behaviour; flake8, isort, mypy clean, coverage 100%. No AI rule seen. Text: `candidates/conllu-zero-metadata.*`.
   - Next there, after #174 is answered (reproduced): `parse(..., field_parsers={"xpostag": f})` ignores f, because the default "xpos" parser wins, while "upostag" works; parse_line() also changes the caller's dict and even DEFAULT_FIELD_PARSERS. Best fix: look up the alias instead of adding keys, and drop the default of an alias the user gives.
   - Seen, not proposed: `token["upostag"] = "X"` on a parsed token adds an 11th column and leaves upos (a `__setitem__` alias breaks copy and pickle of tokens with both names); `Gloss=` is written as `Gloss=_`; the made-up root in to_list() of trees with several roots is intended (tested).
