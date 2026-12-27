@@ -125,7 +125,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pydoe | fix/sliced-lhs-slices | 09e71a3 (on master 2992eba) |
 | gmso | fix/mcf-mixtures-and-scaling | a3017e4 (on main b89b83e) |
 | resqpy | fix/closed-polyline-orientation | b0e9229d (on master 02c6efe7) |
-| SMACT | fix/mutate-to-existing-species | bd094e5 (on master eec3fb99) |
+| SMACT | fix/mutate-to-existing-species | 2a2e932 (on master eec3fb99) |
 | depthcharge | fix/accession-modifications | 2fd7f5b (on main 4e14689) |
 | propka | fix/folding-profile-window | 5dde9d7 (on master a107984) |
 | dpdata | fix/lammps-image-flags | aaed8ad (on master e229e64) |
