@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T094356Z. Submitted 81 · Merged 29 · Pending review 50 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-27, run-20261227T104355Z. Submitted 83 · Merged 30 · Pending review 51 · Closed 2 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ Updated 2026-12-27, run-20261227T094356Z. Submitted 81 · Merged 29 · Pending r
 | mikeio1d | [#275](https://github.com/DHI/mikeio1d/pull/275) | markers of cross sections exported at wrong positions | open 2026-12-26 | |
 | sigmf-python | [#170](https://github.com/sigmf/sigmf-python/pull/170) | captures of WAV and BLUE files read at the wrong position | open 2026-12-26 | |
 | sncosmo | [#437](https://github.com/sncosmo/sncosmo/pull/437) | covariance of spectra converted wrongly between flux units; rebin fails without uncertainties | open 2026-12-26 | |
-| pyexcel-io | [#138](https://github.com/pyexcel/pyexcel-io/pull/138) | sheet names with commas or quotes in a CSV stream cannot be read | open 2026-12-26 | |
+| pyexcel-io | [#138](https://github.com/pyexcel/pyexcel-io/pull/138) | sheet names with commas or quotes in a CSV stream cannot be read | **merged** 2026-12-27 10:01 | |
 | pyclibrary | [#116](https://github.com/MatthieuDartiailh/pyclibrary/pull/116) | `#pragma pack` applied to the wrong structures | open 2026-12-26 | |
 | sasdata | [#291](https://github.com/SasView/sasdata/pull/291) | sector averages use another region on the second call | open 2026-12-27 | |
 | porespy | [#1276](https://github.com/PMEAL/porespy/pull/1276) | porosity with a mask counts the outside as solid | open 2026-12-27 | |
@@ -81,12 +81,14 @@ Updated 2026-12-27, run-20261227T094356Z. Submitted 81 · Merged 29 · Pending r
 | conllu | [#174](https://github.com/EmilStenstrom/conllu/pull/174) | metadata values of 0 are lost | open 2026-12-27 | |
 | python-ihm | [#216](https://github.com/ihmwg/python-ihm/pull/216) | mmCIF strings with quotes, backslashes, tabs or a leading # written wrongly | open 2026-12-27 | |
 | openNCEM | [#98](https://github.com/ercius/openNCEM/pull/98) | MRC/EMD converters: mrc2emd fails with NumPy 2, wrong or swapped pixel sizes | open 2026-12-27 | |
+| pyvisa-sim | [#258](https://github.com/pyvisa/pyvisa-sim/pull/258) | attributes of GPIB and USB sessions wrong, reading a USB manufacturer id fails | open 2026-12-27 | |
+| pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; refnx fix/masked-data1d.
+Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; refnx fix/masked-data1d; pyNastran fix/accel-values.
 
 Needs the user: nested-pandas repeated indexes (`candidates/nested-pandas-repeated-index.md`; its maintainers refuse unsolicited agent PRs). ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
 
@@ -191,3 +193,6 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | bioutils | fix/genbank-accessions-with-p | 17cc0ca (on main ad45e4e) |
 | probeinterface | fix/keep-identity-in-3d | 3cc4f46 (on main 8338897) |
 | porespy | fix/porosity-mask | 6fc82a2d (on dev f07cc80d) |
+| pyvisa-sim | fix/gpib-usb-attributes | 8d0a028 (on main 935124a) |
+| pyNastran | fix/matt-card-fields | 24ac24e1f (on main 77fff4e43) |
+| pyNastran | fix/accel-values | a0e2f07b2 (on main 77fff4e43), waits for #912 |

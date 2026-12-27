@@ -1,0 +1,43 @@
+From a0e2f07b21f8036ba58298de10c36e20870a1e2c Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:01:42 +0300
+Subject: [PATCH] Fix ACCEL load factors read from the location fields
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ pyNastran/bdf/cards/loads/static_loads.py | 2 +-
+ pyNastran/bdf/cards/test/test_loads.py    | 5 ++++-
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/pyNastran/bdf/cards/loads/static_loads.py b/pyNastran/bdf/cards/loads/static_loads.py
+index a3220f0de..f3e77c63a 100644
+--- a/pyNastran/bdf/cards/loads/static_loads.py
++++ b/pyNastran/bdf/cards/loads/static_loads.py
+@@ -649,7 +649,7 @@ class ACCEL(BaseCard):
+         while i < nfields:
+             #raise NotImplementedError('ACCEL-line 2')
+             loc = double(card, i, 'loc%d' % j)
+-            val = double(card, i, 'loc%d' % j)
++            val = double(card, i+1, 'val%d' % j)
+             #print('i=%s j=%s len=%s loc=%s val=%s' % (i, j, len(card), loc, val))
+             locs.append(loc)
+             vals.append(val)
+diff --git a/pyNastran/bdf/cards/test/test_loads.py b/pyNastran/bdf/cards/test/test_loads.py
+index 864f62430..07d87f553 100644
+--- a/pyNastran/bdf/cards/test/test_loads.py
++++ b/pyNastran/bdf/cards/test/test_loads.py
+@@ -222,7 +222,10 @@ class TestLoads(unittest.TestCase):
+         accel.write_card(size=8)
+         accel.write_card(size=16)
+         accel.write_card(size=16, is_double=True)
+-        save_load_deck(model)
++        model2 = save_load_deck(model)
++        accel2 = model2.loads[sid][0]
++        assert np.allclose(accel2.locs, locs), accel2.locs
++        assert np.allclose(accel2.vals, vals), accel2.vals
+ 
+     def test_darea_01(self):
+         """tests a DAREA"""
+-- 
+2.45.1.windows.1
+

@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T104355Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -37,6 +37,9 @@ Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- Check pyvisa-sim #258 and pyNastran #912 (CI of both waits for a maintainer's approval, `action_required`; review). When #912 is answered: rebase, retest and open pyNastran fix/accel-values (`candidates/pynastran-accel-values.*`).
+- pyexcel-io #138 merged 2026-12-27 10:01 UTC. Nothing else is prepared there.
+- Screened 2026-12-27 (run-20261227T104355Z), not cloned: floris (4 outside fixes open, CONTRIBUTING shows no AI rule), tespy (outside fixes merged daily, 3 to 4 open, only a short CONTRIBUTING; good next candidate). Rejected: tsam (AGENTS.md: a person must write the intent of every PR). pyslim: almost only its own team.
 - Check conllu #174 (review; EmilStenstrom answers within a day) and python-ihm #216 (CI waits for approval, `action_required`; the C tokenizer could not be built here, so read those jobs; review by benmwebb).
 - Screened 2026-12-27 (run-20261227T094356Z), outside work merged since 15 October, not looked at, policies not read: SteveDoyle2/pyNastran (5 open, merges outside fixes in days, many rarely used card and OP2 writers, no AI rule seen in file names; best next candidate; Egbertjing's #911 on solid volumes is open), NatLabRockies/floris (5 open), hgrecco/pyvisa-sim (3 open, small, MatthieuDartiailh as in pyclibrary), oemof/tespy (4 open, refused 5), tsam (5 open).
 - Do not use `git log -S` in a `--filter=blob:none` clone: it downloads every old file and takes minutes.
@@ -73,7 +76,6 @@ Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- pyNastran (main 77fff4e43, run-20261227T104355Z): branch fix/matt-card-fields almost ready (MATT1/3/5/9 tables in wrong fields). Second change waiting to be written: ACCEL.add_card reads each VALi from the LOCi field.
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
   2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).
@@ -83,6 +85,10 @@ Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **pyNastran #912, fix/matt-card-fields** (opened 2026-12-27, base main 77fff4e43, commit 24ac24e1f). MATT1 and MATT9 were written without a blank field, MATT3 and MATT5 read from the wrong fields, so table ids silently moved to other properties; blank MATT5 tables crashed the writer. bdf/cards, bdf_interface, mesh_utils, op2/writer, bdf and op2 unit tests pass; the new tests fail without the fix. No AI rule in contributing.rst; SteveDoyle2 merges outside fixes in days. The vectorized copy (bdfv) has the same MATT3 and MATT5 errors, offered in the PR. Text: `candidates/pynastran-matt-card-fields.*`.
+  - Ready, waits for #912: **fix/accel-values** (a0e2f07b2 on main 77fff4e43): `ACCEL.add_card` reads VALi from the field of LOCi, so all load factors are replaced by the locations. 29 passed, test_accel fails without the fix. `bdfv/cards/loads/static_loads.py` has the same error. The maintainer's open #907 edits this file (not ACCEL).
+  - More leads from the round-trip check, none looked at yet (may be odd test input): DMIAX.tout 1 becomes 0; CWELD.x is lost for ELEMID and ELPAT; MATHE aboyce and sussbat; BCBODY GROW and HEAT; DMNCON.d; FEFACE surf_ids and cid; GENEL, CSSCHD, FLFACT, RADMTX and PSET missing after reading again.
+  - How to test: `candidates/pynastran-roundtrip-plugin.py` is a pytest plugin that writes and reads back every model of the card tests and lists changed attributes (`RT_OUT=<file> pytest -p rt_plugin -n 4 pyNastran/bdf/cards/test`, 17 s). Sparse checkout of pyNastran/{bdf,op2,op4,f06,femutils,utils,converters,bdfv,gui,dev} and models (101 MB); matplotlib needs the sitecustomize shim; all suites together take under 2 minutes with -n 4. Some tests use fixed file names and fail with WinError 32 in parallel: run those alone.
 - **pyvisa-sim #258, fix/gpib-usb-attributes** (opened 2026-12-27, base main 935124a, commit 8d0a028; repository is now pyvisa/pyvisa-sim). GPIB sessions stored the board as termchar, USB sessions gave ids as strings (`inst.manufacturer_id` raised ValueError) and the board as USB interface number. 140 passed, 9 new cases fail without the fix, ruff and mypy clean. No AI rule; MatthieuDartiailh merges in days. Text: `candidates/pyvisa-sim-session-attributes.*`.
   - Next there, after #258 is answered (reproduced): setters accept a channel that is not in `ids` (`CH5:V 3.0` answers OK, `CH5:V?` gives the error). By reading only: a serial read with `asrl_end_in=last_bit` and an empty buffer raises IndexError instead of a timeout.
 - **conllu #174, fix/zero-metadata** (opened 2026-12-27, base master b44900c, commit 36e4b40). A metadata value of 0 (sent_id counted from 0) was written as `# sent_id` and lost when parsed again. 173 passed, 1 failed (test_readme, Windows file lock, also without the change); 1 of 2 new tests fails without the fix, the other records old behaviour; flake8, isort, mypy clean, coverage 100%. No AI rule seen. Text: `candidates/conllu-zero-metadata.*`.
@@ -268,6 +274,7 @@ Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
     bracket. dbf min/max rounding is already in open PR #966. Wait for the answer to #980 before proposing more there.
 
 ## Rejected (do not repeat without new evidence)
+- tsam: AGENTS.md wants the intent of a PR written by a person, and no AI-drafted description.
 - yadg: CONTRIBUTING forbids any use of LLMs. erddapy: closes nearly all outside PRs, the maintainer fixes things himself. sunraster, monty, geocube, svgpathtools, welly, galvani, moderngl-window: no outside merges lately.
 | Finding | Reason |
 |---|---|
@@ -393,6 +400,7 @@ Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-27 (run-20261227T104355Z): all open upstream PRs mergeable, nothing to answer, only the known failures (MidiTok #302, FinancePy #641, fabio #703). pyexcel-io #138 merged. Opened pyvisa-sim #258 and pyNastran #912, prepared pyNastran fix/accel-values. sfepy left alone. Lesson: `cd ..` carries over between commands and drifts; start each command from an absolute path.
 - 2026-12-27 (run-20261227T094356Z): all open upstream PRs mergeable, nothing to answer, only the known failures (MidiTok #302 Read the Docs, FinancePy #641, fabio #703). python-escpos #884 merged. Opened python-ihm #216 and conllu #174. sfepy left alone. The hub clone in step 1 of the task needs `-c core.longpaths=true`.
 - 2026-12-27 (run-20261227T084356Z): all 47 open upstream PRs mergeable, only the known failures. Opened MidiTok #302 and openNCEM #98. sfepy left alone (its setup needs the user in the session).
 - 2026-12-27 (run-20261227T074356Z): all 46 open upstream PRs mergeable; only the known failures (FinancePy #641 macOS time limit, fabio #703 data server). SMACT #696: coderabbitai's two findings confirmed (labels like `Na+` lost sites, repeated source species gave inconsistent data), fixed in bd094e5 and answered; its second round was right too (bd094e5 broke neutral species like `Fe`, structures listing a species twice gave wrong sites), fixed in 2a2e932 with corrected answer, 298 passed, 1 skipped. Lesson: test labels of neutral species, and run a claim before writing it in a reply; opened depthcharge #114 (one new PR); 295 passed, 1 skipped (test_utils.py not run, emmet missing), 4 new cases fail without it. Clone the hub with `git -c core.longpaths=true clone -c core.longpaths=true ...`, otherwise it fails here (path too long). `gh pr view` shows a new head only some seconds after the push.
