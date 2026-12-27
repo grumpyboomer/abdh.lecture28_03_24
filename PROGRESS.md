@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261227T084356Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T094356Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -37,7 +37,8 @@ Updated 2026-12-27, run-20261227T084356Z. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
-- Check openNCEM #98 (CI, review). Screened with it, no AI rule seen, not searched for bugs: ihmwg/python-ihm (0 open, mmCIF reader and writer, merges aozalevsky's fixes in a day; best next candidate), Deltares/pyflwdir (numba, wants proposals discussed on an issue first). By numbers only: sleap-io (4 open), brainglobe-utils (3), opendrift (3), evo (refused 10), nexpy and scikit-robot (0 open).
+- Check python-ihm #216 (CI: the C tokenizer could not be built here; review by benmwebb).
+- Check openNCEM #98 (CI, review). Screened with it, no AI rule seen, not searched for bugs: ihmwg/python-ihm (done, #216), Deltares/pyflwdir (numba, wants proposals discussed on an issue first). By numbers only: sleap-io (4 open), brainglobe-utils (3), opendrift (3), evo (refused 10), nexpy and scikit-robot (0 open).
 - Check MidiTok #302 (CI, review). Its Read the Docs check fails for a reason outside the change: #298 and #300 fail too, #301 (tokenizers < 1.0) passes. The tests of #302 and openNCEM #98 wait for a maintainer's approval (`action_required`).
 - Screened 2026-12-27 (run-20261227T084356Z), outside PRs merged since 15 October, short queues, not looked at, policies not read: scikit-fmm (6 merged, compiled), pyepics, ecmwf/earthkit-data (6 open), anise (Rust), pybedtools and pdbfixer (9 to 11 open). MHKiT-Python: almost only its own team, closed the last outside PR.
 - Check depthcharge #114 (CI, review) and SMACT #696 (does coderabbitai or KingaMas answer?).
@@ -79,6 +80,9 @@ Updated 2026-12-27, run-20261227T084356Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **python-ihm #216, fix/string-quoting** (opened 2026-12-27, base main caf5917, commit dffbbc1). `CifWriter` quoted strings with `repr()`: values with both quotes, backslashes with spaces, tabs, or a leading `#` or `;` were altered or made the file unreadable. 921 passed, 38 skipped, 1 failed (test_validator_example, certificate problem here, also without the change); 3 tests fail without the fix; 20000 random strings read back by CifReader and GEMMI. C extension not built (no compiler). No AI rule, its own history has Claude co-authored commits, benmwebb merges in days. Text: `candidates/python-ihm-string-quoting.*`.
+  - Next there, after #216 is answered (by reading only): `_TextValueToken.as_mmcif()` (used by the filters of `CifTokenReader`) does not choose quotes for a changed value, so an empty string, a value starting with `_` or with a tab or both quotes gives a broken file. format_bcif.py was read, no find; dumper.py and reader.py were not read.
+  - How to test: `pip install msgpack pytest numpy`, `pytest -n 2 test` takes 10 s; for gemmi use the sitecustomize shim. Tests leave `examples/output.cif`: delete it.
 - **openNCEM #98, fix/mrc-emd-pixel-sizes** (opened 2026-12-27, base main 8f4827a, commit 4300dec). `mrc2emd()` always failed with NumPy 2 (`np.string_`) and wrote wrong axis steps, `emd2mrc()` swapped the pixel sizes along x and y. 99 passed (96 on main), 3 new tests fail without the fix. No AI rule, CONTRIBUTING or template; ercius merges outside reader fixes (3 of aaronkanzer in November, after three weeks). Text: `candidates/openncem-mrc-emd-pixel-sizes.*`.
   - Next there, after #98 is answered (by reading only): `mrcWriter()` prints a message and leaves a file with only a header for float64 data, more than 3 dimensions or arrays that are not contiguous (an existing file is lost, `forceWrite` can never act), and raises IndexError for 2D data; `fileSMV` raises a string for unknown types; `smvWriter` documents beam_center as (column, row) but reads it as (row, column). dm.py, ser.py and emdVelox.py were not read.
   - How to test: `pip install numpy scipy h5py matplotlib hdf5plugin pytest`, the sitecustomize shim for extension modules and `ctypes.CDLL`, 25 s in two parts; sample files are in the repository (264 MB).
@@ -377,6 +381,7 @@ Updated 2026-12-27, run-20261227T084356Z. Read `agent/INSTRUCTIONS.md` first.
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-27 (run-20261227T094356Z): all open upstream PRs mergeable, nothing to answer, only the known failures (MidiTok #302 Read the Docs, FinancePy #641, fabio #703). Opened python-ihm #216. sfepy left alone. The hub clone in step 1 of the task needs `-c core.longpaths=true`.
 - 2026-12-27 (run-20261227T084356Z): all 47 open upstream PRs mergeable, only the known failures. Opened MidiTok #302 and openNCEM #98. sfepy left alone (its setup needs the user in the session).
 - 2026-12-27 (run-20261227T074356Z): all 46 open upstream PRs mergeable; only the known failures (FinancePy #641 macOS time limit, fabio #703 data server). SMACT #696: coderabbitai's two findings confirmed (labels like `Na+` lost sites, repeated source species gave inconsistent data), fixed in bd094e5 and answered; its second round was right too (bd094e5 broke neutral species like `Fe`, structures listing a species twice gave wrong sites), fixed in 2a2e932 with corrected answer, 298 passed, 1 skipped. Lesson: test labels of neutral species, and run a claim before writing it in a reply; opened depthcharge #114 (one new PR); 295 passed, 1 skipped (test_utils.py not run, emmet missing), 4 new cases fail without it. Clone the hub with `git -c core.longpaths=true clone -c core.longpaths=true ...`, otherwise it fails here (path too long). `gh pr view` shows a new head only some seconds after the push.
 - 2026-12-27 07:00 (desktop-20261227c, user's session): opened resqpy #956 and SMACT #696. All open PRs checked: mergeable, no new failures or requests. Released.

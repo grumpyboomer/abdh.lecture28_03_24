@@ -1,0 +1,191 @@
+From dffbbc18f3b72a1a16ddf70d8762c42e7996f09a Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 12:50:31 +0300
+Subject: [PATCH] Quote strings correctly in mmCIF output
+
+CifWriter used repr() to quote strings, but mmCIF has no escape
+characters. Strings with both kinds of quotes, or with spaces and
+backslashes, were altered or made the file unreadable. Strings with
+tabs, or starting with '#' or ';', were not quoted at all. Write the
+string as is, with a quote that cannot end it early, or as a multiline
+string if there is none.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ChangeLog.rst       |  4 ++++
+ ihm/format.py       | 38 ++++++++++++++++++++++-------
+ test/test_format.py | 58 +++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 92 insertions(+), 8 deletions(-)
+
+diff --git a/ChangeLog.rst b/ChangeLog.rst
+index 2a146a8..998c923 100644
+--- a/ChangeLog.rst
++++ b/ChangeLog.rst
+@@ -24,6 +24,10 @@ HEAD
+     in mmCIF files (or as BinaryCIF strings or floats) now raise a
+     ValueError rather than silently wrapping around (previously, any value
+     outside of the 32-bit signed int range would be read incorrectly).
++  - Bugfix: strings that contain both single and double quotes, backslashes
++    together with spaces, or tabs, or that start with ``#``, ``;`` or ``$``,
++    are now written correctly to mmCIF files. Previously, some of these files
++    could not be read back in, or the strings were altered.
+ 
+ 2.13 - 2026-11-11
+ =================
+diff --git a/ihm/format.py b/ihm/format.py
+index 6e4bb1c..a3ce8c7 100644
+--- a/ihm/format.py
++++ b/ihm/format.py
+@@ -29,6 +29,27 @@ def _write_multiline(val, fh):
+     fh.write(";\n")
+ 
+ 
++def _get_quote(val):
++    """Return the character that can be used to quote the given string,
++       or None if there isn't one. In mmCIF there are no escape characters;
++       instead, a quote ends the string only if followed by whitespace
++       (or by a comment in some readers, such as GEMMI)."""
++    for quote in "'", '"':
++        if quote not in val:
++            return quote
++    for quote in "'", '"':
++        if not any(quote + end in val for end in ' \t#'):
++            return quote
++
++
++def _need_multiline(val):
++    """Return True iff the given value can only be written as a multiline
++       (semicolon-delimited) string"""
++    return (isinstance(val, str)
++            and ('\n' in val or '\r' in val
++                 or ("'" in val and _get_quote(val) is None)))
++
++
+ class _LineWriter:
+     def __init__(self, writer, line_len=80):
+         self.writer = writer
+@@ -36,7 +57,7 @@ class _LineWriter:
+         self.column = 0
+ 
+     def write(self, val):
+-        if isinstance(val, str) and '\n' in val:
++        if _need_multiline(val):
+             _write_multiline(val, self.writer.fh)
+             self.column = 0
+             return
+@@ -188,7 +209,7 @@ class CifWriter(_Writer):
+ 
+     def _write(self, category, kwargs):
+         for key, val in sorted(kwargs.items(), key=operator.itemgetter(0)):
+-            if isinstance(val, str) and '\n' in val:
++            if _need_multiline(val):
+                 self.fh.write("%s.%s" % (category, key))
+                 _write_multiline(val, self.fh)
+             else:
+@@ -199,12 +220,12 @@ class CifWriter(_Writer):
+     def _repr(self, obj):
+         if isinstance(obj, str) and '"' not in obj \
+            and "'" not in obj and " " not in obj \
++           and "\t" not in obj \
+            and len(obj) > 0 \
+-           and not obj.startswith('_') \
+-           and not obj.startswith('global_') \
+-           and not obj.startswith('[') \
+-           and not obj.startswith(']') \
+-           and obj[:5] not in ('data_', 'save_', 'loop_', 'stop_', '?', '.'):
++           and obj[0] not in '_[]#;$' \
++           and obj[:7].lower() != 'global_' \
++           and obj[:5].lower() not in ('data_', 'save_', 'loop_', 'stop_',
++                                       '?', '.'):
+             return obj
+         elif isinstance(obj, float):
+             if abs(obj) < 1e-3 and obj != 0.0:
+@@ -214,7 +235,8 @@ class CifWriter(_Writer):
+         elif isinstance(obj, bool):
+             return self._boolmap[obj]
+         elif isinstance(obj, str):
+-            return repr(obj)
++            quote = _get_quote(obj)
++            return quote + obj + quote
+         else:
+             return str(obj)
+ 
+diff --git a/test/test_format.py b/test/test_format.py
+index f891bc1..7406625 100644
+--- a/test/test_format.py
++++ b/test/test_format.py
+@@ -199,6 +199,44 @@ x
+             ihm.format.CifWriter._set_line_wrap(True)
+         self.assertEqual(fh.getvalue(), "# " + "X" * 85 + '\n')
+ 
++    def test_write_quoted_round_trip(self):
++        """Test that strings that need quotes can be read back unchanged"""
++        class Handler:
++            not_in_file = omitted = None
++            unknown = ihm.unknown
++
++            def __init__(self):
++                self.data = []
++
++            def __call__(self, foo, bar):
++                self.data.append((foo, bar))
++
++        # The last two cannot be quoted, so must be written as multiline
++        for val in ('C:\\my data\\foo.pdb', '5\'-"foo"', '5\' of 3"x',
++                    '#1', ';foo', 'foo\tbar', 'DATA_foo',
++                    'the 5\' end of "foo" bar', '"foo"\tand \'bar\' baz'):
++            fh = StringIO()
++            writer = ihm.format.CifWriter(fh)
++            with writer.category('_cat') as loc:
++                loc.write(foo=val, bar='x')
++            with writer.loop('_loop', ['foo', 'bar']) as loc:
++                loc.write(foo=val, bar='x')
++                loc.write(foo='y', bar=val)
++            cat, loop = Handler(), Handler()
++            r = ihm.format.CifReader(StringIO(fh.getvalue()),
++                                     {'_cat': cat, '_loop': loop})
++            r.read_file()
++            self.assertEqual(cat.data, [(val, 'x')])
++            self.assertEqual(loop.data, [(val, 'x'), ('y', val)])
++
++    def test_write_carriage_return(self):
++        """Test that strings containing a carriage return are multiline"""
++        fh = StringIO()
++        writer = ihm.format.CifWriter(fh)
++        with writer.category('_cat') as loc:
++            loc.write(foo='a\r b')
++        self.assertEqual(fh.getvalue(), '_cat.foo\n;a\r b\n;\n')
++
+     def test_repr(self):
+         """Test CifWriter._repr()"""
+         w = ihm.format.CifWriter(None)
+@@ -237,6 +275,26 @@ x
+         # Literal . must be quoted to distinguish from the omitted value
+         self.assertEqual(w._repr('.foo'), ".foo")
+         self.assertEqual(w._repr('.'), "'.'")
++        # Reserved words are case insensitive
++        self.assertEqual(w._repr('DATA_foo'), "'DATA_foo'")
++        self.assertEqual(w._repr('Global_foo'), "'Global_foo'")
++        # Other characters that cannot start a nonquoted string
++        self.assertEqual(w._repr('#foo'), "'#foo'")
++        self.assertEqual(w._repr(';foo'), "';foo'")
++        self.assertEqual(w._repr('$foo'), "'$foo'")
++        # They are OK elsewhere in a nonquoted string
++        self.assertEqual(w._repr('foo#;$'), "foo#;$")
++        # Tab is whitespace, so must be quoted
++        self.assertEqual(w._repr('foo\tbar'), "'foo\tbar'")
++        # mmCIF has no escape characters, so strings should be written as is
++        self.assertEqual(w._repr('C:\\foo bar'), "'C:\\foo bar'")
++        self.assertEqual(w._repr('foo\u00a0 bar'), "'foo\u00a0 bar'")
++        # If both quotes are present, use one not followed by whitespace
++        self.assertEqual(w._repr('5\'-"foo"'), "'5'-\"foo\"'")
++        self.assertEqual(w._repr('5\' of 3"x'), '"5\' of 3"x"')
++        self.assertEqual(w._repr('a\'#"b'), '"a\'#"b"')
++        if numpy is not None:
++            self.assertEqual(w._repr(numpy.str_('foo bar')), "'foo bar'")
+         # Make sure that numpy ints are treated like plain ints,
+         # not rendered as "np.int32(42)" or similar
+         if numpy is not None:
+-- 
+2.45.1.windows.1
+
