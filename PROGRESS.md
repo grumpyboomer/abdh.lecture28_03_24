@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261227T114357Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -90,6 +90,9 @@ Updated 2026-12-27, run-20261227T114357Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **floris, fix/load-optimization-exponents** (2026-12-27, base develop 80aabb5, being tested, not published yet). `optimize_power_setpoints()` ignored exp_ws_std and exp_thrust inside its loop, so candidates were compared with another cost function; the default initial setpoints crashed. 3 of 4 new cases fail without the fix.
+  - Next there, after the first one is answered (reproduced): `build_cosine_loss_turbine_dict()` with integer `thrust` values gives a thrust coefficient of 0 everywhere (`np.zeros_like(T)` keeps the integer type; `p` uses dtype=float).
+  - How to test: `pip install --no-deps -e .` (it needs its metadata), plus numpy scipy pandas matplotlib attrs pyyaml numexpr shapely coloredlogs pathos; the sitecustomize shim must also preload shapely.libs/*.dll.
 - **scikit-robot #1049, fix/sdf-moved-union-and-grid-bounds** (opened 2026-12-27, base main 38a00ac, commit ee98332). `UnionSDF.surface_points()` applied the pose of a moved union twice and lost its points (0 of 1000 after 1 m); `GridSDF.is_out_of_bounds()` counted points up to one cell outside as inside. test_sdf 26, collision 10 and planner 60 passed (56 skipped), rest of the suite not run; both new tests fail without the fix; ruff and flake8 clean. No AI rule found; iory merges outside fixes, often the same day. Text: `candidates/scikit-robot-sdf-moved-union.*`.
   - Also reproduced there, not fixed: `counter_clockwise_angle_between_vectors` and the clockwise one give a wrong angle for a normal vector that is not of unit length. By comparison with SciPy the other rotation functions of coordinates/math.py are correct (300 random and 60 special rotations).
   - **Before running its tests set SKROBOT_CACHE_DIR to a run folder**: test_sdf.py deletes the `sdf` folder of the user's cache otherwise.
@@ -285,6 +288,8 @@ Updated 2026-12-27, run-20261227T114357Z. Read `agent/INSTRUCTIONS.md` first.
     bracket. dbf min/max rounding is already in open PR #966. Wait for the answer to #980 before proposing more there.
 
 ## Rejected (do not repeat without new evidence)
+- 2026-12-27: dymos (its CLAUDE.md tells agents not to run `git commit`), python-snap7 (no AI attribution allowed, so no disclosure), MontePy (agents must not open PRs). Too many outside fixes waiting: seisbench, scikit-gstat, eyeD3, hl7apy, mendeleev.
+- Screened 2026-12-27, no AI refusal seen, not searched for bugs: scikit-fem (4 open, mostly its own maintainer), scikit-hep/formulate (0 open, AGENTS.md for agents, own maintainer), lab-cosmo/chemiscope (5 open), inducer/meshpy (compiled).
 - tsam: AGENTS.md wants the intent of a PR written by a person, and no AI-drafted description.
 - yadg: CONTRIBUTING forbids any use of LLMs. erddapy: closes nearly all outside PRs, the maintainer fixes things himself. sunraster, monty, geocube, svgpathtools, welly, galvani, moderngl-window: no outside merges lately.
 | Finding | Reason |
