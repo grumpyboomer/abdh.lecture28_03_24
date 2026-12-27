@@ -40,6 +40,8 @@ Updated 2026-12-27, run-20261227T164357Z. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- Check scikit-robot #1058 (opened 2026-12-27 by run-20261227T164357Z, base main c15caef; CI, review). Its #1056 is merged; nothing else is prepared there.
+- Hints for this computer: a w3c/csvw submodule cannot be cloned inside the run folder ("$GIT_DIR too big"); clone it beside the project and copy the files with `git archive`.
 - Check csvw #100 (opened 2026-12-27 by run-20261227T164357Z after #97 merged; 892 passed, 1 known failure). #97 and scikit-robot #1056 are merged.
 - Run 2026-12-27T16:43Z checked all 59 open PRs: nothing to answer. FinancePy #641 macOS failures are a runner shortage; fabio #703 AppVeyor failures are test image downloads failing (ESRF closed until 4 January). Neither needs a change.
 - Check pyhepmc #139 (CI waits for approval, `action_required`; review by afedynitch). After it is answered: savefig (see Prepared).
@@ -99,6 +101,8 @@ Updated 2026-12-27, run-20261227T164357Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **scikit-robot #1058, fix/box-distances** (opened 2026-12-27, base main c15caef, commit c1e1a76). Sphere and capsule box distances were about -radius inside the box; capsule_box missed 67 of 1269 collisions. collision tests and test_swept_sphere 21 passed, 20 skipped; 4 of 6 new tests fail without the fix; ruff, flake8 clean; numpy and jax agree. Full suite not run.
+- **csvw #100, fix/date-timezone** (opened 2026-12-27 after #97 merged, rebased on master aff16c6). 892 passed, 16 xfailed, 1 failed (frictionless missing, also without the change); 5 of 6 new cases fail without the fix.
 - **pyhepmc #139, fix/view-units-empty-events** (opened 2026-12-27, base main da1662e, commit 3ef43a7). `to_dot()` labelled momenta GeV and positions mm for events in MeV or cm, and crashed for events without particles or without energy. 110 passed, 8 skipped, 7 failed (the same 7 without the change: they need newer C++ code than the wheel); 5 of 6 new cases fail without the fix; ruff clean, mypy not run. No AI rule in CONTRIBUTING, disclosed AI help was merged (#131, #137). Text: `candidates/pyhepmc-view-units.*`.
   - Next there, after #139 is answered (reproduced): `savefig(evt, "a_1.5TeV.svg")` takes `5TeV.svg` as the format and raises ValueError, because all suffixes are joined; the joining is needed for formats like `xdot1.4`, so look for the longest supported suffix. It also empties and then deletes an existing file of that name.
   - By reading only: quotes in tool names are not escaped in the DOT text; an event without particles in the middle of a file ends the iteration (a known workaround in io.py).

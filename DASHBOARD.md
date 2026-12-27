@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T164357Z. Submitted 93 · Merged 35 · Pending review 56 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-27, run-20261227T164357Z. Submitted 94 · Merged 35 · Pending review 57 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -86,7 +86,8 @@ Updated 2026-12-27, run-20261227T164357Z. Submitted 93 · Merged 35 · Pending r
 | pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
 | scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | **merged** 2026-12-27 12:44 | |
 | scikit-robot | [#1053](https://github.com/iory/scikit-robot/pull/1053) | oriented angles wrong for normal vectors not of unit length | **merged** 2026-12-27 14:34 | |
-| scikit-robot | [#1056](https://github.com/iory/scikit-robot/pull/1056) | re-rooting URDFs whose joints have no origin or axis crashes or moves branches | **merged** 2026-12-27 15:19 | capsule and box distances (not written yet) |
+| scikit-robot | [#1056](https://github.com/iory/scikit-robot/pull/1056) | re-rooting URDFs whose joints have no origin or axis crashes or moves branches | **merged** 2026-12-27 15:19 |  |
+| scikit-robot | [#1058](https://github.com/iory/scikit-robot/pull/1058) | box distances wrong for penetrating spheres and capsules; collisions missed | open 2026-12-27 | |
 | pyhepmc | [#139](https://github.com/scikit-hep/pyhepmc/pull/139) | event graphs: wrong units in tooltips, empty and zero-energy events crash | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
@@ -193,6 +194,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | mikeio1d | fix/marker-locations | 296d667 (on main 05d597f) |
 | csvw | fix/float-number-format | 601ed9e (on master 832c47e) |
 | csvw | fix/date-timezone | b8a4177 (on master aff16c6) |
+| scikit-robot | fix/box-distances | c1e1a76 (on main c15caef) |
 | nexusformat | fix/nxdata-error-propagation | e65b189 (on main fcb2302) |
 | python-osc | fix/reply-four-integers | 7ea5482 (on main 322c31e) |
 | pyHanko | fix/float-exponent | 1b5698f (on master 47f11da) |
