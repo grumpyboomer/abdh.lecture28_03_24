@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T134400Z. Submitted 88 · Merged 31 · Pending review 55 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-27, run-20261227T144359Z. Submitted 89 · Merged 33 · Pending review 54 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -78,13 +78,14 @@ Updated 2026-12-27, run-20261227T134400Z. Submitted 88 · Merged 31 · Pending r
 | bioutils | [#140](https://github.com/biocommons/bioutils/pull/140) | GenBank nucleotide accessions like CP068277 cannot be fetched | open 2026-12-27 | |
 | probeinterface | [#488](https://github.com/SpikeInterface/probeinterface/pull/488) | to_3d() and to_2d() lose contact ids, shanks and annotations | open 2026-12-27 | |
 | MidiTok | [#302](https://github.com/Natooz/MidiTok/pull/302) | augmentation: negative duration offsets lengthen notes, optional offsets crash | open 2026-12-27 | |
-| conllu | [#174](https://github.com/EmilStenstrom/conllu/pull/174) | metadata values of 0 are lost | open 2026-12-27 | |
+| conllu | [#174](https://github.com/EmilStenstrom/conllu/pull/174) | metadata values of 0 are lost | **merged** 2026-12-27 14:13 | |
+| conllu | [#178](https://github.com/EmilStenstrom/conllu/pull/178) | field parsers given for xpostag are ignored | open 2026-12-27 | |
 | python-ihm | [#216](https://github.com/ihmwg/python-ihm/pull/216) | mmCIF strings with quotes, backslashes, tabs or a leading # written wrongly | open 2026-12-27 | |
 | openNCEM | [#98](https://github.com/ercius/openNCEM/pull/98) | MRC/EMD converters: mrc2emd fails with NumPy 2, wrong or swapped pixel sizes | open 2026-12-27 | |
 | pyvisa-sim | [#258](https://github.com/pyvisa/pyvisa-sim/pull/258) | attributes of GPIB and USB sessions wrong, reading a USB manufacturer id fails | open 2026-12-27 | |
 | pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
 | scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | **merged** 2026-12-27 12:44 | |
-| scikit-robot | [#1053](https://github.com/iory/scikit-robot/pull/1053) | oriented angles wrong for normal vectors not of unit length | open 2026-12-27 | |
+| scikit-robot | [#1053](https://github.com/iory/scikit-robot/pull/1053) | oriented angles wrong for normal vectors not of unit length | **merged** 2026-12-27 14:34 | |
 | pyhepmc | [#139](https://github.com/scikit-hep/pyhepmc/pull/139) | event graphs: wrong units in tooltips, empty and zero-energy events crash | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
@@ -139,6 +140,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | SMACT | fix/mutate-to-existing-species | 2a2e932 (on master eec3fb99) |
 | depthcharge | fix/accession-modifications | 2fd7f5b (on main 4e14689) |
 | MidiTok | fix/augmentation-offsets | 14c0f65 (on main a9a4f2c) |
+| conllu | fix/alias-field-parsers | 3264e60 (on master 725547a) |
 | conllu | fix/zero-metadata | 36e4b40 (on master b44900c) |
 | python-ihm | fix/string-quoting | dffbbc1 (on main caf5917) |
 | openNCEM | fix/mrc-emd-pixel-sizes | 4300dec (on main 8f4827a) |
