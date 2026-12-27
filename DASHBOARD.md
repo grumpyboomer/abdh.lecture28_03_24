@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T124401Z. Submitted 85 · Merged 30 · Pending review 53 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-27, run-20261227T124401Z. Submitted 86 · Merged 30 · Pending review 54 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -85,6 +85,7 @@ Updated 2026-12-27, run-20261227T124401Z. Submitted 85 · Merged 30 · Pending r
 | pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
 | scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
+| chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -197,6 +198,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | porespy | fix/porosity-mask | 6fc82a2d (on dev f07cc80d) |
 | pyvisa-sim | fix/gpib-usb-attributes | 8d0a028 (on main 935124a) |
 | scikit-robot | fix/sdf-moved-union-and-grid-bounds | ee98332 (on main 38a00ac) |
+| chemiscope | fix/mda-atom-properties | 8493641 (on main 5b134e8) |
 | floris | fix/load-optimization-exponents | cb39142 (on develop 80aabb5) |
 | pyNastran | fix/matt-card-fields | 24ac24e1f (on main 77fff4e43) |
 | pyNastran | fix/accel-values | a0e2f07b2 (on main 77fff4e43), waits for #912 |

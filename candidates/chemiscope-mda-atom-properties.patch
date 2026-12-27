@@ -1,0 +1,147 @@
+From 849364163f2f19b1c5666852651f027438fcc784 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 16:07:53 +0300
+Subject: [PATCH] Fix the properties and environments of MDAnalysis atom groups
+
+extract_properties() returned arrays of shape (structures, atoms, 3),
+which create_input() refuses, and failed if environments were given.
+all_atomic_environments() counted the atoms of the universe instead of
+those of the group.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ python/chemiscope/structures/_mda.py | 34 ++++++++----------
+ python/tests/mda_structures.py       | 53 ++++++++++++++++++++++++++--
+ 2 files changed, 66 insertions(+), 21 deletions(-)
+
+diff --git a/python/chemiscope/structures/_mda.py b/python/chemiscope/structures/_mda.py
+index 7cecbfb..0ae79d7 100644
+--- a/python/chemiscope/structures/_mda.py
++++ b/python/chemiscope/structures/_mda.py
+@@ -84,22 +84,18 @@ def _mda_to_json(ag):
+ 
+ def _mda_get_atom_properties(ag) -> dict:
+     POSSIBLE_PROPERTIES = ["velocities", "forces"]
+-    all_properties = {}
+-    extra = set()
+-    for property in POSSIBLE_PROPERTIES:
+-        try:
+-            all_properties[property] = []
+-            all_properties[property].append([getattr(ag, property)])
+-        except mda.exceptions.NoDataError:
+-            del all_properties[property]
+-
+-    if len(ag.universe.trajectory) > 1:
+-        for _ in ag.universe.trajectory[1:]:
+-            for property in all_properties:
+-                try:
+-                    all_properties[property].append([getattr(ag, property)])
+-                except mda.exceptions.NoDataError:
+-                    extra.add(property)
++    # one array for each structure, with one row for each atom of the group
++    all_properties = {property: [] for property in POSSIBLE_PROPERTIES}
++    missing = {property: 0 for property in POSSIBLE_PROPERTIES}
++    for _ in ag.universe.trajectory:
++        for property in POSSIBLE_PROPERTIES:
++            try:
++                all_properties[property].append(getattr(ag, property))
++            except mda.exceptions.NoDataError:
++                missing[property] += 1
++
++    extra = [p for p, n in missing.items() if n > 0 and len(all_properties[p]) > 0]
++    all_properties = {p: v for p, v in all_properties.items() if missing[p] == 0}
+ 
+     if len(extra) != 0:
+         warnings.warn(
+@@ -140,7 +136,7 @@ def _mda_extract_properties(ag, only=None, environments=None):
+     properties = {}
+ 
+     if environments is not None:
+-        atoms_mask = [[False] * len(f) for f in ag.universe.trajectory]
++        atoms_mask = [[False] * len(ag) for _ in ag.universe.trajectory]
+         for structure, center, _ in environments:
+             atoms_mask[structure][center] = True
+ 
+@@ -166,7 +162,7 @@ def _mda_extract_properties(ag, only=None, environments=None):
+ def _mda_all_atomic_environments(ag, cutoff):
+     "Extract all atomic environments out of a set of MDAnalysis AtomGroup objects"
+     environments = []
+-    for structure_i, structure in enumerate(ag.universe.trajectory):
+-        for atom_i in range(len(structure)):
++    for structure_i, _ in enumerate(ag.universe.trajectory):
++        for atom_i in range(len(ag)):
+             environments.append((structure_i, atom_i, cutoff))
+     return environments
+diff --git a/python/tests/mda_structures.py b/python/tests/mda_structures.py
+index c26aa60..2bdd6bd 100644
+--- a/python/tests/mda_structures.py
++++ b/python/tests/mda_structures.py
+@@ -91,14 +91,63 @@ class TestExtractProperties(unittest.TestCase):
+     def test_properties(self):
+         u = create_test_universe()
+         properties = chemiscope.extract_properties(u.atoms)
+-        self.assertTrue(np.allclose(properties["velocities"]["values"], VELOCITIES))
+-        self.assertTrue(np.allclose(properties["forces"]["values"], FORCES))
++        self.assertTrue(
++            np.allclose(properties["velocities"]["values"], VELOCITIES.reshape(-1, 3))
++        )
++        self.assertTrue(
++            np.allclose(properties["forces"]["values"], FORCES.reshape(-1, 3))
++        )
+ 
+     def test_missing_properties(self):
+         u = create_test_universe(has_forces=False)
+         properties = chemiscope.extract_properties(u.atoms)
+         self.assertFalse("forces" in properties)
+ 
++    def test_properties_in_input(self):
++        # the extracted properties can be used directly in `create_input`
++        u = create_test_universe()
++        data = chemiscope.create_input(
++            u.atoms,
++            properties=chemiscope.extract_properties(u.atoms),
++            environments=chemiscope.all_atomic_environments(u.atoms),
++        )
++        self.assertEqual(len(data["environments"]), 6)
++        values = data["properties"]["velocities[3]"]["values"]
++        self.assertTrue(np.allclose(values, VELOCITIES[:, :, 2].flatten()))
++
++    def test_current_frame(self):
++        # the position in the trajectory does not matter
++        u = create_test_universe()
++        u.trajectory[1]
++        properties = chemiscope.extract_properties(u.atoms)
++        self.assertTrue(
++            np.allclose(properties["forces"]["values"], FORCES.reshape(-1, 3))
++        )
++
++    def test_environments(self):
++        u = create_test_universe()
++        environments = [(0, 2, 3.5), (1, 0, 3.5)]
++        properties = chemiscope.extract_properties(u.atoms, environments=environments)
++        expected = [VELOCITIES[0, 2], VELOCITIES[1, 0]]
++        self.assertTrue(np.allclose(properties["velocities"]["values"], expected))
++
++    def test_atom_selection(self):
++        # environments are numbered inside the group, not in the universe
++        ag = create_test_universe().atoms[1:]
++        environments = chemiscope.all_atomic_environments(ag, cutoff=2.0)
++        self.assertEqual(
++            environments, [(0, 0, 2.0), (0, 1, 2.0), (1, 0, 2.0), (1, 1, 2.0)]
++        )
++
++        properties = chemiscope.extract_properties(ag, environments=environments)
++        expected = VELOCITIES[:, 1:].reshape(-1, 3)
++        self.assertTrue(np.allclose(properties["velocities"]["values"], expected))
++
++        data = chemiscope.create_input(
++            ag, properties=properties, environments=environments
++        )
++        self.assertEqual(len(data["environments"]), 4)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+-- 
+2.45.1.windows.1
+

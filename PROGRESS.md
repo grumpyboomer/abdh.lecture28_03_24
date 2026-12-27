@@ -38,6 +38,8 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- Check floris #1226 and chemiscope #634 (CI may wait for approval, review). After #1226 is answered: floris fix/integer-thrust (patch in `candidates/`, one line and a test, on develop 80aabb5).
+- Clone the hub with `git clone -c core.longpaths=true ...`: without it the clone in the run folder fails ("Filename too long").
 - Check scikit-robot #1049 (CI, review). After it is answered: the angle functions with a normal vector that is not of unit length (see Prepared).
 - tespy: publish only after the user allowed it (see Blocked).
 - pyvisa-sim #258: CI was approved and has run, all finished jobs green (one macOS job pending at 12:00 UTC). Wait for the review.
@@ -80,7 +82,6 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
-- chemiscope (run-20261227T124401Z, base main 5b134e8): `_mda.py`, extract_properties() gives values that create_input() refuses, crashes with environments, and all_atomic_environments() counts the whole universe. Open #625 fixes hetatom and bonds of selections there: leave those alone.
 - Screened 2026-12-27: PySP2 has an AI policy since 17 December (comments must be written by a person), rejected. pastastore: nearly only its own maintainer. pyepics: one outside PR waiting, needs EPICS. structuretoolkit: own team.
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
@@ -91,6 +92,9 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **chemiscope #634, fix/mda-atom-properties** (opened 2026-12-27, base main 5b134e8, commit 8493641). For MDAnalysis atom groups, `extract_properties()` gave (structures, atoms, 3) arrays that `create_input()` refuses, crashed with environments, and `all_atomic_environments()` counted the whole universe. 43 passed in 7 test files; openmm, explore (torch) and headless tests not run; 5 of 7 tests of mda_structures.py fail without the fix; ruff clean. The open #625 (EricBoittier) fixes hetatom and bonds of selections in the same file: both apply together. No AI rule in Contributing.md, AGENTS.md is only about using the package. Text: `candidates/chemiscope-mda-atom-properties.*`.
+  - Leads there, by reading only: `ellipsoid_from_tensor()` does not restore the numpy error settings when it raises; `_extract_key_from_ase()` catches IndexError where a dict raises KeyError.
+  - How to test: the package needs `python/chemiscope/static/chemiscope-widget.mjs` (git-ignored, built by npm); a placeholder with `export default {};` is enough. PYTHONPATH=python, `python -m unittest discover -p "<file>.py" -s python/tests`; pip install anywidget ipywidgets requests MDAnalysis ase stk rdkit scikit-learn "chemfiles<0.11"; preload rdkit.libs in the shim.
 - **floris #1226, fix/load-optimization-exponents** (opened 2026-12-27, base develop 80aabb5, commit cb39142). `optimize_power_setpoints()` ignored exp_ws_std and exp_thrust inside its loop, so candidates were compared with another cost function (reported a profit of 984858 for setpoints that lose 179804); the default initial setpoints crashed. 302 passed, 2 failed (test_v3_to_v4_convert, test_set_multidim, the same without the change); 3 of 4 new cases fail without the fix; ruff and isort clean. No AI rule; misi9170 and rafmudaf review disclosed AI fixes kindly, within days to weeks. Text: `candidates/floris-load-optimization-exponents.*`.
   - Next there, after #1226 is answered (ready, fix/integer-thrust, patch `candidates/floris-integer-thrust.patch`, not pushed; its test fails without the fix): `build_cosine_loss_turbine_dict()` with integer `thrust` values gives a thrust coefficient of 0 everywhere (`np.zeros_like(T)` keeps the integer type; `p` uses dtype=float).
   - How to test: `pip install --no-deps -e .` (it needs its metadata), plus numpy scipy pandas matplotlib attrs pyyaml numexpr shapely coloredlogs pathos; the sitecustomize shim must also preload shapely.libs/*.dll. Two halves of 2 to 3 minutes: reg_tests with the parallel, layout and yaw optimization tests, and the rest.
@@ -417,6 +421,7 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-27 (run-20261227T124401Z, end): 52 open PRs checked, all mergeable, nothing to answer (failures only MidiTok docs, FinancePy and fabio, all known). Opened floris #1226 and chemiscope #634. Screened about 150 projects. tespy and sfepy left alone (permission cannot be confirmed in an unattended run). Released.
 - 2026-12-27 (run-20261227T114357Z): all 51 open upstream PRs mergeable, no new reviews to answer, only the known failures (MidiTok #302, FinancePy #641, fabio #703). Prepared tespy fix/water-vapor-viscosity; publishing it was refused by auto mode. Opened scikit-robot #1049. The first clone of the hub failed (path length) and was repeated with core.longpaths.
 - 2026-12-27 11:19 (desktop-20261227d, email check): pyclibrary #116: maintainer's request done (190f0ea). Released.
 - 2026-12-27 (run-20261227T104355Z): all open upstream PRs mergeable, nothing to answer, only the known failures (MidiTok #302, FinancePy #641, fabio #703). pyexcel-io #138 merged. Opened pyvisa-sim #258 and pyNastran #912, prepared pyNastran fix/accel-values. sfepy left alone. Lesson: `cd ..` carries over between commands and drifts; start each command from an absolute path.
