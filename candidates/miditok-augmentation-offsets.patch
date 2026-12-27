@@ -1,0 +1,233 @@
+From 14c0f6514b51c19f8362fa1eb92cddba9a984a7c Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 12:03:19 +0300
+Subject: [PATCH] Fix the offsets of the data augmentation
+
+Negative duration offsets in beats lengthened notes by one tick in
+augment_score(), optional offsets and paths given as strings raised
+errors, and pitch limits were paired with the wrong tracks when a score
+has tracks without notes.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../data_augmentation/data_augmentation.py    | 60 ++++++--------
+ tests/test_data_augmentation.py               | 81 ++++++++++++++++++-
+ 2 files changed, 106 insertions(+), 35 deletions(-)
+
+diff --git a/src/miditok/data_augmentation/data_augmentation.py b/src/miditok/data_augmentation/data_augmentation.py
+index d7bbc93..14b942e 100644
+--- a/src/miditok/data_augmentation/data_augmentation.py
++++ b/src/miditok/data_augmentation/data_augmentation.py
+@@ -85,8 +85,9 @@ def augment_dataset(
+         + CPU_COUNT_ADDED_WORKERS))
+     :return: None
+     """
++    data_path = Path(data_path)
+     if out_path is None:
+-        out_path = Path(data_path)
++        out_path = data_path
+     else:
+         if isinstance(out_path, str):
+             out_path = Path(out_path)
+@@ -117,7 +118,7 @@ def augment_dataset(
+             (num_augmentations_per_file, num_tracks_augmented_per_file) = (
+                 _augment_dataset_inner(
+                     file_path,
+-                    data_path=Path(data_path),
++                    data_path=data_path,
+                     pitch_offsets=pitch_offsets,
+                     velocity_offsets=velocity_offsets,
+                     duration_offsets=duration_offsets,
+@@ -135,7 +136,7 @@ def augment_dataset(
+     else:
+         fn = partial(
+             _augment_dataset_inner,
+-            data_path=Path(data_path),
++            data_path=data_path,
+             pitch_offsets=pitch_offsets,
+             velocity_offsets=velocity_offsets,
+             duration_offsets=duration_offsets,
+@@ -258,34 +259,23 @@ def _filter_offset_tuples_to_score(
+         values after augmentation. Otherwise, the ``(0, 127)`` range will be used.
+     :return: the filtered offsets of pitch.
+     """
+-    # Get min and max pitches in the Score (except drum tracks)
+-    all_pitches = [
+-        track.notes.numpy()["pitch"]
+-        for track in score.tracks
+-        if not track.is_drum and len(track.notes) > 0
+-    ]
+-    min_pitches = [np.min(pitches) for pitches in all_pitches]
+-    max_pitches = [np.max(pitches) for pitches in all_pitches]
+-
+-    # Determine the minimum and maximum possible pitch offsets
+-    if restrict_on_program_tessitura:
+-        min_possible_pitch_offset, max_possible_pitch_offset = -127, 127
+-        for min_pitch, max_pitch, track in zip(
+-            min_pitches,
+-            max_pitches,
+-            [t for t in score.tracks if not t.is_drum],
+-            strict=False,
+-        ):
+-            pitch_range = MIDI_INSTRUMENTS[track.program]["pitch_range"]
+-            min_possible_pitch_offset = max(
+-                min_possible_pitch_offset, pitch_range.start - min_pitch
+-            )
+-            max_possible_pitch_offset = min(
+-                max_possible_pitch_offset, pitch_range.stop - 1 - max_pitch
+-            )
+-    else:
+-        min_possible_pitch_offset = -min(min_pitches)
+-        max_possible_pitch_offset = 127 - max(max_pitches)
++    # Determine the minimum and maximum possible pitch offsets (except drum tracks)
++    min_possible_pitch_offset, max_possible_pitch_offset = -127, 127
++    for track in score.tracks:
++        if track.is_drum or len(track.notes) == 0:
++            continue
++        pitches = track.notes.numpy()["pitch"]
++        pitch_range = (
++            MIDI_INSTRUMENTS[track.program]["pitch_range"]
++            if restrict_on_program_tessitura
++            else range(128)
++        )
++        min_possible_pitch_offset = max(
++            min_possible_pitch_offset, pitch_range.start - int(np.min(pitches))
++        )
++        max_possible_pitch_offset = min(
++            max_possible_pitch_offset, pitch_range.stop - 1 - int(np.max(pitches))
++        )
+ 
+     return [
+         pitch_offset
+@@ -321,6 +311,10 @@ def _create_offsets_tuples(
+         (default: ``True``)
+     :return:
+     """
++    pitch_offsets = pitch_offsets or []
++    velocity_offsets = velocity_offsets or []
++    duration_offsets = duration_offsets or []
++
+     # Remove pitch offsets that would cause errors or are out of tessitura
+     pitch_offsets = _filter_offset_tuples_to_score(
+         pitch_offsets, score, restrict_on_program_tessitura
+@@ -335,8 +329,6 @@ def _create_offsets_tuples(
+         for idx, offsets_type in enumerate(
+             (pitch_offsets, velocity_offsets, duration_offsets)
+         ):
+-            if offsets_type is None:
+-                continue
+             for offset_val in offsets_type:
+                 for offset_idx in range(len(offsets)):
+                     if offsets[offset_idx][idx] != offset_val:
+@@ -409,7 +401,7 @@ def augment_score(
+ 
+     if duration_offset != 0:
+         if not duration_in_ticks:
+-            duration_offset = max(round(duration_offset * score.ticks_per_quarter), 1)
++            duration_offset = round(duration_offset * score.ticks_per_quarter)
+             min_duration = max(round(min_duration * score.ticks_per_quarter), 1)
+         # If in ticks but the offset is a float, we round it to the closest integer.
+         elif isinstance(duration_offset, float):
+diff --git a/tests/test_data_augmentation.py b/tests/test_data_augmentation.py
+index a61f06d..001f24c 100644
+--- a/tests/test_data_augmentation.py
++++ b/tests/test_data_augmentation.py
+@@ -5,11 +5,13 @@ from __future__ import annotations
+ from typing import TYPE_CHECKING
+ 
+ import pytest
+-from symusic import Score
++from symusic import Note, Score, Track
+ from tqdm import tqdm
+ 
+ from miditok.data_augmentation import (
+     augment_dataset,
++    augment_score,
++    augment_score_multiple_offsets,
+ )
+ 
+ from .utils_tests import HERE
+@@ -97,3 +99,80 @@ def test_augment_dataset(tmp_path: Path, data_path: Path) -> None:
+                         f"{[1, 127, note_o.velocity + offsets[1]]}, got {note_a.pitch}"
+                     )
+                     raise ValueError(msg)
++
++
++def _create_score(*tracks: tuple[int, bool, list[int]]) -> Score:
++    """Create a score from tuples of program, is_drum and pitches."""
++    score = Score(480)
++    for program, is_drum, pitches in tracks:
++        track = Track("", program, is_drum)
++        for i, pitch in enumerate(pitches):
++            track.notes.append(Note(i * 480, 480, pitch, 80))
++        score.tracks.append(track)
++    return score
++
++
++@pytest.mark.parametrize(
++    ("duration_offset", "expected"), [(-0.5, 240), (-2, 15), (0.5, 720)]
++)
++def test_augment_score_duration_in_beats(duration_offset: float, expected: int) -> None:
++    score = augment_score(
++        _create_score((0, False, [60, 64])), duration_offset=duration_offset
++    )
++    assert [note.duration for note in score.tracks[0].notes] == [expected] * 2
++
++
++@pytest.mark.parametrize(
++    ("offsets", "expected"),
++    [
++        ({"pitch_offsets": [2]}, [(2, 0, 0)]),
++        ({"velocity_offsets": [5]}, [(0, 5, 0)]),
++        ({"duration_offsets": [1]}, [(0, 0, 480)]),
++        (
++            {"pitch_offsets": [2], "velocity_offsets": [5]},
++            [(2, 0, 0), (0, 5, 0), (2, 5, 0)],
++        ),
++        ({}, []),
++    ],
++)
++def test_augment_score_optional_offsets(
++    offsets: dict[str, list[int]], expected: list[tuple[int, int, int]]
++) -> None:
++    score = _create_score((0, False, [60, 64]))
++    augmented = augment_score_multiple_offsets(
++        score, **offsets, all_offset_combinations=True
++    )
++    assert [offsets_tuple for offsets_tuple, _ in augmented] == expected
++
++
++def test_augment_dataset_path_as_string(tmp_path: Path) -> None:
++    _create_score((0, False, [60, 64])).dump_midi(tmp_path / "file.mid")
++    augment_dataset(str(tmp_path), pitch_offsets=[2], parallel_workers_size=1)
++    assert (tmp_path / "file#p2.mid").is_file()
++
++
++@pytest.mark.parametrize(
++    ("tracks", "restrict_on_program_tessitura", "expected"),
++    [
++        # The flute (program 73) ranges from 60 to 96
++        ([(73, False, [62])], True, [-2, 12]),
++        ([(0, False, []), (73, False, [62])], True, [-2, 12]),
++        ([(0, False, []), (73, False, [62])], False, [-12, -2, 12]),
++        # No limit without any pitched note
++        ([(0, True, [36])], True, [-12, -2, 12, 80]),
++        ([(0, True, [36])], False, [-12, -2, 12, 80]),
++    ],
++)
++def test_augment_score_pitch_limits(
++    tracks: list[tuple[int, bool, list[int]]],
++    restrict_on_program_tessitura: bool,
++    expected: list[int],
++) -> None:
++    augmented = augment_score_multiple_offsets(
++        _create_score(*tracks),
++        pitch_offsets=[-12, -2, 12, 80],
++        velocity_offsets=[],
++        duration_offsets=[],
++        restrict_on_program_tessitura=restrict_on_program_tessitura,
++    )
++    assert [offsets_tuple[0] for offsets_tuple, _ in augmented] == expected
+-- 
+2.45.1.windows.1
+

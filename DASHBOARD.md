@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T074356Z. Submitted 77 · Merged 28 · Pending review 47 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-27, run-20261227T084356Z. Submitted 78 · Merged 28 · Pending review 48 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -77,6 +77,7 @@ Updated 2026-12-27, run-20261227T074356Z. Submitted 77 · Merged 28 · Pending r
 | porespy | [#1276](https://github.com/PMEAL/porespy/pull/1276) | porosity with a mask counts the outside as solid | open 2026-12-27 | |
 | bioutils | [#140](https://github.com/biocommons/bioutils/pull/140) | GenBank nucleotide accessions like CP068277 cannot be fetched | open 2026-12-27 | |
 | probeinterface | [#488](https://github.com/SpikeInterface/probeinterface/pull/488) | to_3d() and to_2d() lose contact ids, shanks and annotations | open 2026-12-27 | |
+| MidiTok | [#302](https://github.com/Natooz/MidiTok/pull/302) | augmentation: negative duration offsets lengthen notes, optional offsets crash | open 2026-12-27 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -127,6 +128,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | resqpy | fix/closed-polyline-orientation | b0e9229d (on master 02c6efe7) |
 | SMACT | fix/mutate-to-existing-species | 2a2e932 (on master eec3fb99) |
 | depthcharge | fix/accession-modifications | 2fd7f5b (on main 4e14689) |
+| MidiTok | fix/augmentation-offsets | 14c0f65 (on main a9a4f2c) |
 | propka | fix/folding-profile-window | 5dde9d7 (on master a107984) |
 | dpdata | fix/lammps-image-flags | aaed8ad (on master e229e64) |
 | sigmf-python | fix/ncd-capture-reads | fad892c (on main ccb9635) |
