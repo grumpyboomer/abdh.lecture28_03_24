@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T134400Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,7 +40,7 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
 ## Next actions
 - Check floris #1226 and chemiscope #634 (CI may wait for approval, review). After #1226 is answered: floris fix/integer-thrust (patch in `candidates/`, one line and a test, on develop 80aabb5).
 - Clone the hub with `git clone -c core.longpaths=true ...`: without it the clone in the run folder fails ("Filename too long").
-- Check scikit-robot #1049 (CI, review). After it is answered: the angle functions with a normal vector that is not of unit length (see Prepared).
+- Check scikit-robot #1053 (CI, review). #1049 was merged 2026-12-27 12:44 UTC. Nothing else is prepared there.
 - tespy: publish only after the user allowed it (see Blocked).
 - pyvisa-sim #258: CI was approved and has run, all finished jobs green (one macOS job pending at 12:00 UTC). Wait for the review.
 - Check pyvisa-sim #258 and pyNastran #912 (CI of both waits for a maintainer's approval, `action_required`; review). When #912 is answered: rebase, retest and open pyNastran fix/accel-values (`candidates/pynastran-accel-values.*`).
@@ -92,6 +92,7 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **scikit-robot #1053, fix/oriented-angle-normal-length** (opened 2026-12-27, base main 63d241b, commit 8add16c). The clockwise and counter clockwise angle functions gave wrong angles for normal vectors that are not of unit length (49 instead of 30 degrees). coordinates tests 160 passed, 6 new cases fail without the fix, ruff and flake8 clean, rest of the suite not run.
 - **chemiscope #634, fix/mda-atom-properties** (opened 2026-12-27, base main 5b134e8, commit 8493641). For MDAnalysis atom groups, `extract_properties()` gave (structures, atoms, 3) arrays that `create_input()` refuses, crashed with environments, and `all_atomic_environments()` counted the whole universe. 43 passed in 7 test files; openmm, explore (torch) and headless tests not run; 5 of 7 tests of mda_structures.py fail without the fix; ruff clean. The open #625 (EricBoittier) fixes hetatom and bonds of selections in the same file: both apply together. No AI rule in Contributing.md, AGENTS.md is only about using the package. Text: `candidates/chemiscope-mda-atom-properties.*`.
   - Leads there, by reading only: `ellipsoid_from_tensor()` does not restore the numpy error settings when it raises; `_extract_key_from_ase()` catches IndexError where a dict raises KeyError.
   - How to test: the package needs `python/chemiscope/static/chemiscope-widget.mjs` (git-ignored, built by npm); a placeholder with `export default {};` is enough. PYTHONPATH=python, `python -m unittest discover -p "<file>.py" -s python/tests`; pip install anywidget ipywidgets requests MDAnalysis ase stk rdkit scikit-learn "chemfiles<0.11"; preload rdkit.libs in the shim.
@@ -293,6 +294,8 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
     bracket. dbf min/max rounding is already in open PR #966. Wait for the answer to #980 before proposing more there.
 
 ## Rejected (do not repeat without new evidence)
+- 2026-12-27: signac (contributor agreement must be accepted, only bot updates merged lately), pyomeca (5 fixes of one person open), chgnet and muon (3 to 4 outside fixes open), bitstruct (small, 3 outside PRs open).
+- pyuvdata: has docs/ai_policy.md, not read yet; 4 outside fixes open.
 - 2026-12-27: dymos (its CLAUDE.md tells agents not to run `git commit`), python-snap7 (no AI attribution allowed, so no disclosure), MontePy (agents must not open PRs), scikit-fem (its CLAUDE.md: never push or open pull requests). Too many outside fixes waiting: seisbench, scikit-gstat, eyeD3, hl7apy, mendeleev.
 - Screened 2026-12-27, no AI refusal seen, not searched for bugs: scikit-hep/formulate (0 open, 100% coverage, property tests and an AI review: little to find), lab-cosmo/chemiscope (5 open), inducer/meshpy (compiled).
 - tsam: AGENTS.md wants the intent of a PR written by a person, and no AI-drafted description.

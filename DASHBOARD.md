@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T124401Z. Submitted 86 · Merged 30 · Pending review 54 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-27, run-20261227T134400Z. Submitted 87 · Merged 31 · Pending review 54 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -83,7 +83,8 @@ Updated 2026-12-27, run-20261227T124401Z. Submitted 86 · Merged 30 · Pending r
 | openNCEM | [#98](https://github.com/ercius/openNCEM/pull/98) | MRC/EMD converters: mrc2emd fails with NumPy 2, wrong or swapped pixel sizes | open 2026-12-27 | |
 | pyvisa-sim | [#258](https://github.com/pyvisa/pyvisa-sim/pull/258) | attributes of GPIB and USB sessions wrong, reading a USB manufacturer id fails | open 2026-12-27 | |
 | pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
-| scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | open 2026-12-27 | |
+| scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | **merged** 2026-12-27 12:44 | |
+| scikit-robot | [#1053](https://github.com/iory/scikit-robot/pull/1053) | oriented angles wrong for normal vectors not of unit length | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
@@ -198,6 +199,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | porespy | fix/porosity-mask | 6fc82a2d (on dev f07cc80d) |
 | pyvisa-sim | fix/gpib-usb-attributes | 8d0a028 (on main 935124a) |
 | scikit-robot | fix/sdf-moved-union-and-grid-bounds | ee98332 (on main 38a00ac) |
+| scikit-robot | fix/oriented-angle-normal-length | 8add16c (on main 63d241b) |
 | chemiscope | fix/mda-atom-properties | 8493641 (on main 5b134e8) |
 | floris | fix/load-optimization-exponents | cb39142 (on develop 80aabb5) |
 | pyNastran | fix/matt-card-fields | 24ac24e1f (on main 77fff4e43) |
