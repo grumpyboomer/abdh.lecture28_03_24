@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T144359Z. Submitted 90 · Merged 33 · Pending review 55 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 6
+Updated 2026-12-27, desktop-20261227T153928Z. Submitted 92 · Merged 33 · Pending review 57 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -90,6 +90,8 @@ Updated 2026-12-27, run-20261227T144359Z. Submitted 90 · Merged 33 · Pending r
 | pyhepmc | [#139](https://github.com/scikit-hep/pyhepmc/pull/139) | event graphs: wrong units in tooltips, empty and zero-energy events crash | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
+| tespy | [#1180](https://github.com/oemof/tespy/pull/1180) | viscosity of liquid water used for steam in gas mixtures below 100 °C | open 2026-12-27 | |
+| mapillary_tools | [#997](https://github.com/mapillary/mapillary_tools/pull/997) | GPS points of uploaded CAMM tracks drift away from the video | open 2026-12-27, **Meta CLA check fails: user** | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -97,7 +99,7 @@ Updated 2026-12-27, run-20261227T144359Z. Submitted 90 · Merged 33 · Pending r
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; refnx fix/masked-data1d; pyNastran fix/accel-values; floris fix/integer-thrust.
 
-Needs the user: xgi from_bipartite_graph swaps nodes and hyperedges (`candidates/xgi-from-bipartite-graph.*`; the maintainer wants PR texts in the contributor's own voice). tespy water vapor viscosity (`candidates/tespy-water-vapor-viscosity.*`; auto mode refused the publishing, the user must allow it). nested-pandas repeated indexes (`candidates/nested-pandas-repeated-index.md`; its maintainers refuse unsolicited agent PRs). ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools GPS time drift (`candidates/confirmed-findings.md`; contributors must sign Meta's CLA, which the agent must not do).
+Needs the user: xgi from_bipartite_graph swaps nodes and hyperedges (`candidates/xgi-from-bipartite-graph.*`; the maintainer wants PR texts in the contributor's own voice). nested-pandas repeated indexes (`candidates/nested-pandas-repeated-index.md`; its maintainers refuse unsolicited agent PRs). ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools #997: the CLA check does not find a signed agreement for grumpyboomer.
 
 Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
 collisions, trimesh sweep twist.
@@ -141,6 +143,8 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | SMACT | fix/mutate-to-existing-species | 2a2e932 (on master eec3fb99) |
 | depthcharge | fix/accession-modifications | 2fd7f5b (on main 4e14689) |
 | MidiTok | fix/augmentation-offsets | 14c0f65 (on main a9a4f2c) |
+| tespy | fix/water-vapor-viscosity | on dev 16dbfcec |
+| mapillary_tools | fix-camm-time-drift | 5fba2a6 (on main b02fc3c) |
 | conllu | fix/alias-field-parsers | 3264e60 (on master 725547a) |
 | conllu | fix/zero-metadata | 36e4b40 (on master b44900c) |
 | python-ihm | fix/string-quoting | dffbbc1 (on main caf5917) |

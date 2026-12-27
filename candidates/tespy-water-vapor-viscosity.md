@@ -19,12 +19,12 @@ For humid air (1 % water by mass, 1 bar), I compared with `HAPropsSI` at seven t
 
 If water condenses with `ideal-cond`, the result is a gas viscosity: the condensed water is still counted in the molar fractions, as before, but with the viscosity of vapor.
 
-**Tests:** 10 new cases compare the mixture with its gaseous components and check that the viscosity is continuous at the boiling point; all of them fail without the change. Full test suite on Windows with Python 3.13: 3272 passed, 147 skipped (among them the tests that need REFPROP). `isort` is clean, with warnings that it could not parse ten files with non-ASCII characters here. The documentation was not built.
+**Tests:** 10 new cases compare the mixture with its gaseous components and check that the viscosity is continuous at the boiling point; all of them fail without the change. Full test suite on Windows with Python 3.13: 3360 passed, 147 skipped (among them the tests that need REFPROP). `isort` is clean, with warnings that it could not parse ten files with non-ASCII characters here. The documentation was not built.
 
 - [x] Implement unit tests for the changes
 - [x] Update the documentation (docstring)
 - [ ] For a new feature: Implement an example and a system test (not a new feature)
-- [x] Update the changelog at docs/whats_new/* (the link to this PR is still missing)
+- [x] Update the changelog at docs/whats_new/*
 - [ ] (Optional) update the CITATION.cff file
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.

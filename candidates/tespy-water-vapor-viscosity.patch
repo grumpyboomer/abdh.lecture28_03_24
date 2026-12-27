@@ -1,8 +1,8 @@
-From 6f0206e15a248816b9f88d2f87e1f60f588f7bdb Mon Sep 17 00:00:00 2001
+From f0f176b55a158382cb94f573ffdd426bc317dce2 Mon Sep 17 00:00:00 2001
 From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
-Date: Sun, 27 Dec 2026 14:54:02 +0300
-Subject: [PATCH] Use water vapor viscosity in gas mixtures below the boiling
- point
+Date: Sun, 27 Dec 2026 18:49:37 +0300
+Subject: [PATCH 1/2] Use water vapor viscosity in gas mixtures below the
+ boiling point
 
 The mixing rules ideal and ideal-cond evaluated the viscosity of water at
 the pressure of the mixture. Below the boiling point at that pressure this
@@ -10,13 +10,13 @@ is the viscosity of liquid water, although the water is part of the gas.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- docs/whats_new/v0-12-5.rst                    |  5 +++
+ docs/whats_new/v0-12-5.rst                    |  6 +++
  src/tespy/tools/fluid_properties/mixtures.py  | 16 +++++++-
  .../test_humid_mixtures.py                    | 38 +++++++++++++++++++
- 3 files changed, 57 insertions(+), 2 deletions(-)
+ 3 files changed, 58 insertions(+), 2 deletions(-)
 
 diff --git a/docs/whats_new/v0-12-5.rst b/docs/whats_new/v0-12-5.rst
-index d012d7ca..69d083c4 100644
+index d012d7ca..4f171bdb 100644
 --- a/docs/whats_new/v0-12-5.rst
 +++ b/docs/whats_new/v0-12-5.rst
 @@ -22,6 +22,11 @@ Bug Fixes
@@ -31,6 +31,11 @@ index d012d7ca..69d083c4 100644
  
  Documentation
  #############
+@@ -44,3 +49,4 @@ Contributors
+ - Hemavardhan Juvvi (`@hemavardhanjuvvi <https://github.com/hemavardhanjuvvi>`__)
+ - Asadullah Maliyawala (`@AsadullahMaliyawala <https://github.com/AsadullahMaliyawala>`__)
+ - mekkyz (`@mekkyz <https://github.com/mekkyz>`__)
++- grumpyboomer (`@grumpyboomer <https://github.com/grumpyboomer>`__)
 diff --git a/src/tespy/tools/fluid_properties/mixtures.py b/src/tespy/tools/fluid_properties/mixtures.py
 index e10305aa..953b4165 100644
 --- a/src/tespy/tools/fluid_properties/mixtures.py
@@ -127,6 +132,34 @@ index 98db0027..5b37f4d9 100644
 +    below = viscosity_mix_pT(p, T_sat - 0.01, flue_gas, mixing_rule)
 +    above = viscosity_mix_pT(p, T_sat + 0.01, flue_gas, mixing_rule)
 +    assert below == approx(above, rel=1e-3)
+-- 
+2.45.1.windows.1
+
+
+From ca9d9d5635a3a7c603504bea8f0976c595331d88 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 18:50:07 +0300
+Subject: [PATCH 2/2] Add the pull request to the changelog
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ docs/whats_new/v0-12-5.rst | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/whats_new/v0-12-5.rst b/docs/whats_new/v0-12-5.rst
+index 4f171bdb..fde9eee2 100644
+--- a/docs/whats_new/v0-12-5.rst
++++ b/docs/whats_new/v0-12-5.rst
+@@ -26,7 +26,8 @@ Bug Fixes
+   water vapor for the water in a gas mixture below the boiling point at the
+   pressure of the mixture. Before, the viscosity of liquid water was used, and
+   the pressure drop calculated from :code:`ks` was too high, e.g. for flue gas
+-  below 100 °C.
++  below 100 °C
++  (`PR #1180 <https://github.com/oemof/tespy/pull/1180>`__).
+ 
+ Documentation
+ #############
 -- 
 2.45.1.windows.1
 
