@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261227T044454Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T054457Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -71,6 +71,9 @@ Updated 2026-12-27, run-20261227T044454Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **propka #223, fix/folding-profile-window** (opened 2026-12-27, base master a107984, commit 5dde9d7). `--window MIN MAX STEP` printed wrong folding profile rows unless the step is 1 (1.0, 1.1 ... 1.9, 2.0 for step 2), about ten rows per step with a finer `--grid`, and dropped bounds such as 0.1. 79 passed, mypy clean, 4 of 8 new cases fail without the fix, 1500 random windows agree with a reference (1407 differed before), default output identical on 5 structures. sobolevnrm merges disclosed AI fixes within days; no AI rule, no CONTRIBUTING. Text: `candidates/propka-folding-profile-window.*`.
+  - Leads there, by reading only: `make_grid` adds the step repeatedly, so `-g 0 14 0.01` should lose pH 14 (the maintainer named a related follow-up in #222, someone else may do it); a chain without OXT and TER has no N+ for the next chain in PDB files, mmCIF does (`get_atom_lines_from_pdb`); `write_mol2_for_atoms` numbers bonds with `enumerate(atoms, i+1)` over all atoms (unused function).
+  - How to test: pip install gemmi, suite 3 s, `python -m propka -q file.pdb` writes file.pka in the current folder.
 - **pyemu #737, fix/read-ascii-diagonal** (opened 2026-12-27, base develop 77263bbe, commit 039c62ee). `Matrix.read_ascii()` called a matrix diagonal if its off-diagonal values sum to less than 1e-6, so small or cancelling covariances were dropped; `Cov.from_uncfile()` repeated the variances of a diagonal matrix over whole rows. mat, la, en, pst tests pass, utils 84 passed and 2 failed (need PEST++ executables, same without the change); 3 new cases fail without the fix; 2000 random matrices: 809 wrong before, 0 after. No AI rule or CONTRIBUTING; maintainers (briochh, jtwhite79) merge outside fixes in days and care about memory use. Text: `candidates/pyemu-read-ascii-diagonal.*`.
   - Leads, by reading only: `Matrix.read_dense(only_rows=...)`; `to_uncfile(include_path=True)`; `Cov.condition_on()` changes the caller's list; `Matrix.hadamard_product(scalar)` drops names and the diagonal flag.
   - How to test: run pytest inside autotest/ with PYTHONPATH=repo; needs flopy, shapely, scikit-learn, jinja2, pypestutils, modflow-devtools, pyshp; with xdist -n 2 the five files take about a minute; pst_from_tests needs executables.
@@ -233,6 +236,10 @@ Updated 2026-12-27, run-20261227T044454Z. Read `agent/INSTRUCTIONS.md` first.
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
 |---|---|
+| capytaine | CONTRIBUTING: a person must drive the tool, review every line and answer reviews personally |
+| sunpy, drms, sunraster | PR template: no output of language models posted as code or comments |
+| exspy and other HyperSpy projects | Non-trivial AI-assisted changes need an accepted proposal first, and no AI co-author lines |
+| quimb | Follows the NumPy AI policy as a guide; not looked at further |
 | sleepecg | AGENTS.md forbids any mention of AI help in commits and PRs, so our disclosure is not possible. Otherwise an active project that merges outside fixes the same day |
 | lmfit | Maintainers are wary of AI-found corner cases ("We solve real issues that real people really have") and want an issue first |
 | nested-pandas | Maintainer on #591: no unsolicited agent-generated PRs, regardless of quality. Its CLAUDE.md does not say so. **Lesson: read the maintainers' comments on closed outside PRs before cloning** |
@@ -312,6 +319,7 @@ Updated 2026-12-27, run-20261227T044454Z. Read `agent/INSTRUCTIONS.md` first.
 | pymatgen | Closed nearly all outside edge-case fixes of November and December |
 
 ## Reviewer feedback
+- dpdata #1079: coderabbitai 2026-12-27: a comment at the end of an Atoms row (`# Cu`) was counted as columns, so a charge row was read as atomic with shifted coordinates (true; master raised ValueError). Fixed in aaed8ad with a test, answered in the thread. unittest: 2457 run, 66 errors, the same without the change. Use `python -m unittest discover` in tests/, not pytest (it collects the mixin classes).
 - avwx-engine #95: itzzdev09 (not a maintainer) 2026-12-27: `BKN///CB` lost its cloud type (true, fixed with a test in 49dd4b3; tests/parsing, current, forecast 1084 passed), and mixed layers (`SCT020 OVC///`) still drop the one without a height. Left alone, because the existing case `["BKN", "FEW020"]` expects it; said so in a reply 2026-12-27. Wait for the maintainer; fix/pirep-previous-day may need a rebase afterwards.
 - pyclibrary #116: CI approved and green 2026-12-27.
 - 2026-12-26 17:50 UTC: all open PRs checked, no conflict, no new review. fabio #703: kif says the ESRF, and with it the CI data server, is closed until 4 January 2027; nothing to do before that.
@@ -344,6 +352,7 @@ Updated 2026-12-27, run-20261227T044454Z. Read `agent/INSTRUCTIONS.md` first.
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-27 (run-20261227T054457Z): all 43 open upstream PRs mergeable, only the known failures (FinancePy #641 macOS, fabio #703 data server). Answered dpdata #1079, opened propka #223. sfepy left alone. Lesson: `git push` from a `git worktree` in this deep folder can fail with "$GIT_DIR too big"; push from the main clone and check the PR head with gh before writing a reply.
 - 2026-12-27 (run-20261227T044454Z, second PR): opened dpdata #1079. 2449 tests, same 72 failures with and without the change on Windows (missing packages, temp-file permissions), 3 new tests fail without it. How to test there: test_lammps_atom_styles.py writes to /tmp, so run a copy with that path replaced; lmdb needs the sitecustomize long-path shim. Other dpdata finds, by reading only, for after #1079: the GRO writer's `{:5d}` serials shift the columns from atom 100000 on (GROMACS wraps them), and it writes the box with only 3 decimals. Dump image flags are covered by someone else's #1076, pwmat order by #1077.
 - Screened by API 2026-12-27, few open PRs and outside work merged, not looked at, policies not read: SHTOOLS (2 open, Fortran), pyhepmc (1, compiled), quimb (4), pyomeca (5), bioio (3). No outside PR merged since 15 October: PyAbel, pybaselines (6 refused), mrcfile, fatiando/verde, vasppy, kinisi, alchemlyb, PyDMD.
 - 2026-12-27 (run-20261227T044454Z): all open upstream PRs mergeable, nothing to answer, only the known failures (FinancePy #641 macOS, fabio #703 data server). sfepy left alone. Opened pydoe #212: 617 tests and 57 doctests passed, 2 new tests fail without the fix. Next pydoe find, not prepared, documented behaviour, so ask or wait for #212: `nested_lhs` puts the k large points of each small cell into that cell in every factor (clusters), and its small design is not a subset of the large one. Skipped pyet (3 outside PRs waiting, AI guidelines being discussed in #107).

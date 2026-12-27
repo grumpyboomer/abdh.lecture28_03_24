@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T044454Z. Submitted 72 · Merged 28 · Pending review 42 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-27, run-20261227T054457Z. Submitted 73 · Merged 28 · Pending review 43 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -59,6 +59,7 @@ Updated 2026-12-27, run-20261227T044454Z. Submitted 72 · Merged 28 · Pending r
 | pycollada | [#185](https://github.com/pycollada/pycollada/pull/185) | deleted objects come back after saving; second libraries duplicated | open 2026-12-27 | |
 | pyemu | [#737](https://github.com/pypest/pyemu/pull/737) | covariances lost or smeared when read from ASCII and unc files | open 2026-12-27 | |
 | pydoe | [#212](https://github.com/pydoe/pydoe/pull/212) | slices of sliced_lhs lie in separate cubes, factors almost collinear | open 2026-12-27 | |
+| propka | [#223](https://github.com/jensengroup/propka/pull/223) | `--window` prints wrong rows of the folding profile | open 2026-12-27 | |
 | dpdata | [#1079](https://github.com/deepmodeling/dpdata/pull/1079) | image flags of LAMMPS data files read as spins or coordinates | open 2026-12-27 | |
 | ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | open 2026-12-26 | |
 | pyreadr | [#127](https://github.com/ofajardo/pyreadr/pull/127) | large integers in object columns cannot be written | open 2026-12-26 | |
@@ -118,7 +119,8 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pycollada | fix/save-removed-objects | 7b04e3c (on master 754c556) |
 | pyemu | fix/read-ascii-diagonal | 039c62ee (on develop 77263bbe) |
 | pydoe | fix/sliced-lhs-slices | 09e71a3 (on master 2992eba) |
-| dpdata | fix/lammps-image-flags | d1a89ea (on master e229e64) |
+| propka | fix/folding-profile-window | 5dde9d7 (on master a107984) |
+| dpdata | fix/lammps-image-flags | aaed8ad (on master e229e64) |
 | sigmf-python | fix/ncd-capture-reads | fad892c (on main ccb9635) |
 | python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |
