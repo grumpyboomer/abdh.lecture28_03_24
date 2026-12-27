@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T074356Z. Submitted 76 · Merged 28 · Pending review 46 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-27, run-20261227T074356Z. Submitted 77 · Merged 28 · Pending review 47 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@ Updated 2026-12-27, run-20261227T074356Z. Submitted 76 · Merged 28 · Pending r
 | gmso | [#1025](https://github.com/mosdef-hub/gmso/pull/1025) | Cassandra files: 1-4 scaling lost, mixtures written wrongly or not at all | open 2026-12-27 | |
 | resqpy | [#956](https://github.com/bp/resqpy/pull/956) | orientation, normals and area of closed polylines; Voronoi with north-east axes | open 2026-12-27 | |
 | SMACT | [#696](https://github.com/WMD-group/SMACT/pull/696) | atoms lost when a species is replaced by one already present | open 2026-12-27, bot review answered | |
+| depthcharge | [#114](https://github.com/wfondrie/depthcharge/pull/114) | modification accessions like `[UNIMOD:4]` read as masses | open 2026-12-27 | |
 | propka | [#223](https://github.com/jensengroup/propka/pull/223) | `--window` prints wrong rows of the folding profile | open 2026-12-27 | |
 | dpdata | [#1079](https://github.com/deepmodeling/dpdata/pull/1079) | image flags of LAMMPS data files read as spins or coordinates | open 2026-12-27 | |
 | ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | open 2026-12-26 | |
@@ -125,6 +126,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | gmso | fix/mcf-mixtures-and-scaling | a3017e4 (on main b89b83e) |
 | resqpy | fix/closed-polyline-orientation | b0e9229d (on master 02c6efe7) |
 | SMACT | fix/mutate-to-existing-species | bd094e5 (on master eec3fb99) |
+| depthcharge | fix/accession-modifications | 2fd7f5b (on main 4e14689) |
 | propka | fix/folding-profile-window | 5dde9d7 (on master a107984) |
 | dpdata | fix/lammps-image-flags | aaed8ad (on master e229e64) |
 | sigmf-python | fix/ncd-capture-reads | fad892c (on main ccb9635) |
