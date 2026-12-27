@@ -188,7 +188,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | goatools | fix/one-of-several-namespaces | eae10fa (on main 0fb2e3c) |
 | sncosmo | fix/spectrum-fluxcov-units | 0b35a78 (on master c5685ed) |
 | pyexcel-io | fix/memory-sheet-names | cad04aa (on dev 969fabf) |
-| pyclibrary | fix/pragma-pack | 2b33115 (on main 4b01195) |
+| pyclibrary | fix/pragma-pack | 190f0ea (on main 4b01195) |
 | sasdata | fix/sector-bounds-across-calls | 698b12bc (on master c3fe16f2) |
 | bioutils | fix/genbank-accessions-with-p | 17cc0ca (on main ad45e4e) |
 | probeinterface | fix/keep-identity-in-3d | 3cc4f46 (on main 8338897) |
