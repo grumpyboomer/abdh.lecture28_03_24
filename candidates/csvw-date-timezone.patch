@@ -1,4 +1,4 @@
-From 2339e6ec863e3153f7536a95a1ca5554e5aa125d Mon Sep 17 00:00:00 2001
+From b8a41770fb3fca034683db2b2e247aac30131364 Mon Sep 17 00:00:00 2001
 From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 14:59:37 +0300
 Subject: [PATCH] Keep the timezone of dates when reading and writing with a
@@ -14,10 +14,10 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  2 files changed, 30 insertions(+), 1 deletion(-)
 
 diff --git a/src/csvw/datatypes.py b/src/csvw/datatypes.py
-index b845a93..ceecb2b 100644
+index ba014fc..0c66928 100644
 --- a/src/csvw/datatypes.py
 +++ b/src/csvw/datatypes.py
-@@ -384,8 +384,15 @@ class date(dateTime):  # pylint: disable=invalid-name
+@@ -385,8 +385,15 @@ class date(dateTime):  # pylint: disable=invalid-name
      @staticmethod
      def to_python(v,  # pylint: disable=C0116
                    regex=None, tz_marker=None, pattern=None, fmt=None, **_):
@@ -34,7 +34,7 @@ index b845a93..ceecb2b 100644
  
      @staticmethod
      def to_string(v,   # pylint: disable=C0116,W0221
-@@ -395,6 +402,9 @@ class date(dateTime):  # pylint: disable=invalid-name
+@@ -396,6 +403,9 @@ class date(dateTime):  # pylint: disable=invalid-name
                    fmt=None,
                    **_):
          if pattern:
@@ -45,11 +45,11 @@ index b845a93..ceecb2b 100644
          return dateTime.to_string(v, regex=regex, fmt=fmt, tz_marker=tz_marker, pattern=pattern)
  
 diff --git a/tests/test_datatypes.py b/tests/test_datatypes.py
-index 3637560..3b9ed8c 100644
+index 7ec2319..c171f02 100644
 --- a/tests/test_datatypes.py
 +++ b/tests/test_datatypes.py
-@@ -231,6 +231,25 @@ def test_number():
-     assert t.formatted(decimal.Decimal('-3.1415')) == '3,14-'
+@@ -273,6 +273,25 @@ def test_datetime_format_without_default_locale(monkeypatch):
+     assert t.formatted(t.parse('11:11:11')) == '11:11:11'
  
  
 +@pytest.mark.parametrize(

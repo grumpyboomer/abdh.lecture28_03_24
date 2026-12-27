@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, desktop-20261227T153928Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T164357Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,6 +40,8 @@ Updated 2026-12-27, desktop-20261227T153928Z. Read `agent/INSTRUCTIONS.md` first
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- Check csvw #100 (opened 2026-12-27 by run-20261227T164357Z after #97 merged; 892 passed, 1 known failure). #97 and scikit-robot #1056 are merged.
+- Run 2026-12-27T16:43Z checked all 59 open PRs: nothing to answer. FinancePy #641 macOS failures are a runner shortage; fabio #703 AppVeyor failures are test image downloads failing (ESRF closed until 4 January). Neither needs a change.
 - Check pyhepmc #139 (CI waits for approval, `action_required`; review by afedynitch). After it is answered: savefig (see Prepared).
 - Check floris #1226 and chemiscope #634 (CI may wait for approval, review). After #1226 is answered: floris fix/integer-thrust (patch in `candidates/`, one line and a test, on develop 80aabb5).
 - Clone the hub with `git clone -c core.longpaths=true ...`: without it the clone in the run folder fails ("Filename too long").

@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, desktop-20261227T153928Z. Submitted 92 · Merged 33 · Pending review 57 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-27, run-20261227T164357Z. Submitted 93 · Merged 35 · Pending review 56 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -86,18 +86,19 @@ Updated 2026-12-27, desktop-20261227T153928Z. Submitted 92 · Merged 33 · Pendi
 | pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
 | scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | **merged** 2026-12-27 12:44 | |
 | scikit-robot | [#1053](https://github.com/iory/scikit-robot/pull/1053) | oriented angles wrong for normal vectors not of unit length | **merged** 2026-12-27 14:34 | |
-| scikit-robot | [#1056](https://github.com/iory/scikit-robot/pull/1056) | re-rooting URDFs whose joints have no origin or axis crashes or moves branches | open 2026-12-27 | capsule and box distances (not written yet) |
+| scikit-robot | [#1056](https://github.com/iory/scikit-robot/pull/1056) | re-rooting URDFs whose joints have no origin or axis crashes or moves branches | **merged** 2026-12-27 15:19 | capsule and box distances (not written yet) |
 | pyhepmc | [#139](https://github.com/scikit-hep/pyhepmc/pull/139) | event graphs: wrong units in tooltips, empty and zero-energy events crash | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
 | tespy | [#1180](https://github.com/oemof/tespy/pull/1180) | viscosity of liquid water used for steam in gas mixtures below 100 °C | open 2026-12-27 | |
 | mapillary_tools | [#997](https://github.com/mapillary/mapillary_tools/pull/997) | GPS points of uploaded CAMM tracks drift away from the video | open 2026-12-27, **Meta CLA check fails: user** | |
-| csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
+| csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | **merged** 2026-12-27 15:35 |  |
+| csvw | [#100](https://github.com/cldf/csvw/pull/100) | date formats with a timezone lose or misread the offset | open 2026-12-27 | |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; csvw fix/date-timezone; refnx fix/masked-data1d; pyNastran fix/accel-values; floris fix/integer-thrust.
+Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; refnx fix/masked-data1d; pyNastran fix/accel-values; floris fix/integer-thrust.
 
 Needs the user: xgi from_bipartite_graph swaps nodes and hyperedges (`candidates/xgi-from-bipartite-graph.*`; the maintainer wants PR texts in the contributor's own voice). nested-pandas repeated indexes (`candidates/nested-pandas-repeated-index.md`; its maintainers refuse unsolicited agent PRs). ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools #997: the CLA check does not find a signed agreement for grumpyboomer.
 
@@ -191,7 +192,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | ladybug | fix/wea-leap-year-file | 60918a8 (on master 9dd34dd) |
 | mikeio1d | fix/marker-locations | 296d667 (on main 05d597f) |
 | csvw | fix/float-number-format | 601ed9e (on master 832c47e) |
-| csvw | fix/date-timezone | 2339e6e (on master 832c47e) |
+| csvw | fix/date-timezone | b8a4177 (on master aff16c6) |
 | nexusformat | fix/nxdata-error-propagation | e65b189 (on main fcb2302) |
 | python-osc | fix/reply-four-integers | 7ea5482 (on main 322c31e) |
 | pyHanko | fix/float-exponent | 1b5698f (on master 47f11da) |
