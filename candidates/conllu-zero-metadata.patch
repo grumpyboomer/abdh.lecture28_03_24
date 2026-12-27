@@ -1,0 +1,56 @@
+From 36e4b4026414e3eac7b4fd3ec701d58bb322c294 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 12:57:44 +0300
+Subject: [PATCH] Keep metadata values that are 0 when serializing
+
+A sent_id of 0 was written as '# sent_id', and then dropped as a
+comment without a value when the file was parsed again.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ conllu/serializer.py |  3 ++-
+ tests/test_parser.py | 14 ++++++++++++++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/conllu/serializer.py b/conllu/serializer.py
+index ae9e636..3b434a6 100644
+--- a/conllu/serializer.py
++++ b/conllu/serializer.py
+@@ -51,7 +51,8 @@ def serialize(tokenlist: 'TokenList') -> str:
+ 
+     if tokenlist.metadata:
+         for key, value in tokenlist.metadata.items():
+-            if value:
++            # Zero is a value too, like a sent_id that was set by counting from 0.
++            if value or value == 0:
+                 line = f"# {key} = {value}"
+             else:
+                 line = f"# {key}"
+diff --git a/tests/test_parser.py b/tests/test_parser.py
+index c9330eb..3001621 100644
+--- a/tests/test_parser.py
++++ b/tests/test_parser.py
+@@ -807,6 +807,20 @@ class TestSerialize(unittest.TestCase):
+         tokenlist = parse_token_and_metadata(data)
+         self.assertEqual(serialize(tokenlist), data)
+ 
++    def test_zero_metadata(self):
++        tokenlist = TokenList([Token({"id": 1, "form": "Hej"})])
++        tokenlist.metadata["sent_id"] = 0
++        tokenlist.metadata["score"] = 0.0
++        serialized = serialize(tokenlist)
++        self.assertEqual(serialized, "# sent_id = 0\n# score = 0.0\n1\tHej\n\n")
++        self.assertEqual(parse_token_and_metadata(serialized).metadata, {"sent_id": "0", "score": "0.0"})
++
++    def test_empty_metadata_values(self):
++        tokenlist = TokenList([Token({"id": 1, "form": "Hej"})])
++        tokenlist.metadata["newdoc"] = None
++        tokenlist.metadata["newpar"] = ""
++        self.assertEqual(serialize(tokenlist), "# newdoc\n# newpar\n1\tHej\n\n")
++
+     def test_non_str_metadata(self):
+         data = dedent("""\
+             # line_id = 128
+-- 
+2.45.1.windows.1
+

@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T094356Z. Submitted 80 · Merged 28 · Pending review 50 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-27, run-20261227T094356Z. Submitted 81 · Merged 29 · Pending review 50 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -44,7 +44,7 @@ Updated 2026-12-27, run-20261227T094356Z. Submitted 80 · Merged 28 · Pending r
 | python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open, review answered 2026-12-24 17:10 | |
 | pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | **merged 2026-12-25** | |
 | fabio | [#703](https://github.com/silx-kit/fabio/pull/703) | negative pixels of OXD (TY1) images wrap on reading | open 2026-12-25 | |
-| python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | open 2026-12-25 | |
+| python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | **merged** 2026-12-27 09:31 | |
 | partitura | [#534](https://github.com/CPJKU/partitura/pull/534) | MIDI export with time_sig_change loses time signatures | open 2026-12-25 | fix/score-midi-rests-dynamics, fix/performance-midi-programs |
 | spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | open 2026-12-25 | |
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, CLA signed by the user | |
@@ -78,6 +78,7 @@ Updated 2026-12-27, run-20261227T094356Z. Submitted 80 · Merged 28 · Pending r
 | bioutils | [#140](https://github.com/biocommons/bioutils/pull/140) | GenBank nucleotide accessions like CP068277 cannot be fetched | open 2026-12-27 | |
 | probeinterface | [#488](https://github.com/SpikeInterface/probeinterface/pull/488) | to_3d() and to_2d() lose contact ids, shanks and annotations | open 2026-12-27 | |
 | MidiTok | [#302](https://github.com/Natooz/MidiTok/pull/302) | augmentation: negative duration offsets lengthen notes, optional offsets crash | open 2026-12-27 | |
+| conllu | [#174](https://github.com/EmilStenstrom/conllu/pull/174) | metadata values of 0 are lost | open 2026-12-27 | |
 | python-ihm | [#216](https://github.com/ihmwg/python-ihm/pull/216) | mmCIF strings with quotes, backslashes, tabs or a leading # written wrongly | open 2026-12-27 | |
 | openNCEM | [#98](https://github.com/ercius/openNCEM/pull/98) | MRC/EMD converters: mrc2emd fails with NumPy 2, wrong or swapped pixel sizes | open 2026-12-27 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
@@ -131,6 +132,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | SMACT | fix/mutate-to-existing-species | 2a2e932 (on master eec3fb99) |
 | depthcharge | fix/accession-modifications | 2fd7f5b (on main 4e14689) |
 | MidiTok | fix/augmentation-offsets | 14c0f65 (on main a9a4f2c) |
+| conllu | fix/zero-metadata | 36e4b40 (on master b44900c) |
 | python-ihm | fix/string-quoting | dffbbc1 (on main caf5917) |
 | openNCEM | fix/mrc-emd-pixel-sizes | 4300dec (on main 8f4827a) |
 | propka | fix/folding-profile-window | 5dde9d7 (on master a107984) |
