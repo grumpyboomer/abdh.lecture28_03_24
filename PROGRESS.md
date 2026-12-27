@@ -38,7 +38,7 @@ Updated 2026-12-27, run-20261227T084356Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Next actions
 - Check openNCEM #98 (CI, review). Screened with it, no AI rule seen, not searched for bugs: ihmwg/python-ihm (0 open, mmCIF reader and writer, merges aozalevsky's fixes in a day; best next candidate), Deltares/pyflwdir (numba, wants proposals discussed on an issue first). By numbers only: sleap-io (4 open), brainglobe-utils (3), opendrift (3), evo (refused 10), nexpy and scikit-robot (0 open).
-- Check MidiTok #302 (CI, review).
+- Check MidiTok #302 (CI, review). Its Read the Docs check fails for a reason outside the change: #298 and #300 fail too, #301 (tokenizers < 1.0) passes. The tests of #302 and openNCEM #98 wait for a maintainer's approval (`action_required`).
 - Screened 2026-12-27 (run-20261227T084356Z), outside PRs merged since 15 October, short queues, not looked at, policies not read: scikit-fmm (6 merged, compiled), pyepics, ecmwf/earthkit-data (6 open), anise (Rust), pybedtools and pdbfixer (9 to 11 open). MHKiT-Python: almost only its own team, closed the last outside PR.
 - Check depthcharge #114 (CI, review) and SMACT #696 (does coderabbitai or KingaMas answer?).
 - Screened 2026-12-27 (run-20261227T074356Z), few open PRs and outside work merged, not looked at, policies not read: CederGroupHub/chgnet (4 outside fixes open, torch), scverse/muon (3 fixes of one person open), SciTools/iris-grib (probably the SciTools CLA), tskit-dev/pyslim, xESMF (needs ESMF), pastastore (same group as pastas), SMTG-Bham/doped (same group as ShakeNBreak). bioio closed four outside fixes on 2026-12-03; pyspedas has many outside fixes open.
