@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T174357Z. Submitted 94 · Merged 37 · Pending review 55 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-27, run-20261227T174357Z. Submitted 95 · Merged 37 · Pending review 56 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -97,6 +97,7 @@ Updated 2026-12-27, run-20261227T174357Z. Submitted 94 · Merged 37 · Pending r
 | csvw | [#100](https://github.com/cldf/csvw/pull/100) | date formats with a timezone lose or misread the offset | open 2026-12-27 | |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
+| xtgeo | [#1959](https://github.com/equinor/xtgeo/pull/1959) | RMS attribute files with 20+ attributes cannot be read; missing values written as 999.0 or crash | open 2026-12-27 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; refnx fix/masked-data1d; pyNastran fix/accel-values; floris fix/integer-thrust.
@@ -111,6 +112,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 ## Commits on the forks
 | Repository | Branch | Commit |
 |---|---|---|
+| xtgeo | fix/rms-attr-export-import | c42e00a (on main 4feddf9) |
 | berserk | fix/game-phases | 045d9d5a92 |
 | berserk | fix/offsets | 4907832e76 |
 | berserk | fix/pgn-stream | c9d4c15c9c |
