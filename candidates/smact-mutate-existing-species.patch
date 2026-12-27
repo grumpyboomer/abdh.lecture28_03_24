@@ -1,0 +1,158 @@
+From 338b5488af43f1d72ce600662cdb579435c8626d Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 09:59:40 +0300
+Subject: [PATCH] fix(structure_prediction): keep all sites when a species is
+ already present
+
+Replacing a species with one that the structure already contains
+overwrote the sites of the latter, so atoms were lost.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ smact/structure_prediction/mutation.py | 52 ++++++++++++++++----------
+ smact/tests/test_structure.py          | 45 ++++++++++++++++++++++
+ 2 files changed, 77 insertions(+), 20 deletions(-)
+
+diff --git a/smact/structure_prediction/mutation.py b/smact/structure_prediction/mutation.py
+index 7ef2d3b9..50f5d1fe 100644
+--- a/smact/structure_prediction/mutation.py
++++ b/smact/structure_prediction/mutation.py
+@@ -5,6 +5,8 @@ from __future__ import annotations
+ import itertools
+ import json
+ from copy import deepcopy
++from functools import reduce
++from math import gcd
+ from operator import itemgetter
+ from pathlib import Path
+ from typing import TYPE_CHECKING
+@@ -213,6 +215,34 @@ class CationMutator:
+ 
+         return self.lambda_tab.loc[species]
+ 
++    @staticmethod
++    def _relabel_sites(structure: SmactStructure, new_labels: dict[str, str]) -> None:
++        """
++        Relabel the sites of a structure whose species have been replaced, in place.
++
++        If a new species was already in the structure, its entries are
++        merged, so that no sites are lost.
++
++        Args:
++            structure (SmactStructure): The structure, with ``species`` already updated.
++            new_labels (dict): The new species string for each replaced species string.
++
++        """
++        stoics: dict[tuple[str, int], int] = {}
++        for ele, charge, stoic in structure.species:
++            stoics[ele, charge] = stoics.get((ele, charge), 0) + stoic
++        # Merging can introduce a common factor, e.g. CaSrTi2O6 -> Sr2Ti2O6
++        hcf = reduce(gcd, stoics.values()) if len(stoics) < len(structure.species) else 1
++        structure.species = [
++            (ele, charge, stoic // hcf)
++            for (ele, charge), stoic in sorted(stoics.items(), key=lambda s: (s[0][0], -s[0][1]))
++        ]
++
++        sites: dict[str, list[list[float]]] = {}
++        for spec, coords in structure.sites.items():
++            sites.setdefault(new_labels.get(spec, spec), []).extend(coords)
++        structure.sites = {spec: sites[spec] for spec in structure.get_spec_strs()}
++
+     @staticmethod
+     def _mutate_structure(
+         structure: SmactStructure,
+@@ -262,15 +292,7 @@ class CationMutator:
+             msg = "New structure is not charge neutral."
+             raise ValueError(msg)
+ 
+-        # Sort species again
+-        struct_buff.species.sort(key=lambda s: s[1], reverse=True)
+-        struct_buff.species.sort(key=lambda s: s[0])
+-
+-        # Replace sites
+-        struct_buff.sites[final_species] = struct_buff.sites.pop(init_species)
+-        # And sort
+-        species_strs = struct_buff._format_style("{ele}{charge}{sign}").split(" ")
+-        struct_buff.sites = {spec: struct_buff.sites[spec] for spec in species_strs}
++        CationMutator._relabel_sites(struct_buff, {init_species: final_species})
+ 
+         return struct_buff
+ 
+@@ -324,17 +346,7 @@ class CationMutator:
+             msg = "New structure is not charge neutral"
+             raise ValueError(msg)
+ 
+-        # Sort species again
+-        struct_buff.species.sort(key=lambda s: s[1], reverse=True)
+-        struct_buff.species.sort(key=lambda s: s[0])
+-
+-        # Replace sites
+-        for i in range(n):
+-            struct_buff.sites[final_species[i]] = struct_buff.sites.pop(init_species[i])
+-
+-        # And sort
+-        species_strs = struct_buff._format_style("{ele}{charge}{sign}").split(" ")
+-        struct_buff.sites = {spec: struct_buff.sites[spec] for spec in species_strs}
++        CationMutator._relabel_sites(struct_buff, dict(zip(init_species, final_species, strict=True)))
+ 
+         return struct_buff
+ 
+diff --git a/smact/tests/test_structure.py b/smact/tests/test_structure.py
+index 5a0bf723..1aa7b3b6 100644
+--- a/smact/tests/test_structure.py
++++ b/smact/tests/test_structure.py
+@@ -969,6 +969,51 @@ def test_nary_mutate_structure_not_neutral():
+         CationMutator._nary_mutate_structure(CaTiO3, ["Ca2+"], ["Na1+"])
+ 
+ 
++@pytest.fixture
++def ca_sr_titanate():
++    """A cell of CaSrTi2O6, with two different 2+ species."""
++    return SmactStructure(
++        [("Ca", 2, 1), ("Sr", 2, 1), ("Ti", 4, 2), ("O", -2, 6)],
++        np.diag([4.0, 4.0, 8.0]),
++        {
++            "Ca2+": [[0.0, 0.0, 0.0]],
++            "Sr2+": [[0.0, 0.0, 4.0]],
++            "Ti4+": [[2.0, 2.0, 2.0], [2.0, 2.0, 6.0]],
++            "O2-": [[2.0, 2.0, z] for z in (0.0, 4.0)] + [[x, 2.0 - x, z] for x in (0.0, 2.0) for z in (2.0, 6.0)],
++        },
++    )
++
++
++def test_mutate_to_species_already_present(ca_sr_titanate):
++    mutated = CationMutator._mutate_structure(ca_sr_titanate, "Ca2+", "Sr2+")
++    assert mutated.species == [("O", -2, 3), ("Sr", 2, 1), ("Ti", 4, 1)]
++    assert mutated.sites["Sr2+"] == [[0.0, 0.0, 0.0], [0.0, 0.0, 4.0]]
++    assert mutated.reduced_formula() == "SrTiO3"
++    # The original must not change
++    assert ca_sr_titanate.sites["Sr2+"] == [[0.0, 0.0, 4.0]]
++
++
++@pytest.mark.parametrize(
++    ("final_species", "expected"),
++    [
++        (["Sr2+", "Ca2+"], {"Sr2+": [[0.0, 0.0, 0.0]], "Ca2+": [[0.0, 0.0, 4.0]]}),
++        (["Sr2+", "Ba2+"], {"Sr2+": [[0.0, 0.0, 0.0]], "Ba2+": [[0.0, 0.0, 4.0]]}),
++        (["Ba2+", "Ba2+"], {"Ba2+": [[0.0, 0.0, 0.0], [0.0, 0.0, 4.0]]}),
++    ],
++)
++def test_nary_mutate_overlapping_species(ca_sr_titanate, final_species, expected):
++    mutated = CationMutator._nary_mutate_structure(ca_sr_titanate, ["Ca2+", "Sr2+"], final_species)
++    assert {spec: coords for spec, coords in mutated.sites.items() if spec not in ("Ti4+", "O2-")} == expected
++    assert mutated.get_spec_strs() == list(mutated.sites)
++
++
++def test_unary_substitute_keeps_all_sites(cation_mutator_data, ca_sr_titanate):
++    results = list(cation_mutator_data["default_mutator"].unary_substitute(ca_sr_titanate, thresh=1e-3))
++    assert ("Ca2+", "Sr2+") in [(old_spec, new_spec) for _, _, old_spec, new_spec in results]
++    for struct, *_ in results:
++        assert sum(len(coords) for coords in struct.sites.values()) == 10
++
++
+ def test_unary_substitute(cation_mutator_data):
+     default_mutator = cation_mutator_data["default_mutator"]
+     ca_file = os.path.join(files_dir, "CaTiO3.txt")
+-- 
+2.45.1.windows.1
+
