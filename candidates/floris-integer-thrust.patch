@@ -1,0 +1,52 @@
+From f295fe24d71ddee46ec36fa2a15094c748cd3fa1 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 15:57:15 +0300
+Subject: [PATCH] Keep thrust coefficients when thrust is given as integers
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ floris/turbine_library/turbine_utilities.py |  2 +-
+ tests/turbine_utilities_unit_test.py        | 17 +++++++++++++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/floris/turbine_library/turbine_utilities.py b/floris/turbine_library/turbine_utilities.py
+index 2cff055..b2dbae9 100644
+--- a/floris/turbine_library/turbine_utilities.py
++++ b/floris/turbine_library/turbine_utilities.py
+@@ -129,7 +129,7 @@ def build_cosine_loss_turbine_dict(
+            )
+ 
+         validity_mask = (T != 0) | (u != 0)
+-        Ct = np.zeros_like(T)
++        Ct = np.zeros_like(T, dtype=float)
+ 
+         Ct[validity_mask] = (T[validity_mask]*1000)/\
+                             (0.5*ref_air_density*A*u[validity_mask]**2)
+diff --git a/tests/turbine_utilities_unit_test.py b/tests/turbine_utilities_unit_test.py
+index 44a8297..01ab1a5 100644
+--- a/tests/turbine_utilities_unit_test.py
++++ b/tests/turbine_utilities_unit_test.py
+@@ -121,3 +121,20 @@ def test_check_smooth_power_curve():
+     assert not check_smooth_power_curve(p4)
+     assert check_smooth_power_curve(p5)
+     assert not check_smooth_power_curve(p6)
++
++
++def test_build_turbine_dict_integer_thrust():
++    # Thrust given in whole kN must give the same thrust coefficients as floats
++    wind_speed = [0, 5, 8, 10, 15]
++    power = [0, 400, 1700, 3400, 5000]
++    thrust = [0, 190, 480, 740, 400]
++
++    thrust_coefficients = [
++        build_cosine_loss_turbine_dict(
++            {"wind_speed": wind_speed, "power": power, "thrust": t}, "test_turbine"
++        )["power_thrust_table"]["thrust_coefficient"]
++        for t in (thrust, [float(t) for t in thrust])
++    ]
++
++    assert np.allclose(thrust_coefficients[0], thrust_coefficients[1])
++    assert max(thrust_coefficients[0]) > 0.9
+-- 
+2.45.1.windows.1
+

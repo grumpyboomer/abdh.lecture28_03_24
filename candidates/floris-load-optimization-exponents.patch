@@ -1,0 +1,137 @@
+From cb39142ffa441b1c248c85bd980e2dde7e490995 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 15:56:31 +0300
+Subject: [PATCH] Use the VOC exponents in optimize_power_setpoints
+
+The loop over the derating levels called compute_net_revenue without
+exp_ws_std and exp_thrust, so candidates were rated with exponents of 1
+and compared with a starting value computed with the requested ones.
+
+Also fix the default initial setpoints, which raised an AttributeError
+and had one column instead of one per turbine.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../load_optimization/load_optimization.py    |  6 +-
+ tests/load_optimization_test.py               | 79 +++++++++++++++++++
+ 2 files changed, 83 insertions(+), 2 deletions(-)
+
+diff --git a/floris/optimization/load_optimization/load_optimization.py b/floris/optimization/load_optimization/load_optimization.py
+index e4979ae..db76c95 100644
+--- a/floris/optimization/load_optimization/load_optimization.py
++++ b/floris/optimization/load_optimization/load_optimization.py
+@@ -481,8 +481,8 @@ def optimize_power_setpoints(
+ 
+     # If initial set point not provided, set to rated (assumed max) power
+     if power_setpoint_initial is None:
+-        max_power = fmodel.core.farm.turbine_map[0].power_thrust_table["power"].max() * 1000.0
+-        power_setpoint_initial = np.tile(max_power, (fmodel.n_findex, 1))
++        max_power = np.max(fmodel.core.farm.turbine_map[0].power_thrust_table["power"]) * 1000.0
++        power_setpoint_initial = np.full((fmodel.n_findex, fmodel.n_turbines), max_power)
+ 
+     # Initialize the test power setpoints
+     power_setpoint_test = power_setpoint_initial.copy()
+@@ -524,6 +524,8 @@ def optimize_power_setpoints(
+                 ambient_lti=ambient_lti,
+                 wake_slope=wake_slope,
+                 max_dist_D=max_dist_D,
++                exp_ws_std=exp_ws_std,
++                exp_thrust=exp_thrust,
+             )
+ 
+             # Get a map of where test_net_revenue is greater than net_revenue
+diff --git a/tests/load_optimization_test.py b/tests/load_optimization_test.py
+index 268de45..9fa7a72 100644
+--- a/tests/load_optimization_test.py
++++ b/tests/load_optimization_test.py
+@@ -1,4 +1,5 @@
+ import numpy as np
++import pytest
+ 
+ from floris import (
+     FlorisModel,
+@@ -148,3 +149,81 @@ def test_find_A_to_satisfy_target_VOC_per_MW():
+     farm_voc = compute_farm_voc(fmodel, A, ambient_lti)
+ 
+     assert np.allclose(1e6 * farm_voc.sum() / farm_power.sum(), target_VOC_per_MW_findex, atol=1e-4)
++
++
++def _get_derating_fmodel():
++    # Three aligned turbines, with two different values of electricity
++    fmodel = FlorisModel(configuration="defaults")
++    fmodel.set(
++        layout_x=[0.0, 630.0, 1260.0],
++        layout_y=[0.0, 0.0, 0.0],
++        wind_data=TimeSeries(
++            wind_directions=np.array([270.0, 270.0]),
++            wind_speeds=8.0,
++            turbulence_intensities=0.06,
++            values=np.array([1.0, 0.4]),
++        ),
++    )
++    fmodel.set_operation_model("simple-derating")
++    fmodel.run()
++    return fmodel
++
++
++@pytest.mark.parametrize("exp_ws_std, exp_thrust", [(1.0, 1.0), (2.0, 1.0), (1.0, 1.2)])
++def test_optimize_power_setpoints_exponents(exp_ws_std, exp_thrust):
++    # The net revenue returned must be that of the returned setpoints, for any exponents
++    fmodel = _get_derating_fmodel()
++    ambient_lti = np.array([0.1, 0.1])
++    voc_args = {"exp_ws_std": exp_ws_std, "exp_thrust": exp_thrust}
++    A = find_A_to_satisfy_rev_voc_ratio(fmodel, 1.5, ambient_lti, **voc_args)
++
++    power_setpoint_initial = np.full((2, 3), 5e6)
++    fmodel.set(power_setpoints=power_setpoint_initial)
++    fmodel.run()
++    net_revenue_initial = compute_net_revenue(fmodel, A, ambient_lti, **voc_args)
++
++    power_setpoints, net_revenue = optimize_power_setpoints(
++        fmodel,
++        A,
++        ambient_lti,
++        power_setpoint_initial=power_setpoint_initial,
++        power_setpoint_levels=np.linspace(2e6, 0.5e6, 4),
++        **voc_args,
++    )
++
++    fmodel.set(power_setpoints=power_setpoints)
++    fmodel.run()
++    np.testing.assert_allclose(
++        net_revenue, compute_net_revenue(fmodel, A, ambient_lti, **voc_args)
++    )
++    assert (net_revenue >= net_revenue_initial).all()
++
++    # Derating pays off where the value of electricity is low
++    assert net_revenue[1] > net_revenue_initial[1]
++
++
++def test_optimize_power_setpoints_default_initial():
++    # Without initial setpoints, all turbines start from the rated power
++    ambient_lti = np.array([0.1, 0.1])
++    power_setpoint_levels = np.linspace(2e6, 0.5e6, 4)
++
++    fmodel = _get_derating_fmodel()
++    A = find_A_to_satisfy_rev_voc_ratio(fmodel, 1.5, ambient_lti)
++    rated_power = 1000.0 * np.max(
++        fmodel.core.farm.turbine_map[0].power_thrust_table["power"]
++    )
++
++    power_setpoints, net_revenue = optimize_power_setpoints(
++        fmodel, A, ambient_lti, power_setpoint_levels=power_setpoint_levels
++    )
++    power_setpoints_base, net_revenue_base = optimize_power_setpoints(
++        fmodel,
++        A,
++        ambient_lti,
++        power_setpoint_initial=np.full((2, 3), rated_power),
++        power_setpoint_levels=power_setpoint_levels,
++    )
++
++    assert power_setpoints.shape == (2, 3)
++    np.testing.assert_allclose(power_setpoints, power_setpoints_base)
++    np.testing.assert_allclose(net_revenue, net_revenue_base)
+-- 
+2.45.1.windows.1
+

@@ -80,6 +80,7 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
+- chemiscope (run-20261227T124401Z, base main 5b134e8): `_mda.py`, extract_properties() gives values that create_input() refuses, crashes with environments, and all_atomic_environments() counts the whole universe. Open #625 fixes hetatom and bonds of selections there: leave those alone.
 - Screened 2026-12-27: PySP2 has an AI policy since 17 December (comments must be written by a person), rejected. pastastore: nearly only its own maintainer. pyepics: one outside PR waiting, needs EPICS. structuretoolkit: own team.
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
@@ -90,9 +91,9 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
-- **floris, fix/load-optimization-exponents** (2026-12-27, base develop 80aabb5, being tested, not published yet). `optimize_power_setpoints()` ignored exp_ws_std and exp_thrust inside its loop, so candidates were compared with another cost function; the default initial setpoints crashed. 3 of 4 new cases fail without the fix.
-  - Next there, after the first one is answered (reproduced): `build_cosine_loss_turbine_dict()` with integer `thrust` values gives a thrust coefficient of 0 everywhere (`np.zeros_like(T)` keeps the integer type; `p` uses dtype=float).
-  - How to test: `pip install --no-deps -e .` (it needs its metadata), plus numpy scipy pandas matplotlib attrs pyyaml numexpr shapely coloredlogs pathos; the sitecustomize shim must also preload shapely.libs/*.dll.
+- **floris #1226, fix/load-optimization-exponents** (opened 2026-12-27, base develop 80aabb5, commit cb39142). `optimize_power_setpoints()` ignored exp_ws_std and exp_thrust inside its loop, so candidates were compared with another cost function (reported a profit of 984858 for setpoints that lose 179804); the default initial setpoints crashed. 302 passed, 2 failed (test_v3_to_v4_convert, test_set_multidim, the same without the change); 3 of 4 new cases fail without the fix; ruff and isort clean. No AI rule; misi9170 and rafmudaf review disclosed AI fixes kindly, within days to weeks. Text: `candidates/floris-load-optimization-exponents.*`.
+  - Next there, after #1226 is answered (ready, fix/integer-thrust, patch `candidates/floris-integer-thrust.patch`, not pushed; its test fails without the fix): `build_cosine_loss_turbine_dict()` with integer `thrust` values gives a thrust coefficient of 0 everywhere (`np.zeros_like(T)` keeps the integer type; `p` uses dtype=float).
+  - How to test: `pip install --no-deps -e .` (it needs its metadata), plus numpy scipy pandas matplotlib attrs pyyaml numexpr shapely coloredlogs pathos; the sitecustomize shim must also preload shapely.libs/*.dll. Two halves of 2 to 3 minutes: reg_tests with the parallel, layout and yaw optimization tests, and the rest.
 - **scikit-robot #1049, fix/sdf-moved-union-and-grid-bounds** (opened 2026-12-27, base main 38a00ac, commit ee98332). `UnionSDF.surface_points()` applied the pose of a moved union twice and lost its points (0 of 1000 after 1 m); `GridSDF.is_out_of_bounds()` counted points up to one cell outside as inside. test_sdf 26, collision 10 and planner 60 passed (56 skipped), rest of the suite not run; both new tests fail without the fix; ruff and flake8 clean. No AI rule found; iory merges outside fixes, often the same day. Text: `candidates/scikit-robot-sdf-moved-union.*`.
   - Also reproduced there, not fixed: `counter_clockwise_angle_between_vectors` and the clockwise one give a wrong angle for a normal vector that is not of unit length. By comparison with SciPy the other rotation functions of coordinates/math.py are correct (300 random and 60 special rotations).
   - **Before running its tests set SKROBOT_CACHE_DIR to a run folder**: test_sdf.py deletes the `sdf` folder of the user's cache otherwise.
@@ -288,8 +289,8 @@ Updated 2026-12-27, run-20261227T124401Z. Read `agent/INSTRUCTIONS.md` first.
     bracket. dbf min/max rounding is already in open PR #966. Wait for the answer to #980 before proposing more there.
 
 ## Rejected (do not repeat without new evidence)
-- 2026-12-27: dymos (its CLAUDE.md tells agents not to run `git commit`), python-snap7 (no AI attribution allowed, so no disclosure), MontePy (agents must not open PRs). Too many outside fixes waiting: seisbench, scikit-gstat, eyeD3, hl7apy, mendeleev.
-- Screened 2026-12-27, no AI refusal seen, not searched for bugs: scikit-fem (4 open, mostly its own maintainer), scikit-hep/formulate (0 open, AGENTS.md for agents, own maintainer), lab-cosmo/chemiscope (5 open), inducer/meshpy (compiled).
+- 2026-12-27: dymos (its CLAUDE.md tells agents not to run `git commit`), python-snap7 (no AI attribution allowed, so no disclosure), MontePy (agents must not open PRs), scikit-fem (its CLAUDE.md: never push or open pull requests). Too many outside fixes waiting: seisbench, scikit-gstat, eyeD3, hl7apy, mendeleev.
+- Screened 2026-12-27, no AI refusal seen, not searched for bugs: scikit-hep/formulate (0 open, 100% coverage, property tests and an AI review: little to find), lab-cosmo/chemiscope (5 open), inducer/meshpy (compiled).
 - tsam: AGENTS.md wants the intent of a PR written by a person, and no AI-drafted description.
 - yadg: CONTRIBUTING forbids any use of LLMs. erddapy: closes nearly all outside PRs, the maintainer fixes things himself. sunraster, monty, geocube, svgpathtools, welly, galvani, moderngl-window: no outside merges lately.
 | Finding | Reason |
