@@ -1,3 +1,23 @@
+From ee98332daeb40704cd364cabcaf0fcdc73d20703 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 15:07:52 +0300
+Subject: [PATCH] Fix surface points of a moved UnionSDF and the bounds of
+ GridSDF
+
+UnionSDF._surface_points passed points in the frame of the union to
+on_surface, which expects world coordinates. After moving the union its
+pose was applied twice and most or all points were dropped.
+
+GridSDF.is_out_of_bounds compared with the number of grid points instead
+of the last one, so points up to one cell outside were in bounds although
+their signed distance is the fill value.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ skrobot/sdf/signed_distance_function.py | 12 +++++++----
+ tests/skrobot_tests/test_sdf.py         | 28 +++++++++++++++++++++++++
+ 2 files changed, 36 insertions(+), 4 deletions(-)
+
 diff --git a/skrobot/sdf/signed_distance_function.py b/skrobot/sdf/signed_distance_function.py
 index 19b36b4..d05e4f1 100644
 --- a/skrobot/sdf/signed_distance_function.py
@@ -78,3 +98,6 @@ index aca6c0e..829ff0d 100644
      def test_union_sdf_from_robot_model(self):
          here_full_filepath = os.path.join(os.getcwd(), __file__)
          here_full_dirpath = os.path.dirname(here_full_filepath)
+-- 
+2.45.1.windows.1
+

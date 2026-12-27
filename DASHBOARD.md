@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T114357Z. Submitted 83 · Merged 30 · Pending review 51 · Closed 2 · Ready, waiting 11 · Discuss first 6 · Needs the user 5
+Updated 2026-12-27, run-20261227T114357Z. Submitted 84 · Merged 30 · Pending review 52 · Closed 2 · Ready, waiting 11 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -83,6 +83,7 @@ Updated 2026-12-27, run-20261227T114357Z. Submitted 83 · Merged 30 · Pending r
 | openNCEM | [#98](https://github.com/ercius/openNCEM/pull/98) | MRC/EMD converters: mrc2emd fails with NumPy 2, wrong or swapped pixel sizes | open 2026-12-27 | |
 | pyvisa-sim | [#258](https://github.com/pyvisa/pyvisa-sim/pull/258) | attributes of GPIB and USB sessions wrong, reading a USB manufacturer id fails | open 2026-12-27 | |
 | pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
+| scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | open 2026-12-27 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -194,5 +195,6 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | probeinterface | fix/keep-identity-in-3d | 3cc4f46 (on main 8338897) |
 | porespy | fix/porosity-mask | 6fc82a2d (on dev f07cc80d) |
 | pyvisa-sim | fix/gpib-usb-attributes | 8d0a028 (on main 935124a) |
+| scikit-robot | fix/sdf-moved-union-and-grid-bounds | ee98332 (on main 38a00ac) |
 | pyNastran | fix/matt-card-fields | 24ac24e1f (on main 77fff4e43) |
 | pyNastran | fix/accel-values | a0e2f07b2 (on main 77fff4e43), waits for #912 |
