@@ -15,6 +15,8 @@ Updated 2026-12-27, run-20261227T144359Z. Read `agent/INSTRUCTIONS.md` first.
 - scikit-rf #1542 (someone else's) edits the same reader. If it is merged first, ours may need a rebase.
 
 ## Only the user can do
+- **xgi: from_bipartite_graph() swaps nodes and hyperedges** (`candidates/xgi-from-bipartite-graph.*`, tested on dev e218543, 493 passed, nothing submitted, no fork). The maintainer asked on #747 for PR texts and comments in the contributor's own voice, so do not open or comment as an agent.
+  - Also reproduced there, not fixed: `to_hypergraph(<incidence matrix>)` returns None (missing `return`); `uniform_stochastic_block_model()` raises TypeError if a probability is 1; `node_swap()` loses edge attributes and treats order=0 as all orders; `from_hif_dict()` loses the metadata of simplicial complexes; `from_incidence_matrix()` drops nodes without edges; `uniform_configuration_model()` changes the caller's degrees. By reading only: `shuffle_hyperedges()` compares tuples with sets, so its check for existing edges never works; `sunflower(l, c, m)` never ends if m equals c.
 - **nested-pandas: repeated indexes merge nested rows** (`candidates/nested-pandas-repeated-index.*`, tested, nothing submitted). The maintainers refuse unsolicited agent PRs and want the approach agreed on an issue first (#591). Do not open or comment as an agent. An unused fork exists under grumpyboomer.
 - ladybug #680: the user signed the CLA on 2026-12-25 (license/cla is green). It waits for review.
 - **pydicom: multi-line text with Korean/Chinese code extensions** (`candidates/pydicom-multiline-escape.patch` and `.md`,
@@ -302,6 +304,8 @@ Updated 2026-12-27, run-20261227T144359Z. Read `agent/INSTRUCTIONS.md` first.
     bracket. dbf min/max rounding is already in open PR #966. Wait for the answer to #980 before proposing more there.
 
 ## Rejected (do not repeat without new evidence)
+- xgi: PR texts must be in the contributor's own voice (#747, #749), see "Only the user can do". **Lesson: search the maintainers' comments for "AI" before cloning, not after the fix is ready.**
+- Screened 2026-12-27 (run-20261227T144359Z), many outside fixes waiting or refused: pyvista, pymeasure, bumps, matminer, hdmf, pynwb, elephant, spacepy, openfe, gufe, highdicom, pingouin, rioxarray, pynetdicom, deid, pygeofilter, pycsw, GSTools, NeuroKit (13), Pynite (refused 11), cclib (refused 29), python-control. Nearly only own team: pyensembl, dataretrieval, gempy, easyunfold, oddt, abTEM. Few open and outside work merged, policies not read: tlambert03/nd2, pycompression/xopen, OpenFreeEnergy/kartograf, rasterstats, sunkit-image (SunPy policy), brahe (Rust), geopython/pygeometa.
 - 2026-12-27: signac (contributor agreement must be accepted, only bot updates merged lately), pyomeca (5 fixes of one person open), chgnet and muon (3 to 4 outside fixes open), bitstruct (small, 3 outside PRs open).
 - pyuvdata: docs/ai_policy.md closes PRs of autonomous agents.
 - 2026-12-27: dymos (its CLAUDE.md tells agents not to run `git commit`), python-snap7 (no AI attribution allowed, so no disclosure), MontePy (agents must not open PRs), scikit-fem (its CLAUDE.md: never push or open pull requests). Too many outside fixes waiting: seisbench, scikit-gstat, eyeD3, hl7apy, mendeleev.

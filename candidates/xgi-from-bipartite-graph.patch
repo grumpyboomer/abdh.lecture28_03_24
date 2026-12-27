@@ -1,0 +1,85 @@
+From be0402ac4d8bfaa0238e8b90224fe7e540109463 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 17:59:03 +0300
+Subject: [PATCH] Fix from_bipartite_graph for graphs whose hyperedges were
+ added first
+
+Nodes and hyperedges were swapped, because NetworkX gives undirected
+edges in the order in which their nodes were added. Hyperedges without
+nodes are kept now, too.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tests/convert/test_bipartite_graph.py | 28 +++++++++++++++++++++++++++
+ xgi/convert/bipartite_graph.py        | 13 +++++++++++--
+ 2 files changed, 39 insertions(+), 2 deletions(-)
+
+diff --git a/tests/convert/test_bipartite_graph.py b/tests/convert/test_bipartite_graph.py
+index a716fae..c7f2555 100644
+--- a/tests/convert/test_bipartite_graph.py
++++ b/tests/convert/test_bipartite_graph.py
+@@ -111,3 +111,31 @@ def test_from_bipartite_graph(
+     assert H.edges.tail("b") == {1}
+     assert H.edges.head("c") == {3}
+     assert H.edges.tail("c") == {2}
++
++
++def test_from_bipartite_graph_node_order(bipartite_graph1):
++    H = xgi.from_bipartite_graph(bipartite_graph1)
++
++    # the result does not depend on the order in which nodes were added
++    for order in (["a", "b", "c", 1, 2, 3, 4], [1, "a", 2, "b", 3, "c", 4]):
++        G = nx.Graph()
++        G.add_nodes_from((n, bipartite_graph1.nodes[n]) for n in order)
++        G.add_edges_from(bipartite_graph1.edges)
++
++        H1 = xgi.from_bipartite_graph(G)
++        assert set(H1.nodes) == {1, 2, 3, 4}
++        assert H1.edges.members(dtype=dict) == H.edges.members(dtype=dict)
++
++        H2 = xgi.from_bipartite_graph(G, dual=True)
++        assert set(H2.nodes) == {"a", "b", "c"}
++        assert H2.edges.members(dtype=dict) == H.dual().edges.members(dtype=dict)
++
++
++def test_from_bipartite_graph_empty_edges():
++    H = xgi.Hypergraph([[0, 1], []])
++    H1 = xgi.from_bipartite_graph(xgi.to_bipartite_graph(H))
++    assert H1.edges.members() == {2: {0, 1}, 3: set()}
++
++    H = xgi.DiHypergraph([([0], [1]), ([], [])])
++    H1 = xgi.from_bipartite_graph(xgi.to_bipartite_graph(H))
++    assert H1.edges.dimembers() == {2: ({0}, {1}), 3: (set(), set())}
+diff --git a/xgi/convert/bipartite_graph.py b/xgi/convert/bipartite_graph.py
+index a51b452..d377377 100644
+--- a/xgi/convert/bipartite_graph.py
++++ b/xgi/convert/bipartite_graph.py
+@@ -85,14 +85,23 @@ def from_bipartite_graph(G, dual=False):
+ 
+     H.add_nodes_from(nodes)
+ 
++    edge_set = set(edges)
+     for u, v in G.edges:
+         if directed:
+-            if v in edges:
++            if v in edge_set:
+                 H.add_node_to_edge(v, u, direction="in")
+             else:
+                 H.add_node_to_edge(u, v, direction="out")
+-        else:
++        # an undirected edge can be given in either direction
++        elif v in edge_set:
+             H.add_node_to_edge(v, u)
++        else:
++            H.add_node_to_edge(u, v)
++
++    # hyperedges without nodes
++    for e in edges:
++        if e not in H.edges:
++            H.add_edge((set(), set()) if directed else set(), idx=e)
+ 
+     return H.dual() if dual else H
+ 
+-- 
+2.45.1.windows.1
+
