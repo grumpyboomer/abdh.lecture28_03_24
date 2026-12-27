@@ -79,6 +79,10 @@ Updated 2026-12-27, run-20261227T114357Z. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
+- **scikit-robot (iory/scikit-robot, main 38a00ac)**, run-20261227T114357Z: two bugs in `skrobot/sdf/signed_distance_function.py`, reproduced and fixed, tests written (raw diff: `candidates/scikit-robot-sdf-moved-union.patch`), test suite not run yet. (1) `UnionSDF.surface_points()` applies the pose of a moved union twice and loses its points (0 of 1000 after 1 m). (2) `GridSDF.is_out_of_bounds()` counts points up to one cell outside the grid as inside, although the distance is inf. iory merges outside fixes, no AI rule found, no open PRs, no duplicate.
+  - Also reproduced there, not fixed: `counter_clockwise_angle_between_vectors` and the clockwise one give a wrong angle for a normal vector that is not of unit length. By comparison with SciPy the other rotation functions of coordinates/math.py are correct (300 random and 60 special rotations).
+  - **Before running its tests set SKROBOT_CACHE_DIR to a run folder**: test_sdf.py deletes the `sdf` folder of the user's cache otherwise.
+- Screened 2026-12-27: PySP2 has an AI policy since 17 December (comments must be written by a person), rejected. pastastore: nearly only its own maintainer. pyepics: one outside PR waiting, needs EPICS. structuretoolkit: own team.
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
   2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).

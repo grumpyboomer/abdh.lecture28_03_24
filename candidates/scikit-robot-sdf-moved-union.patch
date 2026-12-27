@@ -1,0 +1,80 @@
+diff --git a/skrobot/sdf/signed_distance_function.py b/skrobot/sdf/signed_distance_function.py
+index 19b36b4..d05e4f1 100644
+--- a/skrobot/sdf/signed_distance_function.py
++++ b/skrobot/sdf/signed_distance_function.py
+@@ -254,10 +254,13 @@ class UnionSDF(SignedDistanceFunction):
+         n_sample_last = n_sample - n_sample_each * (n_list - 1)
+         num_list = [n_sample_each] * (n_list - 1) + [n_sample_last]
+ 
++        # The world frame of each sdf in sdf_list is the sdf frame of the
++        # union, so that the points must not be transformed again.
+         points = np.vstack([sdf.surface_points(n_sample=n_sample_)[0]
+                             for sdf, n_sample_
+                             in zip(self.sdf_list, num_list)])
+-        logicals, sd_vals = self.on_surface(points)
++        sd_vals = self._signed_distance(points)
++        logicals = np.abs(sd_vals) < self._surface_threshold
+         return points[logicals], sd_vals[logicals]
+ 
+     @classmethod
+@@ -445,10 +448,11 @@ class GridSDF(SignedDistanceFunction):
+         points_sdf \
+             = super(GridSDF, self)._transform_pts_world_to_sdf(points_world)
+         points_sdf_offset = points_sdf - self.origin[None, :]
+-        points_grid = np.array(points_sdf_offset) / self._resolution
++        # n grid points span n - 1 cells
++        upper = (self._dims - 1) * self._resolution
+         is_out_arr = np.logical_or(
+-            (points_grid < 0).any(axis=1),
+-            (points_grid >= np.array(self._dims)).any(axis=1))
++            (points_sdf_offset < 0).any(axis=1),
++            (points_sdf_offset > upper).any(axis=1))
+         return is_out_arr
+ 
+     def _signed_distance(self, points_sdf):
+diff --git a/tests/skrobot_tests/test_sdf.py b/tests/skrobot_tests/test_sdf.py
+index aca6c0e..829ff0d 100644
+--- a/tests/skrobot_tests/test_sdf.py
++++ b/tests/skrobot_tests/test_sdf.py
+@@ -173,6 +173,22 @@ class TestSDF(unittest.TestCase):
+         self.assertTrue(np.all(sdf.is_out_of_bounds(points_outer_bbox)))
+         self.assertTrue(np.all(~sdf.is_out_of_bounds(vertices_world)))
+ 
++    def test_gridsdf_is_out_of_bounds_agrees_with_signed_distance(self):
++        # 4 x 5 x 6 grid points span 3 x 4 x 5 cells
++        sdf = GridSDF(np.zeros((4, 5, 6)), np.array([-1.0, 0.0, 1.0]), 0.5)
++        sdf.translate([0.1, 0.2, 0.3])
++        lower = np.array([-0.9, 0.2, 1.3])
++        upper = lower + np.array([1.5, 2.0, 2.5])
++        center = 0.5 * (lower + upper)
++        eps = 1e-6
++        for i in range(3):
++            for bound, sign in [(lower[i], -1), (upper[i], 1)]:
++                points = np.tile(center, (3, 1))
++                points[:, i] = bound + sign * np.array([-eps, eps, 0.25])
++                is_out = sdf.is_out_of_bounds(points)
++                testing.assert_array_equal(is_out, [False, True, True])
++                testing.assert_array_equal(is_out, np.isinf(sdf(points)))
++
+     def test_gridsdf__signed_distance(self):
+         sdf, mesh = self.gridsdf, self.bunnymesh
+         vertices_world = mesh.vertices
+@@ -226,6 +242,18 @@ class TestSDF(unittest.TestCase):
+         cond_and = (sum(on_surface1) > 0) and (sum(on_surface2) > 0)
+         self.assertTrue(cond_and)  # each surface has at least a single points
+ 
++    def test_unionsdf_surface_points_after_moving(self):
++        box = BoxSDF([0.2, 0.2, 0.2])
++        sphere = SphereSDF(0.1)
++        sphere.translate([0.5, 0, 0])
++        sdf = UnionSDF(sdf_list=[box, sphere])
++        sdf.translate([1.0, 2.0, 3.0]).rotate(0.5, 'z')
++
++        pts, sd_vals = sdf.surface_points(n_sample=100)
++        self.assertEqual(len(pts), 100)
++        testing.assert_array_almost_equal(sdf(pts), sd_vals)
++        self.assertTrue(np.all(np.abs(sd_vals) < sdf._surface_threshold))
++
+     def test_union_sdf_from_robot_model(self):
+         here_full_filepath = os.path.join(os.getcwd(), __file__)
+         here_full_dirpath = os.path.dirname(here_full_filepath)
