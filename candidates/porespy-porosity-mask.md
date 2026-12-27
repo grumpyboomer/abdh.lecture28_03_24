@@ -28,6 +28,7 @@ One choice to check: the pores are still found from their connections to the fac
 
 - Two new tests (7 cases): a mask against the definition above and against labelling with 2, for `bool`, `int` and `uint8`; and filling with a mask or with labels. All 7 fail without the change.
 - 3000 small random 2D and 3D images compared with a separate implementation based on `scipy.ndimage.label`: the 399 without mask and filling agree before and after, the 285 with a mask only were all wrong before, and all 3000 agree now.
-@@SUITE@@
+- `test/unit` on Windows with Python 3.13: 1559 passed, 22 skipped. The modules that need OpenPNM were run separately. Without the change only the new cases fail (the OpenPNM modules were not repeated there). The example notebooks were not run.
+- `ruff check` reports nothing for the two changed files.
 
 This change was found, written and tested with AI assistance (Claude Code), and so was this description.

@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261226T234454Z. Submitted 64 · Merged 27 · Pending review 35 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-27, run-20261226T234454Z. Submitted 65 · Merged 27 · Pending review 36 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -64,6 +64,7 @@ Updated 2026-12-27, run-20261226T234454Z. Submitted 64 · Merged 27 · Pending r
 | pyexcel-io | [#138](https://github.com/pyexcel/pyexcel-io/pull/138) | sheet names with commas or quotes in a CSV stream cannot be read | open 2026-12-26 | |
 | pyclibrary | [#116](https://github.com/MatthieuDartiailh/pyclibrary/pull/116) | `#pragma pack` applied to the wrong structures | open 2026-12-26 | |
 | sasdata | [#291](https://github.com/SasView/sasdata/pull/291) | sector averages use another region on the second call | open 2026-12-27 | |
+| porespy | [#1276](https://github.com/PMEAL/porespy/pull/1276) | porosity with a mask counts the outside as solid | open 2026-12-27 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
