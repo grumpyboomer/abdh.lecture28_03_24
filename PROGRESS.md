@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261227T164357Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T174357Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,6 +40,8 @@ Updated 2026-12-27, run-20261227T164357Z. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- run-20261227T174357Z checked all 59 open PRs. FinancePy #641 conflicted with upstream #642 (`tree_dfs(value_dt)`): master merged in (2f016e7), unit tests 3519 passed plus test_cds*.py 120 passed; wait for review. pyvisa-sim #258: MatthieuDartiailh asked for termchar tests on all resource types, done (187825d, 147 passed) and answered; check its CI (mypy could not run here). scikit-robot #1058 and pyclibrary #116 merged.
+- Hints: FinancePy's `pip install -e .` rewrites `financepy/__init__.py`; never `git add` it. Its unit tests need `more-itertools` and take 7 minutes with 2 workers. Copy `sitecustomize.py` with the long-path prefix (see below) into every new venv.
 - Check scikit-robot #1058 (opened 2026-12-27 by run-20261227T164357Z, base main c15caef; CI, review). Its #1056 is merged; nothing else is prepared there.
 - Hints for this computer: a w3c/csvw submodule cannot be cloned inside the run folder ("$GIT_DIR too big"); clone it beside the project and copy the files with `git archive`.
 - Check csvw #100 (opened 2026-12-27 by run-20261227T164357Z after #97 merged; 892 passed, 1 known failure). #97 and scikit-robot #1056 are merged.
