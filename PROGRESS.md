@@ -65,6 +65,7 @@ Updated 2026-12-27, run-20261227T074356Z. Read `agent/INSTRUCTIONS.md` first.
 5. When a first PR is merged or answered favourably, rebase, retest and open the project's next one.
 
 ## Current investigations
+- depthcharge (wfondrie, main 4e14689): AGENTS.md welcomes agents, fixes merged in days (#108, #109), no duplicate found. `_resolve_mod()` in primitives.py takes the accession of `C[UNIMOD:4]` for a mass of +4 Da. Change and tests written in this run's folder, waiting for the installation to test. `timsrust_pyo3` has no Windows wheel for Python 3.13: install the dependencies by name with `--only-binary :all:` and without it, otherwise pip downloads a Rust toolchain into AppData (happened once, removed again).
 - skidl (devbisme/skidl, branch `development` 3e51f67; PRs target `development`; 0 open PRs, #341 merged; no AI rule in CONTRIBUTING; black and pytest). Leads in `src/skidl/netlist_to_skidl.py`, **found by reading only: nothing reproduced, no duplicate search, no tests run** (see Blocked):
   1. analyze_nets() computes every sheet a net passes through (`dests`) and then overwrites it with only the sheets that use it, so a net used in `/` and `/A/B/` should be undefined in the generated A. Best first candidate.
   2. component_to_skidl() and the Net() lines put values, descriptions and names between quotes without escaping (`5' long`).
@@ -245,6 +246,7 @@ Updated 2026-12-27, run-20261227T074356Z. Read `agent/INSTRUCTIONS.md` first.
 - yadg: CONTRIBUTING forbids any use of LLMs. erddapy: closes nearly all outside PRs, the maintainer fixes things himself. sunraster, monty, geocube, svgpathtools, welly, galvani, moderngl-window: no outside merges lately.
 | Finding | Reason |
 |---|---|
+| HENDRICS and other StingraySoftware projects | CONTRIBUTING follows the Astropy guidelines, whose AI policy closes PRs of autonomous agents; replies must come from a person. Merged Claude-drafted fixes there were reviewed by their authors. Found by reading only, for the user if wanted: `lcurve_from_events(gti_split=True, noclobber=True)` warns "Skipping" but overwrites the files (missing `continue`), and an energy or PI interval starting at 0 selects nothing, all events are used (`np.all(interval > 0)`) |
 | capytaine | CONTRIBUTING: a person must drive the tool, review every line and answer reviews personally |
 | sunpy, drms, sunraster | PR template: no output of language models posted as code or comments |
 | exspy and other HyperSpy projects | Non-trivial AI-assisted changes need an accepted proposal first, and no AI co-author lines |
