@@ -1,0 +1,222 @@
+From b0e9229d39603c5656c72f294b5983c449e61526 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 09:43:58 +0300
+Subject: [PATCH] Fix orientation and area of closed polylines
+
+is_clockwise() looked only at the first segment as seen from the mean
+point, which can be wrong for concave polylines. is_convex() cached a
+result that ignored the handedness of the crs, and segment_normal() then
+pointed inwards. area() of convex polylines included z differences.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ resqpy/lines/_polyline.py                   | 31 +++++++++--------
+ resqpy/olio/triangulation.py                |  9 +++--
+ tests/unit_tests/lines/test_lines.py        | 38 +++++++++++++++++++++
+ tests/unit_tests/olio/test_triangulation.py | 28 +++++++++++++++
+ 4 files changed, 90 insertions(+), 16 deletions(-)
+
+diff --git a/resqpy/lines/_polyline.py b/resqpy/lines/_polyline.py
+index 76c03809..7f2bab24 100644
+--- a/resqpy/lines/_polyline.py
++++ b/resqpy/lines/_polyline.py
+@@ -323,8 +323,6 @@ class Polyline(rql_c._BasePolyline):
+                     break
+             if cw_bool is None:
+                 result = False  # whole polyline lies in a straight line
+-            if result:
+-                extras['is_clockwise'] = str(cw_bool).lower()
+         extras['is_convex'] = str(result).lower()
+         self.append_extra_metadata(extras)
+         return result
+@@ -335,14 +333,11 @@ class Polyline(rql_c._BasePolyline):
+         assert self.isclosed, 'Polyline.is_clockwise() called for open polyline (only applicable to closed polylines)'
+         if trust_metadata and self.extra_metadata is not None and 'is_clockwise' in self.extra_metadata.keys():
+             return str(self.extra_metadata['is_clockwise']).lower() == 'true'
+-        centre = np.mean(self.coordinates, axis = 0)
+-        cw = vu.clockwise(centre, self.coordinates[0], self.coordinates[1])
+-        result = (cw > 0.0)
++        result = self._is_clockwise_xy()
+         crs = rqc.Crs(self.model, uuid = self.crs_uuid)
+         if crs.is_right_handed_xy():
+             result = not result
+-        if result is not None:
+-            self.append_extra_metadata({'is_clockwise': str(result).lower()})
++        self.append_extra_metadata({'is_clockwise': str(result).lower()})
+         return result
+ 
+     def point_is_inside_xy(self, p, mode = 'crossing'):
+@@ -400,9 +395,8 @@ class Polyline(rql_c._BasePolyline):
+         normal_vector = np.zeros(3)
+         normal_vector[0] = -segment_vector[1]
+         normal_vector[1] = segment_vector[0]
+-        cw = self.is_clockwise()
+-        assert cw is not None, 'polyline is straight'
+-        if not cw:
++        # note: outward depends on ordering of the xy values, regardless of the handedness of the crs
++        if not self._is_clockwise_xy():
+             normal_vector = -normal_vector
+         return normal_vector
+ 
+@@ -796,10 +790,7 @@ class Polyline(rql_c._BasePolyline):
+         """Returns the area in the xy plane of a closed convex polygon."""
+         assert self.isclosed
+         if self.is_convex():
+-            centre = np.mean(self.coordinates, axis = 0)
+-            a = 0.0
+-            for node in range(len(self.coordinates)):
+-                a += vu.area_of_triangle(centre, self.coordinates[node - 1], self.coordinates[node])
++            a = abs(self._signed_area_xy())
+         else:  # use a regular 2D sampling of points to determine approx area
+             xy_box = np.zeros((2, 2), dtype = float)
+             xy_box[0] = np.min(self.coordinates[:, :2], axis = 0)
+@@ -943,6 +934,18 @@ class Polyline(rql_c._BasePolyline):
+         h5_reg.register_dataset(self.uuid, 'points_patch0', self.coordinates)
+         h5_reg.write(file_name, mode = mode)
+ 
++    def _signed_area_xy(self):
++        """Returns area enclosed by closed polyline in xy plane; +ve if clockwise, taking y axis as anticlockwise from x."""
++
++        xy = self.coordinates[:, :2] - self.coordinates[0, :2]  # reduces rounding error when far from origin
++        next_xy = np.roll(xy, -1, axis = 0)
++        return 0.5 * float(np.sum(next_xy[:, 0] * xy[:, 1] - xy[:, 0] * next_xy[:, 1]))
++
++    def _is_clockwise_xy(self):
++        """Returns True if closed polyline is clockwise when y axis is anticlockwise from x, ie. ignoring the crs."""
++
++        return self._signed_area_xy() > 0.0
++
+     def _successor(self, segment_index):
+         """Returns segment_index + 1; or zero if segment_index is the last segment in a closed polyline."""
+ 
+diff --git a/resqpy/olio/triangulation.py b/resqpy/olio/triangulation.py
+index 77982a8c..a7dee36a 100644
+--- a/resqpy/olio/triangulation.py
++++ b/resqpy/olio/triangulation.py
+@@ -310,7 +310,7 @@ def voronoi(p, t, b, aoi: rql.Polyline):
+        t (numpy int array of shape (M, 3)): the Delaunay triangulation of p as returned by dt()
+        b (numpy int array of shape (B,)): clockwise sorted list of indices into p of the boundary
+           points of the triangulation t
+-       aoi (lines.Polyline): area of interest; a closed clockwise polyline that must strictly contain
++       aoi (lines.Polyline): area of interest; a closed polyline that must strictly contain
+           all p (no points exactly on or outside the polyline)
+ 
+     returns:
+@@ -568,7 +568,12 @@ def voronoi(p, t, b, aoi: rql.Polyline):
+     assert b.ndim == 1 and b.shape[0] > 2
+     assert len(aoi.coordinates) >= 3
+     assert aoi.isclosed
+-    assert aoi.is_clockwise()
++    if not aoi._is_clockwise_xy():  # xy values must be in clockwise order, regardless of the handedness of the crs
++        aoi = rql.Polyline(aoi.model,
++                           is_closed = True,
++                           set_coord = np.flip(aoi.coordinates, axis = 0),
++                           set_crs = aoi.crs_uuid,
++                           title = aoi.title)
+ 
+     # create temporary polyline for hull of triangulation
+     hull = rql.Polyline(aoi.model,
+diff --git a/tests/unit_tests/lines/test_lines.py b/tests/unit_tests/lines/test_lines.py
+index 200d6ef3..0ebb56f6 100644
+--- a/tests/unit_tests/lines/test_lines.py
++++ b/tests/unit_tests/lines/test_lines.py
+@@ -157,6 +157,41 @@ def test_is_clockwise(example_model_and_crs):
+     assert not line.is_clockwise(trust_metadata = True)
+ 
+ 
++@pytest.mark.parametrize('axis_order', ['easting northing', 'northing easting'])
++@pytest.mark.parametrize('reverse', [False, True])
++@pytest.mark.parametrize('start', range(6))
++@pytest.mark.parametrize('concave', [False, True])
++def test_closed_polyline_orientation(example_model_and_crs, axis_order, reverse, start, concave):
++    model, _ = example_model_and_crs
++    crs = resqpy.crs.Crs(model, axis_order = axis_order)
++    crs.create_xml()
++    # clockwise if x is east and y is north; mean point is outside the concave shape
++    xy = np.array([(0.0, 0.0), (0.0, 10.0), (10.0, 10.0), (10.0, 9.0), (1.0, 9.0), (1.0, 0.0)])
++    if not concave:
++        xy[4] = (9.0, 0.0)
++        xy[5] = (5.0, -1.0)
++    coords = np.zeros((6, 3))
++    coords[:, :2] = np.roll(xy, start, axis = 0)
++    if reverse:
++        coords = np.flip(coords, axis = 0)
++
++    def new_line():
++        return resqpy.lines.Polyline(model, title = 'outline', set_crs = crs.uuid, is_closed = True, set_coord = coords)
++
++    expected = (axis_order == 'easting northing') is not reverse
++    assert new_line().is_clockwise() == expected
++    # the convexity test must not influence the result
++    line = new_line()
++    assert line.is_convex() != concave
++    assert line.is_clockwise() == expected
++    # normals must point out of the polygon
++    for line in (new_line(), line):
++        for segment in range(6):
++            midpoint, normal = line.segment_midpoint(segment), line.segment_normal(segment)
++            assert not line.point_is_inside_xy(midpoint + 0.01 * normal)
++            assert line.point_is_inside_xy(midpoint - 0.01 * normal)
++
++
+ def test_is_convex(example_model_and_crs):
+     # Set up a Polyline
+     title = 'pentagon'
+@@ -317,6 +352,9 @@ def test_area(example_model_and_crs):
+     model, crs = example_model_and_crs
+     line = __octagon(model, crs)
+     assert maths.isclose(line.area(), 14.0)
++    # z values should not affect the area in the xy plane
++    line.coordinates[:, 2] = np.arange(len(line.coordinates), dtype = float)
++    assert maths.isclose(line.area(), 14.0)
+ 
+ 
+ def test_concave_area(example_model_and_crs):
+diff --git a/tests/unit_tests/olio/test_triangulation.py b/tests/unit_tests/olio/test_triangulation.py
+index 6116f562..85bb19b2 100644
+--- a/tests/unit_tests/olio/test_triangulation.py
++++ b/tests/unit_tests/olio/test_triangulation.py
+@@ -1,5 +1,6 @@
+ import math as maths
+ import numpy as np
++import pytest
+ from numpy.testing import assert_array_almost_equal
+ 
+ import resqpy.crs as rqc
+@@ -42,6 +43,33 @@ def test_ccc():
+     check_equidistant(c, (p1, p2, p3))
+ 
+ 
++@pytest.mark.parametrize('axis_order', ['easting northing', 'northing easting'])
++@pytest.mark.parametrize('reverse', [False, True])
++@pytest.mark.parametrize('check_convex', [False, True])
++def test_voronoi_aoi_orientation(axis_order, reverse, check_convex):
++    model = rq.Model(create_basics = True)
++    crs = rqc.Crs(model, axis_order = axis_order)
++    crs.create_xml()
++    aoi_xyz = np.array([(0.0, 0.0, 0.0), (0.0, 10.0, 0.0), (10.0, 10.0, 0.0), (10.0, 0.0, 0.0)])
++    if reverse:
++        aoi_xyz = np.flip(aoi_xyz, axis = 0)
++    aoi = rql.Polyline(model, set_coord = aoi_xyz, is_closed = True, set_crs = crs.uuid, title = 'aoi')
++    if check_convex:
++        assert aoi.is_convex()
++    p = np.array([(2.0, 2.0), (2.0, 8.0), (8.0, 8.0), (8.0, 2.0), (5.5, 5.0)])
++    t, b = tri.dt(p, return_hull = True)
++    c, v = tri.voronoi(p, t, b, aoi)
++    # each cell must hold its own seed point, and together they must fill the area of interest
++    total_area = 0.0
++    for p_i, nodes in enumerate(v):
++        cell = rql.Polyline(model, set_coord = c[nodes], is_closed = True, set_crs = crs.uuid, title = 'v cell')
++        assert cell.point_is_inside_xy(p[p_i])
++        total_area += cell.area()
++    assert maths.isclose(total_area, 100.0)
++    # the area of interest passed in must not change
++    assert_array_almost_equal(aoi.coordinates, aoi_xyz)
++
++
+ def test_voronoi():
+     seed_value = 3567
+     n_list = range(5, 50, 3)
+-- 
+2.45.1.windows.1
+
