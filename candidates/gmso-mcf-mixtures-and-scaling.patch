@@ -1,0 +1,279 @@
+From a3017e4e7587f7fc5cadf3a0465c1d39c4a6f4b1 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 09:12:12 +0300
+Subject: [PATCH] Fix MCF files of mixtures and their 1-4 scaling factors
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ gmso/core/topology.py  |  8 +++-
+ gmso/formats/mcf.py    | 72 ++++++++++++++++++++----------------
+ gmso/tests/test_mcf.py | 84 +++++++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 129 insertions(+), 35 deletions(-)
+
+diff --git a/gmso/core/topology.py b/gmso/core/topology.py
+index e9e408b..3ef87bb 100644
+--- a/gmso/core/topology.py
++++ b/gmso/core/topology.py
+@@ -1584,7 +1584,7 @@ class Topology:
+         ----------
+         label_type: str
+             Category of the label ("group" or "molecule")
+-        label: str (group) or tuple (molecule)
++        label: str (group), or tuple or Molecule (molecule)
+             The label of molecule or group that need to be cloned.
+ 
+         Returns
+@@ -1627,7 +1627,11 @@ class Topology:
+             for improper in molecule_impropers(self, label, of_group)
+         }
+ 
+-        new_top = gmso.Topology(name=label if isinstance(label, str) else label[0])
++        if isinstance(label, Molecule):
++            name = label.name
++        else:
++            name = label if isinstance(label, str) else label[0]
++        new_top = gmso.Topology(name=name)
+ 
+         for new_site in sites_dict.values():
+             new_top.add_site(new_site[1])
+diff --git a/gmso/formats/mcf.py b/gmso/formats/mcf.py
+index b7e0e14..ac09a69 100644
+--- a/gmso/formats/mcf.py
++++ b/gmso/formats/mcf.py
+@@ -29,22 +29,23 @@ potential_templates = PotentialTemplateLibrary()
+ 
+ 
+ @saves_as(".mcf")
+-def write_mcf(top: "Topology", filename: str | Path) -> None:
+-    """Write a Cassandra Monte Carlo MCF file from a :class:`~gmso.Topology`.
++def write_mcf(top: "Topology", filename: str | Path | list[str | Path]) -> None:
++    """Write Cassandra Monte Carlo MCF files from a :class:`~gmso.Topology`.
+ 
+-    The MCF file encodes the topology of a single molecular species for the
+-    Cassandra Monte Carlo engine.  The supplied topology should contain a
+-    single fully parameterised molecule.  One MCF file is required for each
+-    unique species in the simulation.
++    An MCF file encodes the topology of a single molecular species for the
++    Cassandra Monte Carlo engine.  One file is written for each unique molecule
++    name in the fully parameterised topology, from the first molecule with
++    that name.
+ 
+     Parameters
+     ----------
+     top : gmso.Topology
+-        Fully parameterised single-molecule topology.
+-    filename : str or pathlib.Path
++        Fully parameterised topology.
++    filename : str, pathlib.Path, or list of these
+         Destination file path.  When the topology contains more than one
+-        subtopology and a plain string is given, an integer suffix is
+-        appended automatically for each subtopology.
++        species and a single path is given, an integer suffix is appended
++        for each species, e.g. ``mix_0.mcf`` and ``mix_1.mcf``.  A list must
++        hold one path per species, in the order the species appear in *top*.
+ 
+     Returns
+     -------
+@@ -57,36 +58,42 @@ def write_mcf(top: "Topology", filename: str | Path) -> None:
+     documentation at https://cassandra.nd.edu/index.php/documentation
+     for a complete format description.
+     """
+-    subtops = []
+-    for molecule in top.unique_site_labels(name_only=True):
+-        subtops.append(top.create_subtop("molecule", (molecule, 0)))
++    # The first molecule of each species; its number does not have to be 0
++    species = {}
++    for molecule in top.unique_site_labels("molecule"):
++        species.setdefault(molecule.name, molecule)
++    subtops = [top.create_subtop("molecule", mol) for mol in species.values()]
++
++    if isinstance(filename, (str, Path)):
++        path = Path(filename)
++        filenames = (
++            [path.with_name(f"{path.stem}_{idx}.mcf") for idx in range(len(subtops))]
++            if len(subtops) > 1
++            else [filename]
++        )
++    else:
++        filenames = list(filename)
+ 
+-    if len(subtops) > 1 and len(filename) != len(subtops):
++    if len(filenames) != len(subtops):
+         raise ValueError(
+             "write_mcf: Number of filenames must match number of unique species in the Topology object"
+         )
+ 
+-    for idx, subtop in enumerate(subtops):
++    for subtop, mcf_name in zip(subtops, filenames):
+         _check_compatibility(subtop)
+ 
+         # Identify atoms in rings and Cassandra 'fragments'
+         in_ring, frag_list, frag_conn = _id_rings_fragments(subtop)
+ 
+-        if len(subtops) > 1:
+-            if isinstance(filename, str):
+-                filename = filename[:-4] + f"_{idx}.mcf"
+-            elif isinstance(filename, list):
+-                filename = filename[idx]
+-
+         # Now we write the MCF file
+-        with open(filename, "w") as mcf:
++        with open(mcf_name, "w") as mcf:
+             header = (
+                 "!***************************************"
+                 "****************************************\n"
+                 "!Molecular connectivity file\n"
+                 "!***************************************"
+                 "****************************************\n"
+-                f"!File {filename} written by gmso {__version__} "
++                f"!File {mcf_name} written by gmso {__version__} "
+                 f"at {datetime.datetime.now(datetime.timezone.utc).astimezone()!s}\n\n"
+             )
+ 
+@@ -97,7 +104,7 @@ def write_mcf(top: "Topology", filename: str | Path) -> None:
+             _write_dihedral_information(mcf, subtop)
+             _write_improper_information(mcf, subtop)
+             _write_fragment_information(mcf, subtop, frag_list, frag_conn)
+-            _write_intrascaling_information(mcf, subtop)
++            _write_intrascaling_information(mcf, top, subtop.name)
+ 
+             # That's all, folks!
+             mcf.write("\n\nEND\n")
+@@ -607,21 +614,24 @@ def _write_fragment_information(mcf, top, frag_list, frag_conn):
+         mcf.write(f"{i + 1:d}    {conn[0] + 1:d}    {conn[1] + 1:d}\n")
+ 
+ 
+-def _write_intrascaling_information(mcf, top):
++def _write_intrascaling_information(mcf, top, molecule_name):
+     """Write the intramolecular scaling in the molecule.
+ 
+     Parameters
+     ----------
+     mcf : file object
+         The file object of the Cassandra mcf being written
+-    lj14 : float
+-        The 1-4 scaling parameter for LJ interactions
+-    coul14 : float
+-        The 1-4 scaling parameter for Coulombic interactions
++    top : Topology
++        The full topology, which holds the scaling factors
++    molecule_name : str
++        Name of the species.  Its own scaling factors are used if it has any,
++        otherwise those of the topology.
+ 
+     """
+-    nbonded_sf = top.get_lj_scale()
+-    electstatic_sf = top.get_electrostatics_scale()
++    if molecule_name not in top.molecule_scaling_factors:
++        molecule_name = None
++    nbonded_sf = top.get_lj_scale(molecule_id=molecule_name)
++    electstatic_sf = top.get_electrostatics_scale(molecule_id=molecule_name)
+     header = (
+         "\n!Intra Scaling\n"
+         "!vdw_scaling    1-2 1-3 1-4 1-N\n"
+diff --git a/gmso/tests/test_mcf.py b/gmso/tests/test_mcf.py
+index 64347ad..8fcf50a 100644
+--- a/gmso/tests/test_mcf.py
++++ b/gmso/tests/test_mcf.py
+@@ -6,7 +6,10 @@ import numpy as np
+ import pytest
+ import unyt as u
+ 
++from gmso.core.atom import Atom
++from gmso.core.atom_type import AtomType
+ from gmso.core.forcefield import ForceField
++from gmso.core.topology import Topology
+ from gmso.exceptions import EngineIncompatibilityError
+ from gmso.external import from_mbuild
+ from gmso.formats.mcf import write_mcf
+@@ -350,8 +353,85 @@ class TestMCF(BaseTest):
+         assert np.allclose(float(mcf_data[-4][2]), 0.5)
+         assert np.allclose(float(mcf_data[-4][3]), 1.0)
+ 
+-    def test_top_with_mixture(self):
+-        pass
++    @staticmethod
++    def _noble_gas_top(molecules):
++        """Return a typed topology of single atoms, one per (name, number)."""
++        top = Topology(name="noble_gases")
++        for name, number in molecules:
++            atom = Atom(
++                name=name,
++                position=[0, 0, 0] * u.nm,
++                charge=0 * u.elementary_charge,
++                molecule=(name, number),
++            )
++            atom.atom_type = AtomType(
++                name=name, mass=40 * u.amu, charge=0 * u.elementary_charge
++            )
++            top.add_site(atom)
++        return top
++
++    @staticmethod
++    def _species(filename):
++        """Return the atom types that are listed in an MCF file."""
++        mcf_data, mcf_idx = parse_mcf(filename)
++        start = mcf_idx["Atom_Info"] + 1
++        n_atoms = int(mcf_data[start][0])
++        return [line[1] for line in mcf_data[start + 1 : start + 1 + n_atoms]]
++
++    @pytest.mark.parametrize(
++        "molecules",
++        [
++            [("Ar", 0), ("Ar", 1), ("Kr", 0)],  # numbered for each species
++            [("Ar", 0), ("Ar", 1), ("Kr", 2)],  # numbered through, as from GRO
++        ],
++    )
++    def test_top_with_mixture(self, molecules, tmp_path):
++        top = self._noble_gas_top(molecules)
++
++        write_mcf(top, [tmp_path / "ar.mcf", str(tmp_path / "kr.mcf")])
++        top.save(tmp_path / "path.mcf")
++        write_mcf(top, str(tmp_path / "string.mcf"))
++
++        assert {path.name: self._species(path) for path in tmp_path.iterdir()} == {
++            "ar.mcf": ["Ar"],
++            "kr.mcf": ["Kr"],
++            "path_0.mcf": ["Ar"],
++            "path_1.mcf": ["Kr"],
++            "string_0.mcf": ["Ar"],
++            "string_1.mcf": ["Kr"],
++        }
++
++    def test_mixture_wrong_number_of_filenames(self, tmp_path):
++        top = self._noble_gas_top([("Ar", 0), ("Kr", 0)])
++        with pytest.raises(ValueError, match="Number of filenames"):
++            write_mcf(top, [tmp_path / "ar.mcf"])
++
++    def test_rigid_molecule(self, tmp_path):
++        top = self._noble_gas_top([("Ar", 0)])
++        top.set_rigid("Ar")
++        write_mcf(top, tmp_path / "ar.mcf")
++        assert self._species(tmp_path / "ar.mcf") == ["Ar"]
++
++    @staticmethod
++    def _scaling(filename):
++        """Return the 1-4 scaling of vdw and charges that is listed in an MCF file."""
++        mcf_data, mcf_idx = parse_mcf(filename)
++        start = mcf_idx["Intra_Scaling"] + 1
++        return float(mcf_data[start][2]), float(mcf_data[start + 1][2])
++
++    def test_scaling_factors(self, tmp_path):
++        top = self._noble_gas_top([("Ar", 0)])
++        top.set_scaling_factors([0, 0, 0], [0, 0, 0.8333])
++        write_mcf(top, tmp_path / "ar.mcf")
++        assert self._scaling(tmp_path / "ar.mcf") == (0.0, 0.8333)
++
++    def test_scaling_factors_of_mixture(self, tmp_path):
++        top = self._noble_gas_top([("Ar", 0), ("Kr", 0)])
++        top.set_scaling_factors([0, 0, 0], [0, 0, 0.8333])
++        top.set_scaling_factors([0, 0, 0.25], [0, 0, 0.75], molecule_id="Kr")
++        write_mcf(top, tmp_path / "mix.mcf")
++        assert self._scaling(tmp_path / "mix_0.mcf") == (0.0, 0.8333)
++        assert self._scaling(tmp_path / "mix_1.mcf") == (0.25, 0.75)
+ 
+     @pytest.mark.skipif(not has_cassandra, reason="cassandra is not installed")
+     def test_in_cassandra(self, typed_ethane):
+-- 
+2.45.1.windows.1
+
