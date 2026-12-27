@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T024453Z. Submitted 67 · Merged 27 · Pending review 38 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-27, run-20261227T034455Z. Submitted 69 · Merged 28 · Pending review 39 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -54,7 +54,9 @@ Updated 2026-12-27, run-20261227T024453Z. Submitted 67 · Merged 27 · Pending r
 | goatools | [#369](https://github.com/tanghaibao/goatools/pull/369) | get_id2gos returns all branches if several namespaces were loaded | open 2026-12-26 | |
 | xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | spicelib | [#338](https://github.com/nunobrum/spicelib/pull/338) | merging raw files loses points and mixes up values | open 2026-12-26 | |
-| pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | open 2026-12-26 | |
+| pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | **merged** 2026-12-27 02:30 | |
+| pyvcd | [#53](https://github.com/SanDisk-Open-Source/pyvcd/pull/53) | non-ASCII comments, dates and strings cannot be read | open 2026-12-27, CI green | |
+| pycollada | [#185](https://github.com/pycollada/pycollada/pull/185) | deleted objects come back after saving; second libraries duplicated | open 2026-12-27 | |
 | ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | open 2026-12-26 | |
 | pyreadr | [#127](https://github.com/ofajardo/pyreadr/pull/127) | large integers in object columns cannot be written | open 2026-12-26 | |
 | refnx | [#960](https://github.com/refnx/refnx/pull/960) | saving an ORSO dataset multiplies its resolution by 2.35 | open 2026-12-26 | fix/masked-data1d |
@@ -109,6 +111,8 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | refnx | fix/orso-save-resolution | f22af20 (on main 48a6e38) |
 | refnx | fix/masked-data1d | bd17201 (on main 48a6e38), waits for #960 |
 | pyvcd | fix/event-at-initial-time | on master 9f480bb |
+| pyvcd | fix/reader-non-ascii-text | c728eba (on master fd91125) |
+| pycollada | fix/save-removed-objects | 7b04e3c (on master 754c556) |
 | sigmf-python | fix/ncd-capture-reads | fad892c (on main ccb9635) |
 | python-chess | fix/xboard | cebca129bd (rebased on main 478506f) |
 | scikit-rf | fix/mdif-multiport | 9e25cc98e8 |

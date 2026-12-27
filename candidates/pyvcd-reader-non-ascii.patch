@@ -1,0 +1,132 @@
+From c728eba7be0a95de8911212c6b8d4053842ad902 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 06:48:29 +0300
+Subject: [PATCH] fix: read non-ASCII text and string values
+
+tokenize() decoded comments, dates, versions, attributes and string values
+as ASCII, so any other character raised UnicodeDecodeError. VCDWriter
+writes such characters.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/vcd/reader.py    | 18 +++++++++++++++---
+ tests/test_reader.py | 39 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 54 insertions(+), 3 deletions(-)
+
+diff --git a/src/vcd/reader.py b/src/vcd/reader.py
+index 4d4b349..2204e43 100644
+--- a/src/vcd/reader.py
++++ b/src/vcd/reader.py
+@@ -331,6 +331,9 @@ def tokenize(stream: HasReadinto, buf_size: int | None = None) -> Iterator[Token
+ 
+     The input stream must be opened in binary mode. E.g. with ``open(path, 'rb')``.
+ 
++    Declaration text, such as ``$comment`` and ``$date``, and string values are decoded
++    as UTF-8. Bytes that are not valid UTF-8 are kept as ``\\xNN`` escapes.
++
+     """
+     if buf_size is None:
+         buf_size = io.DEFAULT_BUFFER_SIZE
+@@ -538,7 +541,7 @@ class _TokenizerState:
+             loc = Location(self.lineno, self.column - min(len(chars), 5))
+             raise VCDParseError(loc, "Expected whitespace before $end")
+ 
+-        return bytes(chars[:-5]).decode("ascii")
++        return _decode_text(chars[:-5])
+ 
+     def take_end(self) -> None:
+         if (
+@@ -554,6 +557,15 @@ def _is_ws(c: int) -> bool:
+     return c == 32 or 9 <= c <= 13
+ 
+ 
++def _decode_text(chars: list[int]) -> str:
++    """Decode free text, which is not necessarily ASCII.
++
++    Bytes that are not valid UTF-8 are kept as ``\\xNN`` escapes.
++
++    """
++    return bytes(chars).decode("utf-8", errors="backslashreplace")
++
++
+ # Value state characters: the IEEE 1800 four-state values plus the VHDL
+ # std_logic states emitted by GHDL and other VHDL simulators.
+ _STATE_CHARS = frozenset(b"01xXzZuUwWhHlL-")
+@@ -668,7 +680,7 @@ def _parse_token(s: _TokenizerState) -> Token:
+         try:
+             real = float(bytes(real_digits))
+         except ValueError:
+-            real_str = bytes(real_digits).decode("ascii")
++            real_str = _decode_text(real_digits)
+             raise VCDParseError(
+                 start, f"Expected real value, got: {real_str}"
+             ) from None
+@@ -686,7 +698,7 @@ def _parse_token(s: _TokenizerState) -> Token:
+             c = s.advance()
+         _ = s.skip_ws()
+         id_code = s.take_id_code()
+-        string_value = bytes(chars).decode("ascii")
++        string_value = _decode_text(chars)
+         return Token(
+             TokenKind.CHANGE_STRING, s.span(start), StringChange(id_code, string_value)
+         )
+diff --git a/tests/test_reader.py b/tests/test_reader.py
+index 39d9562..10c2171 100644
+--- a/tests/test_reader.py
++++ b/tests/test_reader.py
+@@ -5,6 +5,7 @@ from textwrap import dedent
+ 
+ import pytest
+ 
++from vcd import VCDWriter
+ from vcd.common import ScopeType, Timescale, TimescaleMagnitude, TimescaleUnit, VarType
+ from vcd.reader import (
+     RealChange,
+@@ -44,6 +45,44 @@ def test_parse_date_with_bad_end():
+     assert str(e.value).startswith("2:6: ")
+ 
+ 
++@pytest.mark.parametrize("keyword", ["attrbegin", "comment", "date", "version"])
++@pytest.mark.parametrize(
++    ("text", "expected"),
++    [
++        ("5 \u00b5s \u6ce2\u5f62".encode(), "5 \u00b5s \u6ce2\u5f62"),
++        ("5. M\u00e4rz".encode("latin-1"), r"5. M\xe4rz"),
++    ],
++)
++def test_parse_non_ascii_text(keyword: str, text: bytes, expected: str) -> None:
++    vcd = b"$" + keyword.encode() + b" " + text + b" $end\n#1"
++    tokens = tokenize(io.BytesIO(vcd))
++    assert next(tokens).data == expected
++    assert next(tokens).time_change == 1
++
++
++def test_non_ascii_string_change() -> None:
++    tokens = tokenize(io.BytesIO("scaf\u00e9 !\ns\u6ce2 !".encode()))
++    assert next(tokens).string_change == StringChange("!", "caf\u00e9")
++    assert next(tokens).string_change == StringChange("!", "\u6ce2")
++
++
++def test_non_ascii_real_change() -> None:
++    tokens = tokenize(io.BytesIO("r1\u00e9 !".encode()))
++    with pytest.raises(VCDParseError, match="Expected real value, got: 1\u00e9"):
++        _ = next(tokens)
++
++
++def test_read_back_non_ascii_text() -> None:
++    out = io.StringIO()
++    with VCDWriter(out, date="", comment="5 \u00b5s") as writer:
++        var = writer.register_var("top", "msg", "string")
++        writer.change(var, 1, "caf\u00e9")
++    tokens = list(tokenize(io.BytesIO(out.getvalue().encode())))
++    assert [t.comment for t in tokens if t.kind is TokenKind.COMMENT] == ["5 \u00b5s"]
++    changes = [t.string_change for t in tokens if t.kind is TokenKind.CHANGE_STRING]
++    assert changes[-1] == StringChange("!", "caf\u00e9")
++
++
+ def test_parse_enddefinitions():
+     tokens = tokenize(io.BytesIO(b"$comment hi $end $enddefinitions $end"))
+     token = next(tokens)
+-- 
+2.45.1.windows.1
+
