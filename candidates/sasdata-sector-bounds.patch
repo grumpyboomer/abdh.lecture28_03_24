@@ -1,0 +1,124 @@
+From 698b12bc38cad726f2d9cc984a78d448520a6947 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 02:58:26 +0300
+Subject: [PATCH] Preserve the angular bounds of SectorQ, WedgeQ and Sectorcut
+ across calls
+
+They overwrote phi_min and phi_max with the bounds shifted to zero, so a
+second call with the same object used another angular region. #278 fixed
+the same problem in WedgePhi.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sasdata/data_util/averaging.py           | 19 +++++++---------
+ test/sasmanipulations/utest_averaging.py | 28 ++++++++++++++++++++++++
+ 2 files changed, 36 insertions(+), 11 deletions(-)
+
+diff --git a/sasdata/data_util/averaging.py b/sasdata/data_util/averaging.py
+index ef6fd9e1..b00163a1 100644
+--- a/sasdata/data_util/averaging.py
++++ b/sasdata/data_util/averaging.py
+@@ -619,14 +619,13 @@ class SectorQ(PolarROI):
+         # eliminating errors when the ROI straddles the 2π -> 0 discontinuity.
+         # We won't need to convert back later because we're plotting against Q.
+         phi_offset = self.phi_min
+-        self.phi_min = 0.0
+-        self.phi_max = (self.phi_max - phi_offset) % (TwoPi)
++        phi_span = (self.phi_max - phi_offset) % TwoPi
+         self.phi_data = (self.phi_data - phi_offset) % (TwoPi)
+ 
+         major_lims = (self.r_min, self.r_max)
+-        minor_lims = (self.phi_min, self.phi_max)
++        minor_lims = (0.0, phi_span)
+         # Secondary region of interest covers angles on opposite side of origin
+-        minor_lims_alt = (self.phi_min + Pi, self.phi_max + Pi)
++        minor_lims_alt = (Pi, phi_span + Pi)
+ 
+         primary_region = DirectionalAverage(
+             major_axis=self.q_data,
+@@ -745,17 +744,16 @@ class WedgeQ(PolarROI):
+         # eliminating errors when the ROI straddles the 2π -> 0 discontinuity.
+         # We won't need to convert back later because we're plotting against Q.
+         phi_offset = self.phi_min
+-        self.phi_min = 0.0
+-        self.phi_max = (self.phi_max - phi_offset) % (TwoPi)
++        phi_span = (self.phi_max - phi_offset) % TwoPi
+         self.phi_data = (self.phi_data - phi_offset) % (TwoPi)
+ 
+         # Averaging takes place between radial and angular limits
+         major_lims = (self.r_min, self.r_max)
+         # When phi_max and phi_min have the same angle, ROI is a full circle.
+-        if self.phi_max == 0:
++        if phi_span == 0:
+             minor_lims = None
+         else:
+-            minor_lims = (self.phi_min, self.phi_max)
++            minor_lims = (0.0, phi_span)
+ 
+         directional_average = DirectionalAverage(
+             major_axis=self.q_data,
+@@ -1008,13 +1006,12 @@ class Sectorcut(PolarROI):
+         q_data = np.sqrt(data2D.qx_data * data2D.qx_data + data2D.qy_data * data2D.qy_data)
+ 
+         phi_offset = self.phi_min
+-        self.phi_min = 0.0
+-        self.phi_max = (self.phi_max - phi_offset) % (TwoPi)
++        phi_span = (self.phi_max - phi_offset) % TwoPi
+         self.phi_data = (self.phi_data - phi_offset) % (TwoPi)
+         phi_shifted = self.phi_data - Pi
+ 
+         # Determine angular bounds for both upper and lower half of image
+-        phi_min_angle, phi_max_angle = (self.phi_min, self.phi_max)
++        phi_min_angle, phi_max_angle = (0.0, phi_span)
+ 
+         # Determine regions of interest
+         out_radial = (self.r_min <= q_data) & (self.r_max > q_data)
+diff --git a/test/sasmanipulations/utest_averaging.py b/test/sasmanipulations/utest_averaging.py
+index 9469f9b7..578ff996 100644
+--- a/test/sasmanipulations/utest_averaging.py
++++ b/test/sasmanipulations/utest_averaging.py
+@@ -4,6 +4,7 @@ import unittest
+ import numpy as np
+ 
+ import sasdata.dataloader.data_info as data_info
++from sasdata.data_util import averaging
+ from sasdata.data_util.averaging import WedgePhi
+ from sasdata.data_util.manipulations import (
+     Boxavg,
+@@ -122,6 +123,33 @@ class Averaging(unittest.TestCase):
+                 np.testing.assert_allclose(second.dy, first.dy)
+                 self.assertEqual((wedge.phi_min, wedge.phi_max), phi_range)
+ 
++    def test_sectors_reuse_angular_bounds(self):
++        # An intensity that depends on the angle shows which region is averaged
++        phi = np.arctan2(self.data.qy_data, self.data.qx_data)
++        self.data.data = 2.0 + np.cos(phi) + np.sin(2 * phi)
++        r_range = (self.qmin, self.qmax)
++        for phi_range in ((Pi / 4, Pi / 2), (7 * Pi / 4, Pi / 4)):
++            slicers = (
++                averaging.SectorQ(r_range=r_range, phi_range=phi_range, nbins=10, fold=True),
++                averaging.SectorQ(r_range=r_range, phi_range=phi_range, nbins=10, fold=False),
++                averaging.WedgeQ(r_range=r_range, phi_range=phi_range, nbins=10),
++            )
++            for slicer in slicers:
++                with self.subTest(slicer=type(slicer).__name__, phi_range=phi_range):
++                    first = slicer(self.data)
++                    second = slicer(self.data)
++
++                    np.testing.assert_allclose(second.x, first.x)
++                    np.testing.assert_allclose(second.y, first.y)
++                    np.testing.assert_allclose(second.dy, first.dy)
++                    self.assertEqual((slicer.phi_min, slicer.phi_max), phi_range)
++
++            with self.subTest(slicer="Sectorcut", phi_range=phi_range):
++                cut = averaging.Sectorcut(phi_range=phi_range)
++                first = cut(self.data)
++                np.testing.assert_array_equal(cut(self.data), first)
++                self.assertEqual((cut.phi_min, cut.phi_max), phi_range)
++
+ 
+ class DataInfoTests(unittest.TestCase):
+ 
+-- 
+2.45.1.windows.1
+

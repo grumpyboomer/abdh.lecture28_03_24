@@ -1,0 +1,102 @@
+From 6fc82a2dd12a19b9d6582d0f9146f6c3768b5102 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 02:58:25 +0300
+Subject: [PATCH] Exclude voxels outside the mask in porosity
+
+The image was multiplied by the mask, so voxels outside of it became 0
+and were counted as solid. Filling pores raised ValueError for images
+that are not boolean, because integer arrays were used as indices.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/porespy/metrics/_funcs.py | 23 +++++++++++++++--------
+ test/unit/test_metrics.py     | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 43 insertions(+), 8 deletions(-)
+
+diff --git a/src/porespy/metrics/_funcs.py b/src/porespy/metrics/_funcs.py
+index 66238539..6f87defa 100644
+--- a/src/porespy/metrics/_funcs.py
++++ b/src/porespy/metrics/_funcs.py
+@@ -418,6 +418,9 @@ def porosity(im, mask=None, fill_closed=False, fill_surface=False):
+     other values are ignored.  This is useful, for example, for images of
+     cylindrical cores, where all voxels outside the core are labelled with 2.
+ 
++    When filling pores, only connections to the image boundary are considered, so
++    a pore that is only open to ignored voxels is treated as closed.
++
+     Examples
+     --------
+     `Click here
+@@ -425,18 +428,22 @@ def porosity(im, mask=None, fill_closed=False, fill_surface=False):
+     to view online example.
+ 
+     """
+-    im = im.copy()
++    void = im == 1
++    solid = im == 0
+     if mask is not None:
+-        im = np.array(im, dtype=np.int64) * mask
++        mask = np.asarray(mask, dtype=bool)
++        void = void & mask
++        solid = solid & mask
+     if fill_closed or fill_surface:
+-        closed_pores = im * find_closed_pores(im)
+-        surface_pores = im * find_surface_pores(im) * ~closed_pores
++        filled = np.zeros_like(void)
+         if fill_closed:
+-            im[closed_pores] = 0
++            filled |= find_closed_pores(void)
+         if fill_surface:
+-            im[surface_pores] = 0
+-    Vp = np.sum(im == 1, dtype=np.int64)
+-    Vs = np.sum(im == 0, dtype=np.int64)
++            filled |= find_surface_pores(void)
++        void = void & ~filled
++        solid = solid | filled
++    Vp = np.sum(void, dtype=np.int64)
++    Vs = np.sum(solid, dtype=np.int64)
+     e = Vp / (Vs + Vp)
+     return e
+ 
+diff --git a/test/unit/test_metrics.py b/test/unit/test_metrics.py
+index 2426f03c..41dc80ec 100644
+--- a/test/unit/test_metrics.py
++++ b/test/unit/test_metrics.py
+@@ -147,6 +147,34 @@ class MetricsTest:
+         assert_allclose(phi, expected)
+         assert np.array_equal(im, original)
+ 
++    @pytest.mark.parametrize("dtype", [bool, int, np.uint8])
++    def test_porosity_mask_excludes_outside_voxels(self, dtype):
++        im = ps.generators.blobs([100, 100], porosity=0.6, seed=1)
++        mask = ps.generators.cylindrical_plug(shape=[100, 100]).astype(bool)
++        expected = im[mask].sum() / mask.sum()
++        assert_allclose(ps.metrics.porosity(im.astype(dtype), mask=mask), expected)
++        # Labelling the outside voxels with 2 must be equivalent
++        im = im.astype(int)
++        im[~mask] = 2
++        assert_allclose(ps.metrics.porosity(im), expected)
++
++    @pytest.mark.parametrize("fill_surface", [False, True])
++    @pytest.mark.parametrize("fill_closed", [False, True])
++    def test_porosity_filling_with_mask_or_labels(self, fill_surface, fill_closed):
++        im = np.zeros((30, 30), dtype=bool)
++        im[:3, :3] = True  # Surface pore: 9 voxels.
++        im[10:12, 10:12] = True  # Closed pore: 4 voxels.
++        im[:, 20] = True  # Spanning pore: 30 voxels.
++        im[:, 25:] = True  # Outside of the domain.
++        mask = np.ones_like(im)
++        mask[:, 25:] = False
++        expected = (43 - 9 * fill_surface - 4 * fill_closed) / mask.sum()
++        kw = {"fill_surface": fill_surface, "fill_closed": fill_closed}
++        assert_allclose(ps.metrics.porosity(im, mask=mask, **kw), expected)
++        labelled = im.astype(int)
++        labelled[~mask] = 2
++        assert_allclose(ps.metrics.porosity(labelled, **kw), expected)
++
+     def test_tpcf_fft_2d(self):
+         tpcf_fft_1 = ps.metrics.two_point_correlation(self.im2D)
+         tpcf_fft_2 = ps.metrics.two_point_correlation(self.im2D_big)
+-- 
+2.45.1.windows.1
+

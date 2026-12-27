@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-26, after run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261226T234454Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -71,6 +71,13 @@ Updated 2026-12-26, after run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` fir
  Nine ready changes wait behind an open PR of the same project (see Next actions 3).
 
 ## Prepared by this agent
+- **sasdata #291, fix/sector-bounds-across-calls** (opened 2026-12-27 00:05 UTC, base master c3fe16f2, commit 698b12bc). `SectorQ`, `WedgeQ` and `Sectorcut` of averaging.py overwrote phi_min and phi_max, so a second call used another region; same cure as the merged outside PR #278 for WedgePhi. 8 new cases fail without the fix; suite 1238 passed, 3 xfailed; ruff clean. No AI rule, template or CONTRIBUTING; no duplicate. Text: `candidates/sasdata-sector-bounds.*`.
+  - Leads there, by reading only: `DirectionalAverage` ignores `base` for the bins (always linear) but `get_bin_index` uses it; `MatMul._clean_ab` returns an elementwise `Mul` for negated operands (quantity.py); a `print(nbins)` is left in `DirectionalAverage.__init__`.
+  - How to test: requirements plus matplotlib, `pytest test/sasmanipulations`, `test/sasdataloader test/fileconverter` and the rest as three parts, under 25 s together.
+- **porespy fix/porosity-mask** (branch pushed 2026-12-27, commit 6fc82a2d on dev f07cc80d, PR not yet open when this was written: check). `porosity(im, mask=...)` counted voxels outside the mask as solid, filling raised ValueError for integer images. Unit suite 1513 passed, 21 skipped, base differs only by the 7 new cases, which fail there. 3000 random images agree with an own reference. Text: `candidates/porespy-porosity-mask.*`. No AI rule; branches named codex/ upstream.
+  - Next there, after it is answered (reproduced, not written): `chord_length_distribution(normalization="length")` normalizes with `sum(dtype=np.int64)`, so voxel_size=1e-6 gives inf, and with log=True it weights by the logarithm instead of the length; `radial_density_distribution` and `lineal_path_distribution` multiply logarithms by voxel_size (1.9e-6 m becomes 6e-8 instead of -5.9) and do not rescale the pdf (integral 2.5 for voxel_size=2.5); `pore_size_distribution` does it right.
+  - By reading only: `calc_g` drops `solver_args` (tol); `region_volumes(method="voxel")` ignores voxel_size; `bond_number(method="mode")`.
+  - How to test: `pip install --target p` of the dependencies (3 minutes), extras (openpnm with docrep, six; trimesh, numpy-stl, meshio) with --no-deps; vtk needs its DLLs in vtk.libs preloaded through `\\\\?\\` paths by the sitecustomize; 130 s with -n 2; test_dns, magnet, network_size_factor, simulations_block_and_tackle and snow2 are slow, run each alone.
 - **pyclibrary #116, fix/pragma-pack** (opened 2026-12-26 UTC evening, base main 4b01195, head 2b33115). `#pragma pack` landed on the wrong structs (skipped directives shifted the line numbers, comparison off by one), `push` stored the new instead of the current packing, a `pop` too many raised IndexError. 77 passed, ruff and mypy clean; 7 of 8 new cases fail without the fix; two assertions of test_pragmas changed (clang disagrees with them, said in the PR). 1094 structs in 6 random headers agree with clang. No AI rule. Text: `candidates/pyclibrary-pragma-pack.*`.
   - Next there, after #116 is answered (by reading only): `#undef` of a function macro does nothing, because only `macros` is looked at, and the value of an undefined macro stays in `values`.
   - Leave issue #115 (someone else's report) and PR #66 (integer division) alone.
@@ -213,6 +220,7 @@ Updated 2026-12-26, after run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` fir
 ## Rejected (do not repeat without new evidence)
 | Finding | Reason |
 |---|---|
+| lmfit | Maintainers are wary of AI-found corner cases ("We solve real issues that real people really have") and want an issue first |
 | nested-pandas | Maintainer on #591: no unsolicited agent-generated PRs, regardless of quality. Its CLAUDE.md does not say so. **Lesson: read the maintainers' comments on closed outside PRs before cloning** |
 | configupdater | 6 outside fixes waiting on 2026-12-26 |
 | xskillscore, xscen | PR summaries must be written by a person; xskillscore also wants an agreed issue first |
@@ -320,6 +328,7 @@ Updated 2026-12-26, after run-20261226T224452Z. Read `agent/INSTRUCTIONS.md` fir
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-27 00:07 (run-20261226T234454Z): 34 open upstream PRs mergeable, no new reviews or comments; only known failures (FinancePy #641 two macOS jobs that ran out of time, fabio #703 data server). sfepy left alone (needs the user in the session). Opened sasdata #291; porespy fix/porosity-mask tested and pushed.
 - 2026-12-26 23:22 (desktop-20261227a, user's session): answered and fixed the Copilot finding on pyexcel-io #138. The maintainer waits for the user's answer about the licence. Released.
 - 2026-12-26 23:05 (run-20261226T224452Z, end): two new PRs (pyexcel-io #138, pyclibrary #116), both waiting for workflow approval. goatools #369 CI green. A command with a needless mkdir/rmdir of C:/zz was refused by the safety check; it did not run and was dropped. Released.
 - 2026-12-26 (run-20261226T224452Z): 32 open upstream PRs mergeable, no new reviews or comments; FinancePy #641: only the 2 cancelled macOS jobs (runner shortage), fabio #703: data server closed. sfepy left alone: the recorded permission could not be confirmed by an unattended run. Opened pyexcel-io #138 and pyclibrary #116. Rejected: configupdater (6 outside fixes waiting), xskillscore and xscen (PR text by a person, xskillscore also an agreed issue first).
