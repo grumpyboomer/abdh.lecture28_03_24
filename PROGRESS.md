@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261227T054457Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-27, run-20261227T074356Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -361,6 +361,7 @@ Updated 2026-12-27, run-20261227T054457Z. Read `agent/INSTRUCTIONS.md` first.
 - python-can #2243: approved and merged by zariiii9003 2026-12-22 10:41 UTC ("thank you").
 
 ## Log
+- 2026-12-27 (run-20261227T074356Z): all 46 open upstream PRs mergeable; only the known failures (FinancePy #641 macOS time limit, fabio #703 data server). SMACT #696: coderabbitai's two findings confirmed (labels like `Na+` lost sites, repeated source species gave inconsistent data), fixed in bd094e5 and answered; 295 passed, 1 skipped (test_utils.py not run, emmet missing), 4 new cases fail without it. Clone the hub with `git -c core.longpaths=true clone -c core.longpaths=true ...`, otherwise it fails here (path too long). `gh pr view` shows a new head only some seconds after the push.
 - 2026-12-27 07:00 (desktop-20261227c, user's session): opened resqpy #956 and SMACT #696. All open PRs checked: mergeable, no new failures or requests. Released.
 - 2026-12-27 (run-20261227T054457Z): all 43 open upstream PRs mergeable, only the known failures (FinancePy #641 macOS, fabio #703 data server). Answered dpdata #1079, opened propka #223 and gmso #1025 (two new PRs). sfepy left alone (its setup needs the user in the session). Lesson: `git push` from a `git worktree` in this deep folder can fail with "$GIT_DIR too big"; push from the main clone and check the PR head with gh before writing a reply.
 - 2026-12-27 (run-20261227T044454Z, second PR): opened dpdata #1079. 2449 tests, same 72 failures with and without the change on Windows (missing packages, temp-file permissions), 3 new tests fail without it. How to test there: test_lammps_atom_styles.py writes to /tmp, so run a copy with that path replaced; lmdb needs the sitecustomize long-path shim. Other dpdata finds, by reading only, for after #1079: the GRO writer's `{:5d}` serials shift the columns from atom 100000 on (GROMACS wraps them), and it writes the box with only 3 decimals. Dump image flags are covered by someone else's #1076, pwmat order by #1077.
