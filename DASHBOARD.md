@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T024453Z. Submitted 66 · Merged 27 · Pending review 37 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
+Updated 2026-12-27, run-20261227T024453Z. Submitted 67 · Merged 27 · Pending review 38 · Closed 2 · Ready, waiting 9 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -66,6 +66,7 @@ Updated 2026-12-27, run-20261227T024453Z. Submitted 66 · Merged 27 · Pending r
 | sasdata | [#291](https://github.com/SasView/sasdata/pull/291) | sector averages use another region on the second call | open 2026-12-27 | |
 | porespy | [#1276](https://github.com/PMEAL/porespy/pull/1276) | porosity with a mask counts the outside as solid | open 2026-12-27 | |
 | bioutils | [#140](https://github.com/biocommons/bioutils/pull/140) | GenBank nucleotide accessions like CP068277 cannot be fetched | open 2026-12-27 | |
+| probeinterface | [#488](https://github.com/SpikeInterface/probeinterface/pull/488) | to_3d() and to_2d() lose contact ids, shanks and annotations | open 2026-12-27 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | open 2026-12-25 | fix/date-timezone |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
@@ -160,4 +161,5 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pyclibrary | fix/pragma-pack | 2b33115 (on main 4b01195) |
 | sasdata | fix/sector-bounds-across-calls | 698b12bc (on master c3fe16f2) |
 | bioutils | fix/genbank-accessions-with-p | 17cc0ca (on main ad45e4e) |
+| probeinterface | fix/keep-identity-in-3d | 3cc4f46 (on main 8338897) |
 | porespy | fix/porosity-mask | 6fc82a2d (on dev f07cc80d) |

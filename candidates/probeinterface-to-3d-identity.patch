@@ -1,0 +1,143 @@
+From 3cc4f46675ed30889afb1ae344e32d4ba912a373 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 06:02:02 +0300
+Subject: [PATCH] Keep contact ids, shanks and annotations in Probe.to_3d and
+ to_2d
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/probeinterface/probe.py | 57 +++++++++++++------------------------
+ tests/test_probe.py         | 24 ++++++++++++++++
+ 2 files changed, 44 insertions(+), 37 deletions(-)
+
+diff --git a/src/probeinterface/probe.py b/src/probeinterface/probe.py
+index b45fcd1..7d0773f 100644
+--- a/src/probeinterface/probe.py
++++ b/src/probeinterface/probe.py
+@@ -693,7 +693,7 @@ class Probe:
+         """
+         Transform 2d probe to 3d probe.
+ 
+-        Note: device_channel_indices are not copied.
++        Everything else (contact_ids, shank_ids, annotations, wiring, ...) is kept.
+ 
+         Parameters
+         ----------
+@@ -702,60 +702,43 @@ class Probe:
+         """
+         assert self.ndim == 2, "to convert to_3d you should start with a 2d probe"
+ 
+-        probe3d = Probe(ndim=3, si_units=self.si_units)
+-
+-        # contacts
+-        positions = _2d_to_3d(self.contact_positions, axes)
++        d = deepcopy(self.to_dict())
++        d["ndim"] = 3
++        d["contact_positions"] = _2d_to_3d(self.contact_positions, axes)
+         plane0 = _2d_to_3d(self.contact_plane_axes[:, 0, :], axes)
+         plane1 = _2d_to_3d(self.contact_plane_axes[:, 1, :], axes)
+-        plane_axes = np.concatenate([plane0[:, np.newaxis, :], plane1[:, np.newaxis, :]], axis=1)
+-        probe3d.set_contacts(
+-            positions=positions,
+-            plane_axes=plane_axes,
+-            shapes=self.contact_shapes.copy(),
+-            shape_params=self.contact_shape_params.copy(),
+-        )
+-
+-        # shape
++        d["contact_plane_axes"] = np.stack([plane0, plane1], axis=1)
+         if self.probe_planar_contour is not None:
+-            vertices3d = _2d_to_3d(self.probe_planar_contour, axes)
+-            probe3d.set_planar_contour(vertices3d)
+-
+-        if self.device_channel_indices is not None:
+-            probe3d.device_channel_indices = self.device_channel_indices
++            d["probe_planar_contour"] = _2d_to_3d(self.probe_planar_contour, axes)
+ 
+-        return probe3d
++        return Probe.from_dict(d)
+ 
+     def to_2d(self, axes: Literal["xy", "yz", "xz"] = "xy"):
+         """
+         Transform 3d probe to 2d probe.
+ 
+-        Note: device_channel_indices are not copied.
++        Everything else (contact_ids, shank_ids, annotations, wiring, ...) is kept.
++        The orientation of the contacts is reset if they do not lie in the given plane.
+ 
+         Parameters
+         ----------
+-        plane : "xy" | "yz" | "xz", default: "xy"
++        axes : "xy" | "yz" | "xz", default: "xy"
+             The plane on which the 2D probe is defined.
+         """
+         assert self.ndim == 3, "To use to_2d you should start with a 3d probe"
+ 
+-        probe2d = Probe(ndim=2, si_units=self.si_units)
+-
+-        # contacts
+-        positions = _3d_to_2d(self.contact_positions, axes)
+-        probe2d.set_contacts(
+-            positions=positions, shapes=self.contact_shapes.copy(), shape_params=self.contact_shape_params.copy()
+-        )
+-
+-        # shape
++        d = deepcopy(self.to_dict())
++        d["ndim"] = 2
++        d["contact_positions"] = _3d_to_2d(self.contact_positions, axes)
++        plane0 = _3d_to_2d(self.contact_plane_axes[:, 0, :], axes)
++        plane1 = _3d_to_2d(self.contact_plane_axes[:, 1, :], axes)
++        plane_axes = np.stack([plane0, plane1], axis=1)
++        contacts_in_plane = np.allclose(np.linalg.norm(plane_axes, axis=2), 1)
++        d["contact_plane_axes"] = plane_axes if contacts_in_plane else None
+         if self.probe_planar_contour is not None:
+-            vertices3d = _3d_to_2d(self.probe_planar_contour, axes)
+-            probe2d.set_planar_contour(vertices3d)
++            d["probe_planar_contour"] = _3d_to_2d(self.probe_planar_contour, axes)
+ 
+-        if self.device_channel_indices is not None:
+-            probe2d.device_channel_indices = self.device_channel_indices
+-
+-        return probe2d
++        return Probe.from_dict(d)
+ 
+     def get_contact_vertices(self) -> list:
+         """
+diff --git a/tests/test_probe.py b/tests/test_probe.py
+index 4d04529..1ee3a03 100644
+--- a/tests/test_probe.py
++++ b/tests/test_probe.py
+@@ -335,6 +335,30 @@ def test_copy_is_independent():
+     assert probe.contact_ids[0] == "c0"
+ 
+ 
++@pytest.mark.parametrize("axes", ["xy", "yz", "xz"])
++def test_to_3d_and_to_2d_preserve_identity(axes):
++    probe = _annotated_probe()
++    probe.rotate_contacts(30)
++
++    probe_3d = probe.to_3d(axes=axes)
++
++    np.testing.assert_array_equal(probe_3d.contact_ids, probe.contact_ids)
++    np.testing.assert_array_equal(probe_3d.shank_ids, probe.shank_ids)
++    np.testing.assert_array_equal(probe_3d.device_channel_indices, probe.device_channel_indices)
++    assert probe_3d.annotations == probe.annotations
++    np.testing.assert_array_equal(probe_3d.contact_annotations["impedance"], probe.contact_annotations["impedance"])
++    # back in the same plane, nothing is lost
++    assert probe_3d.to_2d(axes=axes) == probe
++
++
++def test_to_2d_resets_orientation_of_contacts_outside_the_plane():
++    probe_3d = _annotated_probe().to_3d(axes="xy")
++    probe_3d.rotate(theta=60, axis="xz")
++    probe_2d = probe_3d.to_2d(axes="xy")
++
++    np.testing.assert_array_equal(probe_2d.contact_plane_axes[0], np.eye(2))
++
++
+ def test_to_dict_array_as_list_does_not_modify_probe():
+     probe = _annotated_probe()
+ 
+-- 
+2.45.1.windows.1
+
