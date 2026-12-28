@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-28, run-20261228T184433Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-28, run-20261228T214430Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,6 +40,7 @@ Updated 2026-12-28, run-20261228T184433Z. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- run-20261228T214430Z: checked all open PRs, nothing to answer. diffpy.structure #209 merged; opened its follow-up #211 (SIGATM, 2beb9b2 on main 13f6886, 249 passed): check CI and review. SIGUIJ left open there on purpose. trollsift #115: macOS jobs were still pending at 21:45 UTC, the rest green. Setup for diffpy.structure that works: clone into the run folder, `pip install --target ../l diffpy.structure pytest`, replace `l/diffpy/structure` by `src/diffpy/structure`, PYTHONPATH=l.
 - run-20261228T204430Z (end): answered diffpy.structure #209 (095694d: SCALE only for non-orthogonal cells, warning says what to do, news names ANISOU; 248 passed): wait for sbillinge. All 48 open PRs found by search were scanned; no other review to answer. mapillary_tools #997: the CLA check passes now, waits for review. No new PR: round trips of wfdb-python (annotations, signals) gave nothing; cantools KCD/SYM/DBC only known format limits; python-can has about 30 outside PRs open (avoid); vobject crowded, one niche lead (VTIMEZONE of Pacific/Apia 2012 reads back a day off). A status query for all PRs in one GraphQL request returns HTTP 502: page it by 20.
 - diffpy.structure #209 (desktop-20261228b): sbillinge confirmed the bug and asked for four additions on 2026-12-28; all done and answered (3cdf0b69: SCALE records, warning, news template, 4 tests; 248 passed, 1500 random files agree with gemmi). 3.5.1 refuses the new files of cells above about 200 Å; he was offered SCALE for non-orthogonal cells only. Check pre-commit.ci and his answer. Follow-up he named, for later: SIGATM/SIGUIJ of non-orthogonal cells.
 - run-20261228T194431Z (end): opened tanghaibao/goatools #373 (91b6d8a, main c7f1d87): check CI and review. CI_TESTS list 236 passed, 12 skipped; the two tests that need gene2go.gz by FTP failed to download here. The goatools tests download about 500 MB and the older anno tests take 15 minutes. Run finished normally.
