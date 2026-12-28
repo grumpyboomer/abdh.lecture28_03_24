@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-29, desktop-20261228c. Submitted 103 · Merged 56 · Pending review 44 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-29, run-20261228T234430Z · Merged 56 · Pending review 45 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -55,6 +55,7 @@ Updated 2026-12-29, desktop-20261228c. Submitted 103 · Merged 56 · Pending rev
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | **merged** 2026-12-28 18:58 | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | **merged** 2026-12-28 23:06 | |
 | ladybug | [#684](https://github.com/ladybug-tools/ladybug/pull/684) | pickling or copying a DateTime loses the leap year | **merged** 2026-12-28 23:31 | |
+| ladybug | [#685](https://github.com/ladybug-tools/ladybug/pull/685) | design days with the Schedule solar model written as ASHRAEClearSky | open 2026-12-29 | |
 | FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | **merged** 2026-12-26 19:40 | |
 | FinancePy | [#641](https://github.com/FinancePy-Org/FinancePy/pull/641) | CDS legs ignore the interpolation and day count of the discount curve | open, master merged in 2026-12-27 | |
 | goatools | [#369](https://github.com/tanghaibao/goatools/pull/369) | get_id2gos returns all branches if several namespaces were loaded | **merged** 2026-12-28 15:15 | |
@@ -206,6 +207,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | spectral | fix/erdas-big-endian-data | 61c687c (on develop e4e2806) |
 | spectral | fix/classification-names-colors | d7565a7 (on develop e2a480a) |
 | ladybug | fix/wea-leap-year-file | 60918a8 (on master 9dd34dd) |
+| ladybug | fix/designday-schedule-solar-model | 3b55bd7 (on master 211db8b) |
 | ladybug | fix/datetime-pickle-leap-year | 58c7602 (on master 6eedbea) |
 | mikeio1d | fix/marker-locations | 296d667 (on main 05d597f) |
 | csvw | fix/float-number-format | 601ed9e (on master 832c47e) |
