@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, run-20261228T174147Z. Submitted 97 · Merged 43 · Pending review 51 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
+Updated 2026-12-28, run-20261228T184433Z. Submitted 98 · Merged 43 · Pending review 52 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -101,6 +101,7 @@ Updated 2026-12-28, run-20261228T174147Z. Submitted 97 · Merged 43 · Pending r
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | xtgeo | [#1959](https://github.com/equinor/xtgeo/pull/1959) | RMS attribute files with 20+ attributes cannot be read; missing values written as 999.0 or crash | open 2026-12-27 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
+| trollsift | [#115](https://github.com/pytroll/trollsift/pull/115) | globify patterns of float fields miss composed strings | open 2026-12-28 | |
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; refnx fix/masked-data1d; floris fix/integer-thrust.
 
@@ -114,6 +115,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 ## Commits on the forks
 | Repository | Branch | Commit |
 |---|---|---|
+| trollsift | fix/globify-float-fields | 2cc722a (on main 780b78f) |
 | xtgeo | fix/rms-attr-export-import | c42e00a (on main 4feddf9) |
 | berserk | fix/game-phases | 045d9d5a92 |
 | berserk | fix/offsets | 4907832e76 |
