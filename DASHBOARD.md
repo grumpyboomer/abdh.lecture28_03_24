@@ -41,7 +41,7 @@ Updated 2026-12-28, run-20261228T194431Z. Submitted 99 · Merged 49 · Pending r
 | xsdata | [#1352](https://github.com/tefra/xsdata/pull/1352) | write required attributes with empty lists | **merged** 2026-12-24 16:38 | |
 | xsdata | [#1355](https://github.com/tefra/xsdata/pull/1355) | tokens of compound fields without a list | **merged** 2026-12-24 17:06 | |
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
-| diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open 2026-12-24 14:20 | |
+| diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open, review answered 2026-12-28 (3cdf0b69) | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open, review answered 2026-12-24 17:10 | |
 | pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | **merged 2026-12-25** | |
