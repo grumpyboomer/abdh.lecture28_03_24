@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, run-20261228T224430Z. Submitted 103 · Merged 53 · Pending review 47 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-29, desktop-20261228c. Submitted 103 · Merged 56 · Pending review 44 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Updated 2026-12-28, run-20261228T224430Z. Submitted 103 · Merged 53 · Pending 
 | xsdata | [#1355](https://github.com/tefra/xsdata/pull/1355) | tokens of compound fields without a list | **merged** 2026-12-24 17:06 | |
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | **merged** 2026-12-28 20:58 | |
-| diffpy.structure | [#211](https://github.com/diffpy/diffpy.structure/pull/211) | position errors (SIGATM) of PDB files written in fractional units | open 2026-12-28 | |
+| diffpy.structure | [#211](https://github.com/diffpy/diffpy.structure/pull/211) | position errors (SIGATM) of PDB files written in fractional units | open, review answered 2026-12-28 (73cc1038) | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | **merged** 2026-12-28 | |
 | python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open, review answered 2026-12-24 17:10 | |
 | pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | **merged 2026-12-25** | |
@@ -53,8 +53,8 @@ Updated 2026-12-28, run-20261228T224430Z. Submitted 103 · Merged 53 · Pending 
 | spectral | [#215](https://github.com/spectralpython/spectral/pull/215) | big-endian ERDAS/Lan files are read with the bytes swapped | **merged** 2026-12-28 | |
 | spectral | [#216](https://github.com/spectralpython/spectral/pull/216) | envi.save_image crashes for a SubImage | open 2026-12-28 | |
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | **merged** 2026-12-28 18:58 | |
-| pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
-| ladybug | [#684](https://github.com/ladybug-tools/ladybug/pull/684) | pickling or copying a DateTime loses the leap year | open 2026-12-28 | |
+| pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | **merged** 2026-12-28 23:06 | |
+| ladybug | [#684](https://github.com/ladybug-tools/ladybug/pull/684) | pickling or copying a DateTime loses the leap year | **merged** 2026-12-28 23:31 | |
 | FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | **merged** 2026-12-26 19:40 | |
 | FinancePy | [#641](https://github.com/FinancePy-Org/FinancePy/pull/641) | CDS legs ignore the interpolation and day count of the discount curve | open, master merged in 2026-12-27 | |
 | goatools | [#369](https://github.com/tanghaibao/goatools/pull/369) | get_id2gos returns all branches if several namespaces were loaded | **merged** 2026-12-28 15:15 | |
@@ -106,7 +106,7 @@ Updated 2026-12-28, run-20261228T224430Z. Submitted 103 · Merged 53 · Pending 
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | xtgeo | [#1959](https://github.com/equinor/xtgeo/pull/1959) | RMS attribute files with 20+ attributes cannot be read; missing values written as 999.0 or crash | open 2026-12-27 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
-| trollsift | [#115](https://github.com/pytroll/trollsift/pull/115) | globify patterns of float fields miss composed strings | open 2026-12-28 | |
+| trollsift | [#115](https://github.com/pytroll/trollsift/pull/115) | globify patterns of float fields miss composed strings | **merged** 2026-12-28 23:18 | |
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; refnx fix/masked-data1d; floris fix/integer-thrust.
 
