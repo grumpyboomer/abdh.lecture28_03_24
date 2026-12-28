@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-27, run-20261227T174357Z. Submitted 95 · Merged 37 · Pending review 56 · Closed 2 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-28, desktop-20261228a. Submitted 95 · Merged 43 · Pending review 49 · Closed 3 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Updated 2026-12-27, run-20261227T174357Z. Submitted 95 · Merged 37 · Pending r
 | fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | **merged** 2026-12-24 12:35 | |
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | npTDMS | [#397](https://github.com/adamreeve/npTDMS/pull/397) | object arrays written as pointers | open 2026-12-23 03:05 | fix/mixed-number-lists |
-| pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | open 2026-12-23 11:00 | fix/udf-rm-directory-non-ascii |
+| pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | **merged** 2026-12-27 20:47 | fix/udf-rm-directory-non-ascii |
 | OpenPIV | [#388](https://github.com/OpenPIV/openpiv-python/pull/388) | float masks hide too many vectors | **closed** 2026-12-24: superseded by the maintainer's #406, our test was taken over in #408 | |
 | f90nml | [#201](https://github.com/marshallward/f90nml/pull/201) | sorted output loses array indices | open 2026-12-23 17:15 | fix/backslash-quote |
 | avwx-engine | [#95](https://github.com/avwx-rest/avwx-engine/pull/95) | clouds of unknown height read as "Sky clear" | open 2026-12-23 17:15 | fix/pirep-previous-day |
@@ -55,7 +55,7 @@ Updated 2026-12-27, run-20261227T174357Z. Submitted 95 · Merged 37 · Pending r
 | xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | spicelib | [#338](https://github.com/nunobrum/spicelib/pull/338) | merging raw files loses points and mixes up values | open 2026-12-26 | |
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | **merged** 2026-12-27 02:30 | |
-| pyvcd | [#53](https://github.com/SanDisk-Open-Source/pyvcd/pull/53) | non-ASCII comments, dates and strings cannot be read | open 2026-12-27, CI green | |
+| pyvcd | [#53](https://github.com/SanDisk-Open-Source/pyvcd/pull/53) | non-ASCII comments, dates and strings cannot be read | **merged** 2026-12-28 01:42 | |
 | pycollada | [#185](https://github.com/pycollada/pycollada/pull/185) | deleted objects come back after saving; second libraries duplicated | open 2026-12-27 | |
 | pyemu | [#737](https://github.com/pypest/pyemu/pull/737) | covariances lost or smeared when read from ASCII and unc files | open 2026-12-27 | |
 | pydoe | [#212](https://github.com/pydoe/pydoe/pull/212) | slices of sliced_lhs lie in separate cubes, factors almost collinear | open 2026-12-27 | |
@@ -63,7 +63,7 @@ Updated 2026-12-27, run-20261227T174357Z. Submitted 95 · Merged 37 · Pending r
 | resqpy | [#956](https://github.com/bp/resqpy/pull/956) | orientation, normals and area of closed polylines; Voronoi with north-east axes | open 2026-12-27 | |
 | SMACT | [#696](https://github.com/WMD-group/SMACT/pull/696) | atoms lost when a species is replaced by one already present | open 2026-12-27, bot review answered | |
 | depthcharge | [#114](https://github.com/wfondrie/depthcharge/pull/114) | modification accessions like `[UNIMOD:4]` read as masses | open 2026-12-27 | |
-| propka | [#223](https://github.com/jensengroup/propka/pull/223) | `--window` prints wrong rows of the folding profile | open 2026-12-27 | |
+| propka | [#223](https://github.com/jensengroup/propka/pull/223) | `--window` prints wrong rows of the folding profile | open, review answered 2026-12-28 (eb549e7) | |
 | dpdata | [#1079](https://github.com/deepmodeling/dpdata/pull/1079) | image flags of LAMMPS data files read as spins or coordinates | open 2026-12-27 | |
 | ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | open 2026-12-26 | |
 | pyreadr | [#127](https://github.com/ofajardo/pyreadr/pull/127) | large integers in object columns cannot be written | open 2026-12-26 | |
@@ -77,13 +77,13 @@ Updated 2026-12-27, run-20261227T174357Z. Submitted 95 · Merged 37 · Pending r
 | porespy | [#1276](https://github.com/PMEAL/porespy/pull/1276) | porosity with a mask counts the outside as solid | open 2026-12-27 | |
 | bioutils | [#140](https://github.com/biocommons/bioutils/pull/140) | GenBank nucleotide accessions like CP068277 cannot be fetched | open 2026-12-27 | |
 | probeinterface | [#488](https://github.com/SpikeInterface/probeinterface/pull/488) | to_3d() and to_2d() lose contact ids, shanks and annotations | open 2026-12-27 | |
-| MidiTok | [#302](https://github.com/Natooz/MidiTok/pull/302) | augmentation: negative duration offsets lengthen notes, optional offsets crash | open 2026-12-27 | |
+| MidiTok | [#302](https://github.com/Natooz/MidiTok/pull/302) | augmentation: negative duration offsets lengthen notes, optional offsets crash | **merged** 2026-12-28 08:43 | |
 | conllu | [#174](https://github.com/EmilStenstrom/conllu/pull/174) | metadata values of 0 are lost | **merged** 2026-12-27 14:13 | |
-| conllu | [#178](https://github.com/EmilStenstrom/conllu/pull/178) | field parsers given for xpostag are ignored | open 2026-12-27 | |
+| conllu | [#178](https://github.com/EmilStenstrom/conllu/pull/178) | field parsers given for xpostag are ignored | **closed** 2026-12-28: the maintainer solved it in 6.2.4 (80a1c18) | |
 | python-ihm | [#216](https://github.com/ihmwg/python-ihm/pull/216) | mmCIF strings with quotes, backslashes, tabs or a leading # written wrongly | open 2026-12-27 | |
 | openNCEM | [#98](https://github.com/ercius/openNCEM/pull/98) | MRC/EMD converters: mrc2emd fails with NumPy 2, wrong or swapped pixel sizes | open 2026-12-27 | |
-| pyvisa-sim | [#258](https://github.com/pyvisa/pyvisa-sim/pull/258) | attributes of GPIB and USB sessions wrong, reading a USB manufacturer id fails | open, review answered 2026-12-27 | |
-| pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | open 2026-12-27 | fix/accel-values |
+| pyvisa-sim | [#258](https://github.com/pyvisa/pyvisa-sim/pull/258) | attributes of GPIB and USB sessions wrong, reading a USB manufacturer id fails | **merged** 2026-12-28 02:44 | |
+| pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | **merged** 2026-12-27 23:08 | fix/accel-values |
 | scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | **merged** 2026-12-27 12:44 | |
 | scikit-robot | [#1053](https://github.com/iory/scikit-robot/pull/1053) | oriented angles wrong for normal vectors not of unit length | **merged** 2026-12-27 14:34 | |
 | scikit-robot | [#1056](https://github.com/iory/scikit-robot/pull/1056) | re-rooting URDFs whose joints have no origin or axis crashes or moves branches | **merged** 2026-12-27 15:19 |  |
@@ -91,10 +91,10 @@ Updated 2026-12-27, run-20261227T174357Z. Submitted 95 · Merged 37 · Pending r
 | pyhepmc | [#139](https://github.com/scikit-hep/pyhepmc/pull/139) | event graphs: wrong units in tooltips, empty and zero-energy events crash | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
-| tespy | [#1180](https://github.com/oemof/tespy/pull/1180) | viscosity of liquid water used for steam in gas mixtures below 100 °C | open 2026-12-27 | |
+| tespy | [#1180](https://github.com/oemof/tespy/pull/1180) | viscosity of liquid water used for steam in gas mixtures below 100 °C | open, conflict solved and answered 2026-12-28 (5daa4f64) | |
 | mapillary_tools | [#997](https://github.com/mapillary/mapillary_tools/pull/997) | GPS points of uploaded CAMM tracks drift away from the video | open 2026-12-27, **Meta CLA check fails: user** | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | **merged** 2026-12-27 15:35 |  |
-| csvw | [#100](https://github.com/cldf/csvw/pull/100) | date formats with a timezone lose or misread the offset | open 2026-12-27 | |
+| csvw | [#100](https://github.com/cldf/csvw/pull/100) | date formats with a timezone lose or misread the offset | **merged** 2026-12-28 12:49 | |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
 | python-osc | [#254](https://github.com/attwad/python-osc/pull/254) | four integers returned by a handler sent as one MIDI packet (regression in 2.0.0) | **merged** 2026-12-25 17:11 | none |
 | xtgeo | [#1959](https://github.com/equinor/xtgeo/pull/1959) | RMS attribute files with 20+ attributes cannot be read; missing values written as 999.0 or crash | open 2026-12-27 | |

@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-27, run-20261227T174357Z. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-28, desktop-20261228a. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,6 +40,13 @@ Updated 2026-12-27, run-20261227T174357Z. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- **2026-12-28: the user turns the computer off and continues in a cloud session.** A cloud session may not be able to push to the forks or to write on upstream PRs (see Blocked, 2026-12-22). If so: do not work around it; reproduce, fix and test with public clones and save a patch and a note in `candidates/`, to be published from the computer. Weekly usage was at 82% at 14:35 UTC (resets 2 January 06:00 UTC).
+- Now free for their next change, each to be tested again on the current upstream first: pyNastran fix/accel-values (#912 merged), pycdlib fix/udf-rm-directory-non-ascii (#220 merged).
+- propka #223: sobolevnrm's two cases fixed (94b9670, master merged in eb549e7, 88 passed) and answered; wait for review.
+- tespy #1180: fwitte added commits of his own and offered an entry in the citation file; handle added, dev merged (5daa4f64), 3298 passed, 147 skipped with the `[test]` packages; wait.
+- conllu #178 closed by us: upstream 80a1c18 (6.2.4) solves it, all tests of our branch pass there.
+- python-metar #223 approved by akrherz on 2026-12-28, waits for the merge.
+- pyemu #737: one job failed in the second attempt (macos-latest, 3.13, autotest). The cause was not found yet (the log search returned nothing); all other jobs pass. FinancePy #641: two macOS jobs (3.11, 3.14) fail, not looked at again.
 - Opened equinor/xtgeo #1959 (run-20261227T174357Z): check CI and review. tests/test_xyz 219 passed, 1 error that master has too; mypy not run. #1954 and #1924 (others') touch the same file, so it may need a rebase.
 - xtgeo setup: `pip install xtgeo psutil pytest-mock pytest-xdist pytest-timeout`, copy `*.pyd` and `common/version.py` from the wheel into `src/xtgeo`, `PYTHONPATH=src`; the testdata clone only works as `git clone --sparse` into a short name (`../td`), then rename to `../xtgeo-testdata`. DLLs bundled with wheels need preloading (`ctypes.WinDLL` on `site-packages/*.libs/*.dll` in sitecustomize.py).
 - Leads in xtgeo, not fixed: points_from_file drops every row with a NaN attribute (parquet round trip loses points, `points.py` dropna); XYZ and rms_attr writers leave empty lines between rows on Windows. Surfaces round-trip well in all formats.
