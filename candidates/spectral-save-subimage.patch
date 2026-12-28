@@ -1,0 +1,116 @@
+From 99c1d5ed234aa2322654335731d74927bc9c4b74 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 01:57:16 +0300
+Subject: [PATCH] Save SubImage objects with envi.save_image
+
+save_image() and save_classification() raised AttributeError for a
+SubImage (also the tiles of tile_image), which has no using_memmap. Take
+the unscaled data from the parent image and move the map info reference
+pixel to the sub-image's upper left corner.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ spectral/io/envi.py         | 35 ++++++++++++++++++++++++++++++++++-
+ spectral/tests/test_envi.py | 22 ++++++++++++++++++++++
+ 2 files changed, 56 insertions(+), 1 deletion(-)
+
+diff --git a/spectral/io/envi.py b/spectral/io/envi.py
+index 4c82c12..5cad339 100644
+--- a/spectral/io/envi.py
++++ b/spectral/io/envi.py
+@@ -30,7 +30,7 @@ from .bilfile import BilFile
+ from .bipfile import BipFile
+ from .bsqfile import BsqFile
+ from .spyfile import (FileNotFoundError, find_file_path, interleave_transpose,
+-                      InvalidFileError, SpyFile)
++                      InvalidFileError, SpyFile, SubImage)
+ 
+ logger = logging.getLogger('spectral')
+ 
+@@ -603,6 +603,9 @@ def _prepared_data_and_metadata(hdr_file: str, image: SpyFile | np.ndarray | Any
+         if len(data.shape) == 2:
+             data = data[:, :, np.newaxis]
+         metadata = {}
++    elif isinstance(image, SubImage):
++        data, metadata = _subimage_data_and_metadata(image)
++        src_interleave = 'bip'
+     elif isinstance(image, SpyFile):
+         if image.using_memmap is True:
+             data = image._memmap
+@@ -649,6 +652,36 @@ def _prepared_data_and_metadata(hdr_file: str, image: SpyFile | np.ndarray | Any
+     return data, metadata
+ 
+ 
++def _subimage_data_and_metadata(image: SubImage) -> tuple[np.ndarray, dict[str, Any]]:
++    '''Return the unscaled BIP data and metadata dict of a `SubImage`.'''
++    (parent, row, col) = (image, 0, 0)
++    while isinstance(parent, SubImage):
++        row += parent.row_offset
++        col += parent.col_offset
++        parent = parent.parent
++
++    if parent.using_memmap:
++        data = parent.open_memmap(interleave='bip')
++    else:
++        data = np.asarray(parent.load(dtype=parent.dtype, scale=False))
++    data = data[row:row + image.nrows, col:col + image.ncols]
++
++    metadata = parent.metadata.copy()
++    if parent.scale_factor != 1:
++        metadata['reflectance scale factor'] = parent.scale_factor
++    add_band_info_to_metadata(parent.bands, metadata)
++
++    # Move the reference pixel of the map info along with the upper left corner.
++    map_info = metadata.get('map info')
++    if isinstance(map_info, list) and len(map_info) > 2 and (row or col):
++        map_info = list(map_info)
++        map_info[1] = float(map_info[1]) - col
++        map_info[2] = float(map_info[2]) - row
++        metadata['map info'] = map_info
++
++    return data, metadata
++
++
+ # A few header parameters need to be set no matter what is provided in the
+ # supplied metadata.
+ def add_image_info_to_metadata(image: SpyFile | np.ndarray | Any, metadata: dict[str, Any]) -> None:
+diff --git a/spectral/tests/test_envi.py b/spectral/tests/test_envi.py
+index fd0222e..19cb982 100644
+--- a/spectral/tests/test_envi.py
++++ b/spectral/tests/test_envi.py
+@@ -12,6 +12,7 @@ from numpy.testing import assert_almost_equal
+ import pytest
+ 
+ import spectral as spy
++from spectral.io.spyfile import SubImage
+ from spectral.io.envi import SpectralLibrary
+ 
+ MIXED_CASE_HEADER = '''ENVI
+@@ -346,3 +347,24 @@ class TestENVIWrite:
+         slib.save(basename)
+         slib = spy.envi.open(basename + '.hdr')
+         assert (slib.spectra.shape == (20, nbands))
++
++
++@pytest.mark.parametrize('use_memmap', [True, False])
++def test_save_subimage(testdir, use_memmap):
++    data = np.arange(4 * 5 * 3, dtype=np.int16).reshape((4, 5, 3))
++    path = os.path.join(testdir, 'test_save_subimage_%d.hdr' % use_memmap)
++    spy.envi.save_image(path, data, metadata={
++        'reflectance scale factor': 10.0,
++        'map info': ['UTM', 1, 1, 500.0, 900.0, 2, 2, 13, 'North']})
++    img = spy.envi.open(path)
++    if not use_memmap:
++        img._disable_memmap()
++    sub = SubImage(SubImage(img, (1, 4), (1, 5)), (1, 3), (2, 4))
++
++    sub_path = os.path.join(testdir, 'test_save_subimage_%d_sub.hdr' % use_memmap)
++    spy.envi.save_image(sub_path, sub)
++    saved = spy.envi.open(sub_path)
++
++    assert saved.dtype == img.dtype
++    assert_almost_equal(np.asarray(saved.load()), np.asarray(sub.load()))
++    assert [float(v) for v in saved.metadata['map info'][1:5]] == [-2, -1, 500, 900]
+-- 
+2.45.1.windows.1
+

@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, run-20261228T224430Z. Submitted 102 · Merged 52 · Pending review 47 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-28, run-20261228T224430Z. Submitted 103 · Merged 53 · Pending review 47 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -50,7 +50,8 @@ Updated 2026-12-28, run-20261228T224430Z. Submitted 102 · Merged 52 · Pending 
 | python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | **merged** 2026-12-27 09:31 | |
 | partitura | [#534](https://github.com/CPJKU/partitura/pull/534) | MIDI export with time_sig_change loses time signatures | open 2026-12-25 | fix/score-midi-rests-dynamics, fix/performance-midi-programs |
 | spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | **merged** 2026-12-28 | |
-| spectral | [#215](https://github.com/spectralpython/spectral/pull/215) | big-endian ERDAS/Lan files are read with the bytes swapped | open 2026-12-28 | |
+| spectral | [#215](https://github.com/spectralpython/spectral/pull/215) | big-endian ERDAS/Lan files are read with the bytes swapped | **merged** 2026-12-28 | |
+| spectral | [#216](https://github.com/spectralpython/spectral/pull/216) | envi.save_image crashes for a SubImage | open 2026-12-28 | |
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | **merged** 2026-12-28 18:58 | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
 | ladybug | [#684](https://github.com/ladybug-tools/ladybug/pull/684) | pickling or copying a DateTime loses the leap year | open 2026-12-28 | |
@@ -201,6 +202,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | partitura | fix/midi-time-sig-change | ad9c6fe (on develop 4ec78ef) |
 | partitura | fix/score-midi-rests-dynamics | see patch (on develop 4ec78ef) |
 | partitura | fix/performance-midi-programs | see patch (on develop 4ec78ef) |
+| spectral | fix/save-subimage | 99c1d5e (on develop c5835a0) |
 | spectral | fix/erdas-big-endian-data | 61c687c (on develop e4e2806) |
 | spectral | fix/classification-names-colors | d7565a7 (on develop e2a480a) |
 | ladybug | fix/wea-leap-year-file | 60918a8 (on master 9dd34dd) |
