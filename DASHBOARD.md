@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, desktop-20261228a. Submitted 95 · Merged 43 · Pending review 49 · Closed 3 · Ready, waiting 12 · Discuss first 6 · Needs the user 5
+Updated 2026-12-28, run-20261228T174147Z. Submitted 96 · Merged 43 · Pending review 50 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -25,7 +25,8 @@ Updated 2026-12-28, desktop-20261228a. Submitted 95 · Merged 43 · Pending revi
 | fastavro | [#941](https://github.com/fastavro/fastavro/pull/941) | read JSON maps of empty records | **merged** 2026-12-24 12:35 | |
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | npTDMS | [#397](https://github.com/adamreeve/npTDMS/pull/397) | object arrays written as pointers | open 2026-12-23 03:05 | fix/mixed-number-lists |
-| pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | **merged** 2026-12-27 20:47 | fix/udf-rm-directory-non-ascii |
+| pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | **merged** 2026-12-27 20:47 | |
+| pycdlib | [#224](https://github.com/clalancette/pycdlib/pull/224) | `rm_directory()` cannot remove UDF directories with non-ASCII names | open 2026-12-28 | |
 | OpenPIV | [#388](https://github.com/OpenPIV/openpiv-python/pull/388) | float masks hide too many vectors | **closed** 2026-12-24: superseded by the maintainer's #406, our test was taken over in #408 | |
 | f90nml | [#201](https://github.com/marshallward/f90nml/pull/201) | sorted output loses array indices | open 2026-12-23 17:15 | fix/backslash-quote |
 | avwx-engine | [#95](https://github.com/avwx-rest/avwx-engine/pull/95) | clouds of unknown height read as "Sky clear" | open 2026-12-23 17:15 | fix/pirep-previous-day |
@@ -83,7 +84,7 @@ Updated 2026-12-28, desktop-20261228a. Submitted 95 · Merged 43 · Pending revi
 | python-ihm | [#216](https://github.com/ihmwg/python-ihm/pull/216) | mmCIF strings with quotes, backslashes, tabs or a leading # written wrongly | open 2026-12-27 | |
 | openNCEM | [#98](https://github.com/ercius/openNCEM/pull/98) | MRC/EMD converters: mrc2emd fails with NumPy 2, wrong or swapped pixel sizes | open 2026-12-27 | |
 | pyvisa-sim | [#258](https://github.com/pyvisa/pyvisa-sim/pull/258) | attributes of GPIB and USB sessions wrong, reading a USB manufacturer id fails | **merged** 2026-12-28 02:44 | |
-| pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | **merged** 2026-12-27 23:08 | fix/accel-values |
+| pyNastran | [#912](https://github.com/SteveDoyle2/pyNastran/pull/912) | tables of temperature-dependent materials (MATT1, 3, 5, 9) read or written in the wrong fields | **merged** 2026-12-27 23:08 | |
 | scikit-robot | [#1049](https://github.com/iory/scikit-robot/pull/1049) | surface points of a moved union of distance functions are lost; grid bounds one cell too large | **merged** 2026-12-27 12:44 | |
 | scikit-robot | [#1053](https://github.com/iory/scikit-robot/pull/1053) | oriented angles wrong for normal vectors not of unit length | **merged** 2026-12-27 14:34 | |
 | scikit-robot | [#1056](https://github.com/iory/scikit-robot/pull/1056) | re-rooting URDFs whose joints have no origin or axis crashes or moves branches | **merged** 2026-12-27 15:19 |  |
@@ -100,7 +101,7 @@ Updated 2026-12-28, desktop-20261228a. Submitted 95 · Merged 43 · Pending revi
 | xtgeo | [#1959](https://github.com/equinor/xtgeo/pull/1959) | RMS attribute files with 20+ attributes cannot be read; missing values written as 999.0 or crash | open 2026-12-27 | |
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 
-Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: pycdlib fix/udf-rm-directory-non-ascii, npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; refnx fix/masked-data1d; pyNastran fix/accel-values; floris fix/integer-thrust.
+Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; refnx fix/masked-data1d; floris fix/integer-thrust.
 
 Needs the user: xgi from_bipartite_graph swaps nodes and hyperedges (`candidates/xgi-from-bipartite-graph.*`; the maintainer wants PR texts in the contributor's own voice). nested-pandas repeated indexes (`candidates/nested-pandas-repeated-index.md`; its maintainers refuse unsolicited agent PRs). ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools #997: the CLA check does not find a signed agreement for grumpyboomer.
 
@@ -185,7 +186,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-osc | fix/char-symbol-types | acbb635c32 |
 | vobject | fix/change-tz-utc-and-unknown-zone | 5d28ddec99 (maintainer's commit on top of 70c779fafe) |
 | pycdlib | fix/rr-er-shared-block | 63a156e8 (on master 5a11556) |
-| pycdlib | fix/udf-rm-directory-non-ascii | 492be1ba (on master 5a11556) |
+| pycdlib | fix/udf-rm-directory | 2769d6cb (on master 34617ab) |
 | fabio | fix/ty1-negative-values | db8a835 (on main 7557d5b) |
 | python-escpos | fix/software-columns-total-width | see #884 (on master 02e9677) |
 | partitura | fix/midi-time-sig-change | ad9c6fe (on develop 4ec78ef) |
@@ -218,4 +219,4 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | chemiscope | fix/mda-atom-properties | 8493641 (on main 5b134e8) |
 | floris | fix/load-optimization-exponents | cb39142 (on develop 80aabb5) |
 | pyNastran | fix/matt-card-fields | 24ac24e1f (on main 77fff4e43) |
-| pyNastran | fix/accel-values | a0e2f07b2 (on main 77fff4e43), waits for #912 |
+| pyNastran | fix/accel-values | dropped: fixed upstream by #907 |

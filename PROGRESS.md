@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-28, desktop-20261228a. Read `agent/INSTRUCTIONS.md` first.
+Updated 2026-12-28, run-20261228T174147Z. Read `agent/INSTRUCTIONS.md` first.
 
 ## Where things stand
 - PR #1 (`claude/jolly-babbage-yxxvxo`, `33facc6`): 14 ready changes, 5 to discuss, 2 dropped. Folder `contributions/`.
@@ -40,8 +40,9 @@ Updated 2026-12-28, desktop-20261228a. Read `agent/INSTRUCTIONS.md` first.
 - Checks waiting for a maintainer to approve the workflow run (first contribution; confirmed 2026-12-23 05:45 UTC, `action_required` in the Actions API): f1tenth #177, npTDMS #397, python-hl7 #146, python-osc #207, pycdlib #220; also (18:55 UTC) f90nml #201, avwx-engine #95, OpenPIV #388; diffpy.structure #209; ShakeNBreak #112; mikeio1d #275; pyclibrary #116, pyexcel-io #138; pydoe #212, dpdata #1079; fabio #703, python-escpos #884 (has run since, green). Nothing for us to do.
 
 ## Next actions
+- run-20261228T174147Z (on the computer): checked all open PRs, nothing to answer. pyemu #737's failed job was GitHub not assigning a macOS runner (no change needed). Opened clalancette/pycdlib #224 (2769d6cb on master 34617ab): check CI and review. pyNastran fix/accel-values dropped: the maintainer's #907 fixed both readers.
+- On this computer `git clone` of an LFS repository (pycdlib) stops with "active post-checkout hook" (Git 2.45.1, the hooks are git-lfs's own): `git -c core.hooksPath=/dev/null restore --source=HEAD --staged --worktree :/` checks it out. Before pushing from a blobless clone: `git fetch --refetch --no-filter origin`.
 - **2026-12-28: the user turns the computer off and continues in a cloud session.** A cloud session may not be able to push to the forks or to write on upstream PRs (see Blocked, 2026-12-22). If so: do not work around it; reproduce, fix and test with public clones and save a patch and a note in `candidates/`, to be published from the computer. Weekly usage was at 82% at 14:35 UTC (resets 2 January 06:00 UTC).
-- Now free for their next change, each to be tested again on the current upstream first: pyNastran fix/accel-values (#912 merged), pycdlib fix/udf-rm-directory-non-ascii (#220 merged).
 - propka #223: sobolevnrm's two cases fixed (94b9670, master merged in eb549e7, 88 passed) and answered; wait for review.
 - tespy #1180: fwitte added commits of his own and offered an entry in the citation file; handle added, dev merged (5daa4f64), 3298 passed, 147 skipped with the `[test]` packages; wait.
 - conllu #178 closed by us: upstream 80a1c18 (6.2.4) solves it, all tests of our branch pass there.
