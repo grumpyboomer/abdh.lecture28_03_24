@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, run-20261228T194431Z. Submitted 98 · Merged 49 · Pending review 46 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
+Updated 2026-12-28, run-20261228T194431Z. Submitted 99 · Merged 49 · Pending review 47 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -54,6 +54,7 @@ Updated 2026-12-28, run-20261228T194431Z. Submitted 98 · Merged 49 · Pending r
 | FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | **merged** 2026-12-26 19:40 | |
 | FinancePy | [#641](https://github.com/FinancePy-Org/FinancePy/pull/641) | CDS legs ignore the interpolation and day count of the discount curve | open, master merged in 2026-12-27 | |
 | goatools | [#369](https://github.com/tanghaibao/goatools/pull/369) | get_id2gos returns all branches if several namespaces were loaded | **merged** 2026-12-28 15:15 | |
+| goatools | [#373](https://github.com/tanghaibao/goatools/pull/373) | keep_ND=True ignored if evidence codes are filtered | open 2026-12-28 | |
 | xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | spicelib | [#338](https://github.com/nunobrum/spicelib/pull/338) | merging raw files loses points and mixes up values | open 2026-12-26 | |
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | **merged** 2026-12-27 02:30 | |
@@ -208,6 +209,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | FinancePy | fix/tree-curve-sampling | 639773e |
 | FinancePy | fix/cds-discount-curves | 2f016e7 (master merged in) |
 | goatools | fix/one-of-several-namespaces | eae10fa (on main 0fb2e3c) |
+| goatools | fix/keep-nd-with-evidence-filters | 91b6d8a (on main c7f1d87) |
 | sncosmo | fix/spectrum-fluxcov-units | 0b35a78 (on master c5685ed) |
 | pyexcel-io | fix/memory-sheet-names | cad04aa (on dev 969fabf) |
 | pyclibrary | fix/pragma-pack | 190f0ea (on main 4b01195) |
