@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, run-20261228T194431Z. Submitted 99 · Merged 49 · Pending review 47 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
+Updated 2026-12-28, run-20261228T204430Z. Submitted 99 · Merged 49 · Pending review 47 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ Updated 2026-12-28, run-20261228T194431Z. Submitted 99 · Merged 49 · Pending r
 | xsdata | [#1352](https://github.com/tefra/xsdata/pull/1352) | write required attributes with empty lists | **merged** 2026-12-24 16:38 | |
 | xsdata | [#1355](https://github.com/tefra/xsdata/pull/1355) | tokens of compound fields without a list | **merged** 2026-12-24 17:06 | |
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
-| diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open, review answered 2026-12-28 (3cdf0b69) | |
+| diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | open, review answered 2026-12-28 (095694d) | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
 | python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open, review answered 2026-12-24 17:10 | |
 | pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | **merged 2026-12-25** | |
@@ -95,7 +95,7 @@ Updated 2026-12-28, run-20261228T194431Z. Submitted 99 · Merged 49 · Pending r
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
 | tespy | [#1180](https://github.com/oemof/tespy/pull/1180) | viscosity of liquid water used for steam in gas mixtures below 100 °C | **merged** 2026-12-28 14:56 | |
-| mapillary_tools | [#997](https://github.com/mapillary/mapillary_tools/pull/997) | GPS points of uploaded CAMM tracks drift away from the video | open 2026-12-27, **Meta CLA check fails: user** | |
+| mapillary_tools | [#997](https://github.com/mapillary/mapillary_tools/pull/997) | GPS points of uploaded CAMM tracks drift away from the video | open, CLA check green 2026-12-28 | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | **merged** 2026-12-27 15:35 |  |
 | csvw | [#100](https://github.com/cldf/csvw/pull/100) | date formats with a timezone lose or misread the offset | **merged** 2026-12-28 12:49 | |
 | nexusformat | [#288](https://github.com/nexpy/nexusformat/pull/288) | errors not propagated if only one NXdata group has them | open 2026-12-25 | |
@@ -106,7 +106,7 @@ Updated 2026-12-28, run-20261228T194431Z. Submitted 99 · Merged 49 · Pending r
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; refnx fix/masked-data1d; floris fix/integer-thrust.
 
-Needs the user: xgi from_bipartite_graph swaps nodes and hyperedges (`candidates/xgi-from-bipartite-graph.*`; the maintainer wants PR texts in the contributor's own voice). nested-pandas repeated indexes (`candidates/nested-pandas-repeated-index.md`; its maintainers refuse unsolicited agent PRs). ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review). mapillary_tools #997: the CLA check does not find a signed agreement for grumpyboomer.
+Needs the user: xgi from_bipartite_graph swaps nodes and hyperedges (`candidates/xgi-from-bipartite-graph.*`; the maintainer wants PR texts in the contributor's own voice). nested-pandas repeated indexes (`candidates/nested-pandas-repeated-index.md`; its maintainers refuse unsolicited agent PRs). ofxtools amounts written as `1E-8` (`candidates/ofxtools-decimal-no-exponent.*`; the maintainer wants a person who understands the change and does not want to talk to an agent). pydicom multi-line escape sequences (`candidates/pydicom-multiline-escape.*`; the PR template requires a human-written summary and review).
 
 Discuss first: berserk broadcast players, python-chess time controls, f1tenth beam angles / map bounds / wall
 collisions, trimesh sweep twist.
@@ -179,7 +179,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | xsdata | fix/single-choice-tokens | 0674825 (on main c221674) |
 | xsdata | fix/xml-date-comparisons | ae824e4 (on main 658d410) |
 | xsdata | fix/xml-period-hash | f279c15 (on main 829e3da) |
-| diffpy.structure | fix/pdb-cartesian-frame | 71d47e1 (on main b52b62e) |
+| diffpy.structure | fix/pdb-cartesian-frame | 095694d (on main b52b62e) |
 | python-can-isotp | fix/single-frame-min-length | ca493cc (on v2.x 6ee0355) |
 | f90nml | fix/sorted-indices | 73cbfe0 (on main c96cbeb) |
 | f90nml | fix/backslash-quote | 33e70cb (on main c96cbeb) |
