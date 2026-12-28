@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, run-20261228T184433Z. Submitted 98 · Merged 43 · Pending review 52 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
+Updated 2026-12-28, run-20261228T194431Z. Submitted 98 · Merged 49 · Pending review 46 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -26,8 +26,8 @@ Updated 2026-12-28, run-20261228T184433Z. Submitted 98 · Merged 43 · Pending r
 | python-hl7 | [#146](https://github.com/johnpaulett/python-hl7/pull/146) | unescape `\P\` truncation character | open 2026-12-22 21:05 | |
 | npTDMS | [#397](https://github.com/adamreeve/npTDMS/pull/397) | object arrays written as pointers | open 2026-12-23 03:05 | fix/mixed-number-lists |
 | pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | **merged** 2026-12-27 20:47 | |
-| pycdlib | [#224](https://github.com/clalancette/pycdlib/pull/224) | `rm_directory()` cannot remove UDF directories with non-ASCII names | open 2026-12-28 | |
-| canmatrix | [#1064](https://github.com/ebroecker/canmatrix/pull/1064) | default JSON/YAML export loses the frame length | open 2026-12-28 | |
+| pycdlib | [#224](https://github.com/clalancette/pycdlib/pull/224) | `rm_directory()` cannot remove UDF directories with non-ASCII names | **merged** 2026-12-28 18:48 | |
+| canmatrix | [#1064](https://github.com/ebroecker/canmatrix/pull/1064) | default JSON/YAML export loses the frame length | **merged** 2026-12-28 18:32 | |
 | OpenPIV | [#388](https://github.com/OpenPIV/openpiv-python/pull/388) | float masks hide too many vectors | **closed** 2026-12-24: superseded by the maintainer's #406, our test was taken over in #408 | |
 | f90nml | [#201](https://github.com/marshallward/f90nml/pull/201) | sorted output loses array indices | open 2026-12-23 17:15 | fix/backslash-quote |
 | avwx-engine | [#95](https://github.com/avwx-rest/avwx-engine/pull/95) | clouds of unknown height read as "Sky clear" | open 2026-12-23 17:15 | fix/pirep-previous-day |
@@ -49,16 +49,16 @@ Updated 2026-12-28, run-20261228T184433Z. Submitted 98 · Merged 43 · Pending r
 | python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | **merged** 2026-12-27 09:31 | |
 | partitura | [#534](https://github.com/CPJKU/partitura/pull/534) | MIDI export with time_sig_change loses time signatures | open 2026-12-25 | fix/score-midi-rests-dynamics, fix/performance-midi-programs |
 | spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | open 2026-12-25 | |
-| ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | open 2026-12-25, CLA signed by the user | |
+| ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | **merged** 2026-12-28 18:58 | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
 | FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | **merged** 2026-12-26 19:40 | |
 | FinancePy | [#641](https://github.com/FinancePy-Org/FinancePy/pull/641) | CDS legs ignore the interpolation and day count of the discount curve | open, master merged in 2026-12-27 | |
-| goatools | [#369](https://github.com/tanghaibao/goatools/pull/369) | get_id2gos returns all branches if several namespaces were loaded | open 2026-12-26 | |
+| goatools | [#369](https://github.com/tanghaibao/goatools/pull/369) | get_id2gos returns all branches if several namespaces were loaded | **merged** 2026-12-28 15:15 | |
 | xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | spicelib | [#338](https://github.com/nunobrum/spicelib/pull/338) | merging raw files loses points and mixes up values | open 2026-12-26 | |
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | **merged** 2026-12-27 02:30 | |
 | pyvcd | [#53](https://github.com/SanDisk-Open-Source/pyvcd/pull/53) | non-ASCII comments, dates and strings cannot be read | **merged** 2026-12-28 01:42 | |
-| pycollada | [#185](https://github.com/pycollada/pycollada/pull/185) | deleted objects come back after saving; second libraries duplicated | open 2026-12-27 | |
+| pycollada | [#185](https://github.com/pycollada/pycollada/pull/185) | deleted objects come back after saving; second libraries duplicated | **merged** 2026-12-28 17:44 | |
 | pyemu | [#737](https://github.com/pypest/pyemu/pull/737) | covariances lost or smeared when read from ASCII and unc files | open 2026-12-27 | |
 | pydoe | [#212](https://github.com/pydoe/pydoe/pull/212) | slices of sliced_lhs lie in separate cubes, factors almost collinear | open 2026-12-27 | |
 | gmso | [#1025](https://github.com/mosdef-hub/gmso/pull/1025) | Cassandra files: 1-4 scaling lost, mixtures written wrongly or not at all | open 2026-12-27 | |
@@ -93,7 +93,7 @@ Updated 2026-12-28, run-20261228T184433Z. Submitted 98 · Merged 43 · Pending r
 | pyhepmc | [#139](https://github.com/scikit-hep/pyhepmc/pull/139) | event graphs: wrong units in tooltips, empty and zero-energy events crash | open 2026-12-27 | |
 | floris | [#1226](https://github.com/NatLabRockies/floris/pull/1226) | power setpoint optimization ignores the cost exponents; default start crashes | open 2026-12-27 | fix/integer-thrust (patch only) |
 | chemiscope | [#634](https://github.com/lab-cosmo/chemiscope/pull/634) | properties and environments of MDAnalysis atom groups cannot be used | open 2026-12-27 | |
-| tespy | [#1180](https://github.com/oemof/tespy/pull/1180) | viscosity of liquid water used for steam in gas mixtures below 100 °C | open, conflict solved and answered 2026-12-28 (5daa4f64) | |
+| tespy | [#1180](https://github.com/oemof/tespy/pull/1180) | viscosity of liquid water used for steam in gas mixtures below 100 °C | **merged** 2026-12-28 14:56 | |
 | mapillary_tools | [#997](https://github.com/mapillary/mapillary_tools/pull/997) | GPS points of uploaded CAMM tracks drift away from the video | open 2026-12-27, **Meta CLA check fails: user** | |
 | csvw | [#97](https://github.com/cldf/csvw/pull/97) | number formats ignored for double, float and number | **merged** 2026-12-27 15:35 |  |
 | csvw | [#100](https://github.com/cldf/csvw/pull/100) | date formats with a timezone lose or misread the offset | **merged** 2026-12-28 12:49 | |
