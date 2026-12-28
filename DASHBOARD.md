@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, run-20261228T174147Z. Submitted 96 · Merged 43 · Pending review 50 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
+Updated 2026-12-28, run-20261228T174147Z. Submitted 97 · Merged 43 · Pending review 51 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 5
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -27,6 +27,7 @@ Updated 2026-12-28, run-20261228T174147Z. Submitted 96 · Merged 43 · Pending r
 | npTDMS | [#397](https://github.com/adamreeve/npTDMS/pull/397) | object arrays written as pointers | open 2026-12-23 03:05 | fix/mixed-number-lists |
 | pycdlib | [#220](https://github.com/clalancette/pycdlib/pull/220) | writing a reopened Rock Ridge ISO after adding a long name | **merged** 2026-12-27 20:47 | |
 | pycdlib | [#224](https://github.com/clalancette/pycdlib/pull/224) | `rm_directory()` cannot remove UDF directories with non-ASCII names | open 2026-12-28 | |
+| canmatrix | [#1064](https://github.com/ebroecker/canmatrix/pull/1064) | default JSON/YAML export loses the frame length | open 2026-12-28 | |
 | OpenPIV | [#388](https://github.com/OpenPIV/openpiv-python/pull/388) | float masks hide too many vectors | **closed** 2026-12-24: superseded by the maintainer's #406, our test was taken over in #408 | |
 | f90nml | [#201](https://github.com/marshallward/f90nml/pull/201) | sorted output loses array indices | open 2026-12-23 17:15 | fix/backslash-quote |
 | avwx-engine | [#95](https://github.com/avwx-rest/avwx-engine/pull/95) | clouds of unknown height read as "Sky clear" | open 2026-12-23 17:15 | fix/pirep-previous-day |
@@ -186,6 +187,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | python-osc | fix/char-symbol-types | acbb635c32 |
 | vobject | fix/change-tz-utc-and-unknown-zone | 5d28ddec99 (maintainer's commit on top of 70c779fafe) |
 | pycdlib | fix/rr-er-shared-block | 63a156e8 (on master 5a11556) |
+| canmatrix | fix/json-frame-length | 07f7436 (on development ac555c8) |
 | pycdlib | fix/udf-rm-directory | 2769d6cb (on master 34617ab) |
 | fabio | fix/ty1-negative-values | db8a835 (on main 7557d5b) |
 | python-escpos | fix/software-columns-total-width | see #884 (on master 02e9677) |

@@ -1,0 +1,48 @@
+From 07f7436f40237c77b0dca5924b08b6bd343fa4d4 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 21:01:23 +0300
+Subject: [PATCH] json/yaml: keep the frame length in the default export
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ src/canmatrix/formats/_dict_codec.py |  1 +
+ tests/test_json.py                   | 14 ++++++++++++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/src/canmatrix/formats/_dict_codec.py b/src/canmatrix/formats/_dict_codec.py
+index 3884eff..6b60963 100644
+--- a/src/canmatrix/formats/_dict_codec.py
++++ b/src/canmatrix/formats/_dict_codec.py
+@@ -103,6 +103,7 @@ def to_dict(db, export_all=False, native_types=False, motorola_bit_format="lsb",
+                               "id": hex(frame.arbitration_id.id) if frame_id_as_hex else int(frame.arbitration_id.id),
+                               "is_extended_frame": frame.arbitration_id.extended,
+                               "is_fd": frame.is_fd,
++                              "length": frame.size,
+                               "signals": symbolic_signals}
+             frame_attributes = {
+                 attr: frame.attribute(attr)
+diff --git a/tests/test_json.py b/tests/test_json.py
+index 7152971..2944f96 100644
+--- a/tests/test_json.py
++++ b/tests/test_json.py
+@@ -281,3 +281,17 @@ def test_import_null_frame_comment_and_export_dbc():
+     out_file = io.BytesIO()
+     canmatrix.formats.dump(matrix, out_file, "dbc")
+     assert b"CM_ BO_" not in out_file.getvalue()
++
++
++@pytest.mark.parametrize("export_format", ["json", "yaml"])
++@pytest.mark.parametrize("size", [2, 64])
++def test_default_export_keeps_frame_length(export_format, size):
++    matrix = canmatrix.CanMatrix()
++    matrix.add_frame(Frame(name="test_frame", size=size, arbitration_id=10, is_fd=size > 8))
++
++    exported = io.BytesIO()
++    canmatrix.formats.dump(matrix, exported, export_format)
++    reloaded = canmatrix.formats.loads_flat(exported.getvalue(), export_format)
++
++    assert reloaded.frames[0].size == size
++
+-- 
+2.45.1.windows.1
+
