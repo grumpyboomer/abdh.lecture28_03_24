@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-28, run-20261228T214430Z. Submitted 101 · Merged 50 · Pending review 48 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-28, run-20261228T224430Z. Submitted 102 · Merged 52 · Pending review 47 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -43,13 +43,14 @@ Updated 2026-12-28, run-20261228T214430Z. Submitted 101 · Merged 50 · Pending 
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | **merged** 2026-12-28 20:58 | |
 | diffpy.structure | [#211](https://github.com/diffpy/diffpy.structure/pull/211) | position errors (SIGATM) of PDB files written in fractional units | open 2026-12-28 | |
-| python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | open 2026-12-23 17:35 | |
+| python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | **merged** 2026-12-28 | |
 | python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open, review answered 2026-12-24 17:10 | |
 | pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | **merged 2026-12-25** | |
 | fabio | [#703](https://github.com/silx-kit/fabio/pull/703) | negative pixels of OXD (TY1) images wrap on reading | open 2026-12-25 | |
 | python-escpos | [#884](https://github.com/python-escpos/python-escpos/pull/884) | software_columns() rows wider than the paper | **merged** 2026-12-27 09:31 | |
 | partitura | [#534](https://github.com/CPJKU/partitura/pull/534) | MIDI export with time_sig_change loses time signatures | open 2026-12-25 | fix/score-midi-rests-dynamics, fix/performance-midi-programs |
-| spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | open 2026-12-25 | |
+| spectral | [#204](https://github.com/spectralpython/spectral/pull/204) | saving a classification image loses its class names and colors | **merged** 2026-12-28 | |
+| spectral | [#215](https://github.com/spectralpython/spectral/pull/215) | big-endian ERDAS/Lan files are read with the bytes swapped | open 2026-12-28 | |
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | **merged** 2026-12-28 18:58 | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | open 2026-12-25 | |
 | ladybug | [#684](https://github.com/ladybug-tools/ladybug/pull/684) | pickling or copying a DateTime loses the leap year | open 2026-12-28 | |
@@ -200,6 +201,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | partitura | fix/midi-time-sig-change | ad9c6fe (on develop 4ec78ef) |
 | partitura | fix/score-midi-rests-dynamics | see patch (on develop 4ec78ef) |
 | partitura | fix/performance-midi-programs | see patch (on develop 4ec78ef) |
+| spectral | fix/erdas-big-endian-data | 61c687c (on develop e4e2806) |
 | spectral | fix/classification-names-colors | d7565a7 (on develop e2a480a) |
 | ladybug | fix/wea-leap-year-file | 60918a8 (on master 9dd34dd) |
 | ladybug | fix/datetime-pickle-leap-year | 58c7602 (on master 6eedbea) |

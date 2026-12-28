@@ -1,0 +1,49 @@
+From 61c687cf82d55515b1d9470545176da57306a3ca Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 01:49:31 +0300
+Subject: [PATCH] Read big-endian ERDAS/Lan data in the file's byte order
+
+erdas.open() detected a big-endian header but chose the data's byte order
+from the machine's, so on little-endian machines every pixel of a
+big-endian file was byte-swapped.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ spectral/io/erdas.py         | 3 ++-
+ spectral/tests/test_erdas.py | 2 ++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/spectral/io/erdas.py b/spectral/io/erdas.py
+index 93c6229..a262e32 100644
+--- a/spectral/io/erdas.py
++++ b/spectral/io/erdas.py
+@@ -120,7 +120,8 @@ def open(file: str) -> BilFile:
+     else:
+         msg = 'Unexpected data type specified in ERDAS/Lan header.'
+         raise InvalidFileError(msg)
+-    if spy.byte_order != 0:
++    # The data are stored in the same byte order as the header.
++    if p.byte_order != spy.byte_order:
+         p.dtype = np.dtype(p.dtype).newbyteorder().str
+ 
+     return BilFile(p, lh)
+diff --git a/spectral/tests/test_erdas.py b/spectral/tests/test_erdas.py
+index 496e39d..ecf9b45 100644
+--- a/spectral/tests/test_erdas.py
++++ b/spectral/tests/test_erdas.py
+@@ -56,6 +56,7 @@ def build_erdas_file(path, byte_order='<', header_type=b'HEAD74', packing=2,
+     for row in range(nrows):
+         for band in range(nbands):
+             data[row, band, :] = row * 100 + band * 10 + np.arange(ncols)
++    data = data.astype(data.dtype.newbyteorder(byte_order))
+     with open(path, 'wb') as f:
+         f.write(header)
+         data.tofile(f)
+@@ -126,3 +127,4 @@ class TestErdasOpen:
+         assert img.shape == (2, 4, 3)
+         pixel = img.read_pixel(1, 2)
+         assert_allclose(pixel, [102, 112, 122])
++        assert_allclose(img.load()[1, 2], [102, 112, 122])
+-- 
+2.45.1.windows.1
+
