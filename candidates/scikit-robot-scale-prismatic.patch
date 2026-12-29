@@ -1,0 +1,171 @@
+From 8253964cefd5e17a5f875e65ab527261b0c3ebcb Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 04:53:45 +0300
+Subject: [PATCH] Scale the travel of prismatic joints in scale_urdf
+
+The values of a prismatic joint are lengths, but scale_urdf() kept its
+limits, soft limits and mimic offsets, so a scaled gripper still opened as
+wide as the original one.  Mimic coefficients that link a prismatic and a
+rotating joint are converted to the new unit.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ skrobot/urdf/scale_urdf.py                    | 46 ++++++++++++
+ .../urdf_tests/test_scale_urdf.py             | 74 +++++++++++++++++++
+ 2 files changed, 120 insertions(+)
+ create mode 100644 tests/skrobot_tests/urdf_tests/test_scale_urdf.py
+
+diff --git a/skrobot/urdf/scale_urdf.py b/skrobot/urdf/scale_urdf.py
+index 05c952e..5bab737 100644
+--- a/skrobot/urdf/scale_urdf.py
++++ b/skrobot/urdf/scale_urdf.py
+@@ -7,6 +7,7 @@ def scale_urdf(input_file, output_file, scale=1.0):
+ 
+     This function scales all geometric and physical properties of a URDF model:
+     - Joint origins (xyz positions)
++    - Travel of prismatic joints (limits, soft limits and mimic coefficients)
+     - Link inertial origins (xyz positions)
+     - Mesh geometries (via scale attribute)
+     - Primitive geometries (box, cylinder, sphere dimensions)
+@@ -48,6 +49,8 @@ def scale_urdf(input_file, output_file, scale=1.0):
+         scaled_xyz = _scale_xyz(xyz, scale)
+         joint.set('xyz', scaled_xyz)
+ 
++    _scale_prismatic_joints(root, scale)
++
+     # Scale all link inertial origins
+     for inertial_origin in root.findall('.//link/inertial/origin[@xyz]'):
+         xyz = inertial_origin.get('xyz')
+@@ -128,6 +131,49 @@ def scale_urdf(input_file, output_file, scale=1.0):
+     tree.write(output_file, encoding='utf-8', xml_declaration=True)
+ 
+ 
++def _scale_prismatic_joints(root, scale):
++    """Scale the joint values of prismatic joints, which are lengths.
++
++    Parameters
++    ----------
++    root : xml.etree.ElementTree.Element
++        The ``<robot>`` element, modified in place.
++    scale : float
++        Scale factor to apply
++    """
++    # factor by which the value of each joint changes
++    factors = {
++        joint.get('name'): scale if joint.get('type') == 'prismatic' else 1.0
++        for joint in root.findall('joint')}
++
++    for joint in root.findall('joint'):
++        factor = factors[joint.get('name')]
++        if joint.get('type') == 'prismatic':
++            for tag, names in (
++                    ('limit', ('lower', 'upper')),
++                    ('safety_controller',
++                     ('soft_lower_limit', 'soft_upper_limit'))):
++                element = joint.find(tag)
++                if element is None:
++                    continue
++                for name in names:
++                    value = element.get(name)
++                    if value:
++                        element.set(name, str(float(value) * factor))
++
++        # value = multiplier * value of the mimicked joint + offset
++        mimic = joint.find('mimic')
++        if mimic is None:
++            continue
++        source_factor = factors.get(mimic.get('joint'), 1.0)
++        if factor != source_factor:
++            multiplier = float(mimic.get('multiplier', '1'))
++            mimic.set('multiplier', str(multiplier * factor / source_factor))
++        offset = mimic.get('offset')
++        if offset and factor != 1.0:
++            mimic.set('offset', str(float(offset) * factor))
++
++
+ def _scale_xyz(xyz_str, scale):
+     """Scale an xyz string by a given factor.
+ 
+diff --git a/tests/skrobot_tests/urdf_tests/test_scale_urdf.py b/tests/skrobot_tests/urdf_tests/test_scale_urdf.py
+new file mode 100644
+index 0000000..0501121
+--- /dev/null
++++ b/tests/skrobot_tests/urdf_tests/test_scale_urdf.py
+@@ -0,0 +1,74 @@
++import os
++import shutil
++import tempfile
++import unittest
++import xml.etree.ElementTree as ET
++
++from numpy import testing
++
++from skrobot.urdf import scale_urdf
++
++
++URDF = """<robot name="r">
++  <link name="a"/><link name="b"/><link name="c"/><link name="d"/>
++  <joint name="slide" type="prismatic">
++    <parent link="a"/><child link="b"/>
++    <limit lower="-0.1" upper="0.4" effort="1" velocity="1"/>
++    <safety_controller soft_lower_limit="-0.05" soft_upper_limit="0.3"
++                       k_velocity="1"/>
++  </joint>
++  <joint name="slide_follower" type="prismatic">
++    <parent link="b"/><child link="c"/>
++    <limit lower="-0.2" upper="0.8" effort="1" velocity="1"/>
++    <mimic joint="slide" multiplier="2" offset="0.1"/>
++  </joint>
++  <joint name="turn_follower" type="revolute">
++    <parent link="c"/><child link="d"/>
++    <limit lower="-1" upper="1" effort="1" velocity="1"/>
++    <mimic joint="slide" multiplier="3" offset="0.5"/>
++  </joint>
++</robot>
++"""
++
++
++class TestScaleURDF(unittest.TestCase):
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++
++    def tearDown(self):
++        shutil.rmtree(self.tmpdir)
++
++    def test_prismatic_joint_values_are_scaled(self):
++        input_path = os.path.join(self.tmpdir, 'input.urdf')
++        output_path = os.path.join(self.tmpdir, 'output.urdf')
++        with open(input_path, 'w') as f:
++            f.write(URDF)
++
++        scale_urdf(input_path, output_path, scale=2.0)
++
++        joints = {joint.get('name'): joint
++                  for joint in ET.parse(output_path).findall('joint')}
++
++        def values(name, tag, *attributes):
++            element = joints[name].find(tag)
++            return [float(element.get(a)) for a in attributes]
++
++        testing.assert_almost_equal(
++            values('slide', 'limit', 'lower', 'upper'), [-0.2, 0.8])
++        testing.assert_almost_equal(
++            values('slide', 'safety_controller',
++                   'soft_lower_limit', 'soft_upper_limit'), [-0.1, 0.6])
++        testing.assert_almost_equal(
++            values('slide_follower', 'mimic', 'multiplier', 'offset'),
++            [2.0, 0.2])
++        # the angle stays the same for a travel twice as long
++        testing.assert_almost_equal(
++            values('turn_follower', 'mimic', 'multiplier', 'offset'),
++            [1.5, 0.5])
++        testing.assert_almost_equal(
++            values('turn_follower', 'limit', 'lower', 'upper'), [-1, 1])
++
++
++if __name__ == '__main__':
++    unittest.main()
+-- 
+2.45.1.windows.1
+
