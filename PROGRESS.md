@@ -351,6 +351,7 @@ Updated 2026-12-29, run-20261229T044417Z. Read `agent/INSTRUCTIONS.md` first.
     bracket. dbf min/max rounding is already in open PR #966. Wait for the answer to #980 before proposing more there.
 
 ## Rejected (do not repeat without new evidence)
+- xmlschema (2026-12-29): CONTRIBUTING's AI policy says code changes must be prepared manually (AI only for tests and analysis), so no PR. Reproduced on master 627c179, not reported: `ColumnarConverter` returns `{'root': ['x','y']}` and drops the parent's attributes when the schema element has a single, repeated, simple child (columnar.py, `len(xsd_element.findall('*')) == 1`).
 - lasio (2026-12-28): the README refuses anything prepared with an LLM, code or discussion (since October 2026). **Read the README too, not only CONTRIBUTING.**
 - pyedflib (2026-12-28): no PyPI wheel for Python 3.13 and no compiler here; nothing was run. The maintainer is friendly to AI help, many open outside PRs.
 - WNTR (2026-12-28): several open outside round-trip audits of the same formats. monty: rarely merges outside work.
