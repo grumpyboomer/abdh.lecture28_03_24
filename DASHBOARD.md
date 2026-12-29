@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-29, run-20261228T234430Z. Submitted 105 · Merged 56 · Pending review 46 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-29, run-20261229T005052Z. Submitted 106 · Merged 56 · Pending review 47 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -66,6 +66,7 @@ Updated 2026-12-29, run-20261228T234430Z. Submitted 105 · Merged 56 · Pending 
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | **merged** 2026-12-27 02:30 | |
 | pyvcd | [#53](https://github.com/SanDisk-Open-Source/pyvcd/pull/53) | non-ASCII comments, dates and strings cannot be read | **merged** 2026-12-28 01:42 | |
 | pycollada | [#185](https://github.com/pycollada/pycollada/pull/185) | deleted objects come back after saving; second libraries duplicated | **merged** 2026-12-28 17:44 | |
+| pycollada | [#186](https://github.com/pycollada/pycollada/pull/186) | Polygon.triangles() returns float indices that cannot index anything | open 2026-12-29 | |
 | pyemu | [#737](https://github.com/pypest/pyemu/pull/737) | covariances lost or smeared when read from ASCII and unc files | open 2026-12-27 | |
 | pydoe | [#212](https://github.com/pydoe/pydoe/pull/212) | slices of sliced_lhs lie in separate cubes, factors almost collinear | open 2026-12-27 | |
 | gmso | [#1025](https://github.com/mosdef-hub/gmso/pull/1025) | Cassandra files: 1-4 scaling lost, mixtures written wrongly or not at all | open 2026-12-27 | |
