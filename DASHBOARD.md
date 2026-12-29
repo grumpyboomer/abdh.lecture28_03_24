@@ -245,6 +245,6 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | pyhepmc | fix/view-units-empty-events | 3ef43a7 (on main da1662e) |
 | chemiscope | fix/mda-atom-properties | 8493641 (on main 5b134e8) |
 | floris | fix/load-optimization-exponents | cb39142 (on develop 80aabb5) |
-| pyNastran | fix/card-ids-lost-on-write | 862eef263 (on main bc22b93f6) |
+| pyNastran | fix/card-ids-lost-on-write | c2ebc3b (on main bc22b93f6) |
 | pyNastran | fix/matt-card-fields | 24ac24e1f (on main 77fff4e43) |
 | pyNastran | fix/accel-values | dropped: fixed upstream by #907 |
