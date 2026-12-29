@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-29, run-20261229T054418Z. Submitted 111 · Merged 57 · Pending review 51 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-29, run-20261229T064423Z. Submitted 112 · Merged 57 · Pending review 52 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -115,6 +115,7 @@ Updated 2026-12-29, run-20261229T054418Z. Submitted 111 · Merged 57 · Pending 
 | f1tenth_gym | [#177](https://github.com/f1tenth/f1tenth_gym/pull/177) | LiDAR origin | open | fix/env-snapshots, body-size, map-images, scan-tests |
 | pyNastran | [#913](https://github.com/SteveDoyle2/pyNastran/pull/913) | BCTADD, BGADD, PAERO1 and SESUP cards lose data or are misread | open 2026-12-29 | |
 | trollsift | [#115](https://github.com/pytroll/trollsift/pull/115) | globify patterns of float fields miss composed strings | **merged** 2026-12-28 23:18 | |
+| geomet | [#123](https://github.com/geomet/geomet/pull/123) | crs names written as EPSG or EPSG: break conversion to Esri JSON and EWKT | open 2026-12-29 | |
 
 Ready, no PR yet (one per project; the total of 15 no longer applies to new projects): Second PRs, each only after the first one of the same project is answered: npTDMS fix/mixed-number-lists, f90nml fix/backslash-quote, avwx-engine fix/pirep-previous-day, partitura fix/score-midi-rests-dynamics and fix/performance-midi-programs; refnx fix/masked-data1d; floris fix/integer-thrust.
 
@@ -128,6 +129,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 ## Commits on the forks
 | Repository | Branch | Commit |
 |---|---|---|
+| geomet | fix/crs-name-epsg-prefix | fd34e10 (on master c8bfbca) |
 | trollsift | fix/globify-float-fields | 2cc722a (on main 780b78f) |
 | xtgeo | fix/rms-attr-export-import | c42e00a (on main 4feddf9) |
 | berserk | fix/game-phases | 045d9d5a92 |

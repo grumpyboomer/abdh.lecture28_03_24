@@ -1,0 +1,111 @@
+From fd34e10f5d947f18e2d891455647395b9e3d0232 Mon Sep 17 00:00:00 2001
+From: grumpyboomer <80593884+grumpyboomer@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 09:49:05 +0300
+Subject: [PATCH] Accept EPSG and EPSG: in CRS names
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+---
+ AUTHORS.txt               |  1 +
+ geomet/esri.py            |  4 ++--
+ geomet/tests/esri_test.py | 16 +++++++++++++++-
+ geomet/tests/wkt_test.py  | 14 ++++++++++++++
+ geomet/wkt.py             |  4 ++--
+ 5 files changed, 34 insertions(+), 5 deletions(-)
+
+diff --git a/AUTHORS.txt b/AUTHORS.txt
+index 39a412b..4a9966b 100644
+--- a/AUTHORS.txt
++++ b/AUTHORS.txt
+@@ -11,3 +11,4 @@ Vadim Kozyrevskii <vadikko2@mail.ru> - January 2021
+ Stian Jensen <me@stianj.com> - January 2022
+ Mike Taves <mwtoews@gmail.com> - May 2023
+ ImmortalWhiteIsBack - December 2026
++grumpyboomer <80593884+grumpyboomer@users.noreply.github.com> - December 2026
+diff --git a/geomet/esri.py b/geomet/esri.py
+index 1000243..6b91945 100644
+--- a/geomet/esri.py
++++ b/geomet/esri.py
+@@ -87,8 +87,8 @@ def _extract_geojson_srid(obj):
+     # Also try to get it from `crs.properties.name`:
+     crs_srid = obj.get("crs", {}).get("properties", {}).get("name", None)
+     if crs_srid is not None:
+-        # Shave off the EPSG: prefix to give us the SRID:
+-        crs_srid = crs_srid.replace("EPSG:", "")
++        # Shave off the EPSG or EPSG: prefix to give us the SRID:
++        crs_srid = crs_srid.replace("EPSG:", "").replace("EPSG", "")
+ 
+     if (
+         meta_srid is not None
+diff --git a/geomet/tests/esri_test.py b/geomet/tests/esri_test.py
+index 612c6e6..cd704aa 100644
+--- a/geomet/tests/esri_test.py
++++ b/geomet/tests/esri_test.py
+@@ -13,7 +13,7 @@
+ #  limitations under the License.
+ 
+ from geomet.esri import _extract_geojson_srid
+-from geomet import InvalidGeoJSONException
++from geomet import InvalidGeoJSONException, wkb
+ from geomet import esri
+ import os
+ import json
+@@ -401,5 +401,19 @@ class TestGeoJSONtoEsriJSONCustomSRID(unittest.TestCase):
+                          vcheck)
+ 
+ 
++class CrsNameTestCase(unittest.TestCase):
++
++    def test_dumps_wkb_loads_result_with_srid(self):
++        # wkb.loads names the CRS "EPSG4326", without a colon.
++        geom = wkb.loads(wkb.dumps(
++            {"type": "Point", "coordinates": [1.0, 2.0],
++             "meta": {"srid": 4326}}
++        ))
++        self.assertEqual(
++            esri.dumps(geom),
++            {"x": 1.0, "y": 2.0, "spatialReference": {"wkid": 4326}},
++        )
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/geomet/tests/wkt_test.py b/geomet/tests/wkt_test.py
+index 2252c3a..fffb759 100644
+--- a/geomet/tests/wkt_test.py
++++ b/geomet/tests/wkt_test.py
+@@ -1298,3 +1298,17 @@ class TestMisc(unittest.TestCase):
+ 
+         expected = 'Expected "b" but found "a"'
+         self.assertEqual(expected, str(ar.exception))
++
++
++class CrsNameDumpsTestCase(unittest.TestCase):
++
++    def test_epsg_colon_crs_name(self):
++        geom = {
++            'type': 'Point',
++            'coordinates': [1, 2],
++            'crs': {'type': 'name', 'properties': {'name': 'EPSG:4326'}},
++        }
++        expected = 'SRID=4326;POINT (1 2)'
++        self.assertEqual(expected, wkt.dumps(geom, decimals=0))
++        geom['meta'] = {'srid': 4326}
++        self.assertEqual(expected, wkt.dumps(geom, decimals=0))
+diff --git a/geomet/wkt.py b/geomet/wkt.py
+index 37939b2..67b87a6 100644
+--- a/geomet/wkt.py
++++ b/geomet/wkt.py
+@@ -91,8 +91,8 @@ def dumps(obj, decimals=16):
+     # Also try to get it from `crs.properties.name`:
+     crs_srid = obj.get('crs', {}).get('properties', {}).get('name')
+     if crs_srid is not None:
+-        # Shave off the EPSG prefix to give us the SRID:
+-        crs_srid = crs_srid.replace('EPSG', '')
++        # Shave off the EPSG or EPSG: prefix to give us the SRID:
++        crs_srid = crs_srid.replace('EPSG:', '').replace('EPSG', '')
+ 
+     if (meta_srid is not None and
+             crs_srid is not None and
+-- 
+2.45.1.windows.1
+
