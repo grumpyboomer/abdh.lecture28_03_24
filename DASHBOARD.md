@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-29, run-20261229T014414Z. Submitted 107 · Merged 56 · Pending review 48 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-29, run-20261229T024426Z. Submitted 108 · Merged 56 · Pending review 49 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -84,6 +84,7 @@ Updated 2026-12-29, run-20261229T014414Z. Submitted 107 · Merged 56 · Pending 
 | sncosmo | [#437](https://github.com/sncosmo/sncosmo/pull/437) | covariance of spectra converted wrongly between flux units; rebin fails without uncertainties | open 2026-12-26 | |
 | pyexcel-io | [#138](https://github.com/pyexcel/pyexcel-io/pull/138) | sheet names with commas or quotes in a CSV stream cannot be read | **merged** 2026-12-27 10:01 | |
 | pyclibrary | [#116](https://github.com/MatthieuDartiailh/pyclibrary/pull/116) | `#pragma pack` applied to the wrong structures | **merged** 2026-12-27 | |
+| pyclibrary | [#120](https://github.com/MatthieuDartiailh/pyclibrary/pull/120) | `#undef` kept function macros and macro values | open 2026-12-29 | |
 | sasdata | [#291](https://github.com/SasView/sasdata/pull/291) | sector averages use another region on the second call | open 2026-12-27 | |
 | porespy | [#1276](https://github.com/PMEAL/porespy/pull/1276) | porosity with a mask counts the outside as solid | open 2026-12-27 | |
 | bioutils | [#140](https://github.com/biocommons/bioutils/pull/140) | GenBank nucleotide accessions like CP068277 cannot be fetched | open 2026-12-27 | |
@@ -227,6 +228,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | sncosmo | fix/spectrum-fluxcov-units | 0b35a78 (on master c5685ed) |
 | pyexcel-io | fix/memory-sheet-names | cad04aa (on dev 969fabf) |
 | pyclibrary | fix/pragma-pack | 190f0ea (on main 4b01195) |
+| pyclibrary | fix/undef-macros | on main 5db9590 |
 | sasdata | fix/sector-bounds-across-calls | 698b12bc (on master c3fe16f2) |
 | bioutils | fix/genbank-accessions-with-p | 17cc0ca (on main ad45e4e) |
 | probeinterface | fix/keep-identity-in-3d | 3cc4f46 (on main 8338897) |
