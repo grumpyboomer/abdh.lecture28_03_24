@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-29, run-20261229T024426Z. Submitted 108 · Merged 56 · Pending review 49 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-29, run-20261229T024426Z. Submitted 109 · Merged 56 · Pending review 50 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -90,6 +90,7 @@ Updated 2026-12-29, run-20261229T024426Z. Submitted 108 · Merged 56 · Pending 
 | bioutils | [#140](https://github.com/biocommons/bioutils/pull/140) | GenBank nucleotide accessions like CP068277 cannot be fetched | open 2026-12-27 | |
 | probeinterface | [#488](https://github.com/SpikeInterface/probeinterface/pull/488) | to_3d() and to_2d() lose contact ids, shanks and annotations | open 2026-12-27 | |
 | MidiTok | [#302](https://github.com/Natooz/MidiTok/pull/302) | augmentation: negative duration offsets lengthen notes, optional offsets crash | **merged** 2026-12-28 08:43 | |
+| MidiTok | [#305](https://github.com/Natooz/MidiTok/pull/305) | thirty-second note duration control never emitted | open 2026-12-29 | |
 | conllu | [#174](https://github.com/EmilStenstrom/conllu/pull/174) | metadata values of 0 are lost | **merged** 2026-12-27 14:13 | |
 | conllu | [#178](https://github.com/EmilStenstrom/conllu/pull/178) | field parsers given for xpostag are ignored | **closed** 2026-12-28: the maintainer solved it in 6.2.4 (80a1c18) | |
 | python-ihm | [#216](https://github.com/ihmwg/python-ihm/pull/216) | mmCIF strings with quotes, backslashes, tabs or a leading # written wrongly | open 2026-12-27 | |
@@ -161,6 +162,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | SMACT | fix/mutate-to-existing-species | 2a2e932 (on master eec3fb99) |
 | depthcharge | fix/accession-modifications | 2fd7f5b (on main 4e14689) |
 | MidiTok | fix/augmentation-offsets | 14c0f65 (on main a9a4f2c) |
+| MidiTok | fix/thirty-second-duration-controls | 7fe3db2 (on main 6c81efb) |
 | tespy | fix/water-vapor-viscosity | on dev 16dbfcec |
 | mapillary_tools | fix-camm-time-drift | 5fba2a6 (on main b02fc3c) |
 | conllu | fix/alias-field-parsers | 3264e60 (on master 725547a) |
