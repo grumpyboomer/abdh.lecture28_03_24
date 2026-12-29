@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-29, run-20261229T064423Z. Submitted 112 · Merged 57 · Pending review 52 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-29, desktop-20261229d. Submitted 112 · Merged 66 · Pending review 43 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Updated 2026-12-29, run-20261229T064423Z. Submitted 112 · Merged 57 · Pending 
 | xsdata | [#1355](https://github.com/tefra/xsdata/pull/1355) | tokens of compound fields without a list | **merged** 2026-12-24 17:06 | |
 | biotite | [#1250](https://github.com/biotite-dev/biotite/pull/1250) | GenBank: `>` of single base locations is lost | open 2026-12-24 | |
 | diffpy.structure | [#209](https://github.com/diffpy/diffpy.structure/pull/209) | PDB files of non-orthogonal cells: wrong orientation and ANISOU axes | **merged** 2026-12-28 20:58 | |
-| diffpy.structure | [#211](https://github.com/diffpy/diffpy.structure/pull/211) | position errors (SIGATM) of PDB files written in fractional units | open, review answered 2026-12-28 (73cc1038) | |
+| diffpy.structure | [#211](https://github.com/diffpy/diffpy.structure/pull/211) | position errors (SIGATM) of PDB files written in fractional units | **merged** 2026-12-29 | |
 | python-can-isotp | [#163](https://github.com/pylessard/python-can-isotp/pull/163) | small CAN FD messages sent in a forbidden format | **merged** 2026-12-28 | |
 | python-metar | [#223](https://github.com/python-metar/python-metar/pull/223) | missing wind direction read as "variable" | open, review answered 2026-12-24 17:10 | |
 | pyexcel | [#334](https://github.com/pyexcel/pyexcel/pull/334) | grouping rows by numbers or dates crashes | **merged 2026-12-25** | |
@@ -55,20 +55,20 @@ Updated 2026-12-29, run-20261229T064423Z. Submitted 112 · Merged 57 · Pending 
 | ladybug | [#680](https://github.com/ladybug-tools/ladybug/pull/680) | weather files of leap years cannot be read | **merged** 2026-12-28 18:58 | |
 | pyHanko | [#1005](https://github.com/MatthiasValvekens/pyHanko/pull/1005) | small numbers written with an exponent make the PDF unreadable | **merged** 2026-12-28 23:06 | |
 | ladybug | [#684](https://github.com/ladybug-tools/ladybug/pull/684) | pickling or copying a DateTime loses the leap year | **merged** 2026-12-28 23:31 | |
-| ladybug | [#685](https://github.com/ladybug-tools/ladybug/pull/685) | design days with the Schedule solar model written as ASHRAEClearSky | open 2026-12-29 | |
-| csvw | [#106](https://github.com/cldf/csvw/pull/106) | number patterns like `000` reject zero-padded values | open 2026-12-29 | |
+| ladybug | [#685](https://github.com/ladybug-tools/ladybug/pull/685) | design days with the Schedule solar model written as ASHRAEClearSky | open, changed as asked 2026-12-29 (a35bd78) | |
+| csvw | [#106](https://github.com/cldf/csvw/pull/106) | number patterns like `000` reject zero-padded values | **merged** 2026-12-29 | |
 | FinancePy | [#634](https://github.com/FinancePy-Org/FinancePy/pull/634) | short rate trees misprice or fail on parametric curves | **merged** 2026-12-26 19:40 | |
-| FinancePy | [#641](https://github.com/FinancePy-Org/FinancePy/pull/641) | CDS legs ignore the interpolation and day count of the discount curve | open, master merged in 2026-12-27 | |
+| FinancePy | [#641](https://github.com/FinancePy-Org/FinancePy/pull/641) | CDS legs ignore the interpolation and day count of the discount curve | **merged** 2026-12-29 | |
 | goatools | [#369](https://github.com/tanghaibao/goatools/pull/369) | get_id2gos returns all branches if several namespaces were loaded | **merged** 2026-12-28 15:15 | |
-| goatools | [#373](https://github.com/tanghaibao/goatools/pull/373) | keep_ND=True ignored if evidence codes are filtered | open 2026-12-28 | |
+| goatools | [#373](https://github.com/tanghaibao/goatools/pull/373) | keep_ND=True ignored if evidence codes are filtered | **merged** 2026-12-29 | |
 | xeofs | [#277](https://github.com/xarray-contrib/xeofs/pull/277) | OPA reports negative decorrelation times as positive | open 2026-12-26 | |
 | spicelib | [#338](https://github.com/nunobrum/spicelib/pull/338) | merging raw files loses points and mixes up values | open 2026-12-26 | |
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | **merged** 2026-12-27 02:30 | |
 | pyvcd | [#53](https://github.com/SanDisk-Open-Source/pyvcd/pull/53) | non-ASCII comments, dates and strings cannot be read | **merged** 2026-12-28 01:42 | |
 | pycollada | [#185](https://github.com/pycollada/pycollada/pull/185) | deleted objects come back after saving; second libraries duplicated | **merged** 2026-12-28 17:44 | |
 | pycollada | [#186](https://github.com/pycollada/pycollada/pull/186) | Polygon.triangles() returns float indices that cannot index anything | **merged** 2026-12-29 | |
-| pycollada | [#188](https://github.com/pycollada/pycollada/pull/188) | a triangle with degenerate UVs turns neighbouring tangents into NaN | open 2026-12-29 | |
-| scikit-robot | [#1062](https://github.com/iory/scikit-robot/pull/1062) | scale_urdf leaves prismatic joint travel unscaled | open 2026-12-29 | |
+| pycollada | [#188](https://github.com/pycollada/pycollada/pull/188) | a triangle with degenerate UVs turns neighbouring tangents into NaN | **merged** 2026-12-29 | |
+| scikit-robot | [#1062](https://github.com/iory/scikit-robot/pull/1062) | scale_urdf leaves prismatic joint travel unscaled | **merged** 2026-12-29 | |
 | pyemu | [#737](https://github.com/pypest/pyemu/pull/737) | covariances lost or smeared when read from ASCII and unc files | open 2026-12-27 | |
 | pydoe | [#212](https://github.com/pydoe/pydoe/pull/212) | slices of sliced_lhs lie in separate cubes, factors almost collinear | open 2026-12-27 | |
 | gmso | [#1025](https://github.com/mosdef-hub/gmso/pull/1025) | Cassandra files: 1-4 scaling lost, mixtures written wrongly or not at all | open 2026-12-27 | |
@@ -77,7 +77,7 @@ Updated 2026-12-29, run-20261229T064423Z. Submitted 112 · Merged 57 · Pending 
 | depthcharge | [#114](https://github.com/wfondrie/depthcharge/pull/114) | modification accessions like `[UNIMOD:4]` read as masses | open 2026-12-27 | |
 | propka | [#223](https://github.com/jensengroup/propka/pull/223) | `--window` prints wrong rows of the folding profile | open, review answered 2026-12-28 (eb549e7) | |
 | dpdata | [#1079](https://github.com/deepmodeling/dpdata/pull/1079) | image flags of LAMMPS data files read as spins or coordinates | open 2026-12-27 | |
-| ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | open 2026-12-26 | |
+| ShakeNBreak | [#112](https://github.com/SMTG-Bham/ShakeNBreak/pull/112) | documented choice of the closest neighbours never applied | **merged** 2026-12-29 | |
 | pyreadr | [#127](https://github.com/ofajardo/pyreadr/pull/127) | large integers in object columns cannot be written | open 2026-12-26 | |
 | refnx | [#960](https://github.com/refnx/refnx/pull/960) | saving an ORSO dataset multiplies its resolution by 2.35 | open 2026-12-26 | fix/masked-data1d |
 | mikeio1d | [#275](https://github.com/DHI/mikeio1d/pull/275) | markers of cross sections exported at wrong positions | open 2026-12-26 | |
@@ -85,13 +85,13 @@ Updated 2026-12-29, run-20261229T064423Z. Submitted 112 · Merged 57 · Pending 
 | sncosmo | [#437](https://github.com/sncosmo/sncosmo/pull/437) | covariance of spectra converted wrongly between flux units; rebin fails without uncertainties | open 2026-12-26 | |
 | pyexcel-io | [#138](https://github.com/pyexcel/pyexcel-io/pull/138) | sheet names with commas or quotes in a CSV stream cannot be read | **merged** 2026-12-27 10:01 | |
 | pyclibrary | [#116](https://github.com/MatthieuDartiailh/pyclibrary/pull/116) | `#pragma pack` applied to the wrong structures | **merged** 2026-12-27 | |
-| pyclibrary | [#120](https://github.com/MatthieuDartiailh/pyclibrary/pull/120) | `#undef` kept function macros and macro values | open 2026-12-29 | |
+| pyclibrary | [#120](https://github.com/MatthieuDartiailh/pyclibrary/pull/120) | `#undef` kept function macros and macro values | **merged** 2026-12-29 | |
 | sasdata | [#291](https://github.com/SasView/sasdata/pull/291) | sector averages use another region on the second call | open 2026-12-27 | |
 | porespy | [#1276](https://github.com/PMEAL/porespy/pull/1276) | porosity with a mask counts the outside as solid | open 2026-12-27 | |
 | bioutils | [#140](https://github.com/biocommons/bioutils/pull/140) | GenBank nucleotide accessions like CP068277 cannot be fetched | open 2026-12-27 | |
 | probeinterface | [#488](https://github.com/SpikeInterface/probeinterface/pull/488) | to_3d() and to_2d() lose contact ids, shanks and annotations | open 2026-12-27 | |
 | MidiTok | [#302](https://github.com/Natooz/MidiTok/pull/302) | augmentation: negative duration offsets lengthen notes, optional offsets crash | **merged** 2026-12-28 08:43 | |
-| MidiTok | [#305](https://github.com/Natooz/MidiTok/pull/305) | thirty-second note duration control never emitted | open 2026-12-29 | |
+| MidiTok | [#305](https://github.com/Natooz/MidiTok/pull/305) | thirty-second note duration control never emitted | **merged** 2026-12-29 | |
 | conllu | [#174](https://github.com/EmilStenstrom/conllu/pull/174) | metadata values of 0 are lost | **merged** 2026-12-27 14:13 | |
 | conllu | [#178](https://github.com/EmilStenstrom/conllu/pull/178) | field parsers given for xpostag are ignored | **closed** 2026-12-28: the maintainer solved it in 6.2.4 (80a1c18) | |
 | python-ihm | [#216](https://github.com/ihmwg/python-ihm/pull/216) | mmCIF strings with quotes, backslashes, tabs or a leading # written wrongly | open 2026-12-27 | |
