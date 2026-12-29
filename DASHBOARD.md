@@ -1,6 +1,6 @@
 # Dashboard
 
-Updated 2026-12-29, run-20261229T024426Z. Submitted 109 · Merged 56 · Pending review 50 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
+Updated 2026-12-29, run-20261229T034417Z. Submitted 110 · Merged 57 · Pending review 50 · Closed 3 · Ready, waiting 10 · Discuss first 6 · Needs the user 4
 
 | Project | Pull request | Change | Status | Waiting behind it (branch on the fork) |
 |---|---|---|---|---|
@@ -66,7 +66,8 @@ Updated 2026-12-29, run-20261229T024426Z. Submitted 109 · Merged 56 · Pending 
 | pyvcd | [#52](https://github.com/SanDisk-Open-Source/pyvcd/pull/52) | events at the initial time are not written | **merged** 2026-12-27 02:30 | |
 | pyvcd | [#53](https://github.com/SanDisk-Open-Source/pyvcd/pull/53) | non-ASCII comments, dates and strings cannot be read | **merged** 2026-12-28 01:42 | |
 | pycollada | [#185](https://github.com/pycollada/pycollada/pull/185) | deleted objects come back after saving; second libraries duplicated | **merged** 2026-12-28 17:44 | |
-| pycollada | [#186](https://github.com/pycollada/pycollada/pull/186) | Polygon.triangles() returns float indices that cannot index anything | open 2026-12-29 | |
+| pycollada | [#186](https://github.com/pycollada/pycollada/pull/186) | Polygon.triangles() returns float indices that cannot index anything | **merged** 2026-12-29 | |
+| pycollada | [#188](https://github.com/pycollada/pycollada/pull/188) | a triangle with degenerate UVs turns neighbouring tangents into NaN | open 2026-12-29 | |
 | scikit-robot | [#1062](https://github.com/iory/scikit-robot/pull/1062) | scale_urdf leaves prismatic joint travel unscaled | open 2026-12-29 | |
 | pyemu | [#737](https://github.com/pypest/pyemu/pull/737) | covariances lost or smeared when read from ASCII and unc files | open 2026-12-27 | |
 | pydoe | [#212](https://github.com/pydoe/pydoe/pull/212) | slices of sliced_lhs lie in separate cubes, factors almost collinear | open 2026-12-27 | |
@@ -154,6 +155,7 @@ Patches and PR texts: `contributions/` on PR #1's branch, `contributions-2/` on 
 | refnx | fix/masked-data1d | bd17201 (on main 48a6e38), waits for #960 |
 | pyvcd | fix/event-at-initial-time | on master 9f480bb |
 | pyvcd | fix/reader-non-ascii-text | c728eba (on master fd91125) |
+| pycollada | fix/degenerate-uv-tangents | b1ae2f6 (on master a2579dc) |
 | pycollada | fix/save-removed-objects | 7b04e3c (on master 754c556) |
 | pyemu | fix/read-ascii-diagonal | 039c62ee (on develop 77263bbe) |
 | pydoe | fix/sliced-lhs-slices | 09e71a3 (on master 2992eba) |
